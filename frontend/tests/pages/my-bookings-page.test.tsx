@@ -193,7 +193,10 @@ describe('MyBookingsPage', () => {
 
   it('disables all Cancel buttons while one cancellation is in flight and prevents duplicate requests', async () => {
     const user = userEvent.setup();
-    let resolveCancel: (() => void) | null = null;
+    let releaseCancel!: () => void;
+    const cancelGate = new Promise<void>((resolve) => {
+      releaseCancel = resolve;
+    });
     let cancelCalls = 0;
 
     const twoUpcomingBookings: PublicBookingWithEvent[] = [
@@ -217,9 +220,7 @@ describe('MyBookingsPage', () => {
       ),
       http.post(`${API_BASE_URL}/bookings/:id/cancel`, async () => {
         cancelCalls += 1;
-        await new Promise<void>((resolve) => {
-          resolveCancel = resolve;
-        });
+        await cancelGate;
         return HttpResponse.json({
           booking: { ...twoUpcomingBookings[0], status: 'cancelled' },
         });
@@ -249,7 +250,7 @@ describe('MyBookingsPage', () => {
     await user.click(remainingCancelButton);
     expect(cancelCalls).toBe(1);
 
-    resolveCancel?.();
+    releaseCancel();
 
     await waitFor(() => {
       expect(cancelCalls).toBe(1);

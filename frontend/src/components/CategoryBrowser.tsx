@@ -74,7 +74,7 @@ export function CategoryBrowser({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {CATEGORY_TILES.map(({ key, label, subtitle, badgeClass, Icon }) => {
           const isSelected =
-            selectedCategory.toLowerCase() === key.toLowerCase();
+            selectedCategory.trim().toLowerCase() === key.toLowerCase();
           return (
             <button
               key={key}

@@ -16,6 +16,9 @@ export function MyBookingsPage() {
   const cancelMutation = useCancelBookingMutation();
 
   const handleCancel = (bookingId: string) => {
+    if (cancelMutation.isPending) {
+      return;
+    }
     setCancellingId(bookingId);
     cancelMutation.mutate(bookingId, {
       onSettled: () => {
@@ -50,7 +53,7 @@ export function MyBookingsPage() {
             />
           ))}
         </div>
-      ) : bookings.length === 0 ? (
+      ) : bookingsQuery.isError ? null : bookings.length === 0 ? (
         <div className="rounded-3xl border border-border bg-surface p-10 text-center space-y-3">
           <p className="text-sm text-muted">You have no bookings yet.</p>
           <Link
@@ -69,6 +72,7 @@ export function MyBookingsPage() {
               isCancelling={
                 cancelMutation.isPending && cancellingId === booking.id
               }
+              isCancelDisabled={cancelMutation.isPending}
               onCancel={handleCancel}
             />
           ))}

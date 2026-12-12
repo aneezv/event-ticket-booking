@@ -99,7 +99,12 @@ export function EventFiltersBar({
               min="0"
               step="0.01"
               placeholder="0"
-              value={filters.minPrice ?? ''}
+              value={
+                typeof filters.minPrice === 'number' &&
+                Number.isFinite(filters.minPrice)
+                  ? filters.minPrice
+                  : ''
+              }
               onChange={(e) =>
                 updateField(
                   'minPrice',
@@ -122,7 +127,12 @@ export function EventFiltersBar({
               min="0"
               step="0.01"
               placeholder="Any"
-              value={filters.maxPrice ?? ''}
+              value={
+                typeof filters.maxPrice === 'number' &&
+                Number.isFinite(filters.maxPrice)
+                  ? filters.maxPrice
+                  : ''
+              }
               onChange={(e) =>
                 updateField(
                   'maxPrice',

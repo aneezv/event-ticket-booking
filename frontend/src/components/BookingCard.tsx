@@ -9,6 +9,7 @@ import {
 interface BookingCardProps {
   booking: PublicBookingWithEvent;
   isCancelling: boolean;
+  isCancelDisabled?: boolean;
   onCancel: (bookingId: string) => void;
 }
 
@@ -18,6 +19,7 @@ interface BookingCardProps {
 export function BookingCard({
   booking,
   isCancelling,
+  isCancelDisabled = false,
   onCancel,
 }: BookingCardProps) {
   const showCancel = canCancelBooking(booking);
@@ -72,7 +74,7 @@ export function BookingCard({
         {showCancel && (
           <button
             type="button"
-            disabled={isCancelling}
+            disabled={isCancelling || isCancelDisabled}
             onClick={() => onCancel(booking.id)}
             className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
           >

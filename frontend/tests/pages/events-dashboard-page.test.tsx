@@ -198,10 +198,7 @@ describe('EventsDashboardPage', () => {
   it('renders ErrorAlert without empty state text when events query returns 500', async () => {
     server.use(
       http.get(`${API_BASE_URL}/events`, () =>
-        HttpResponse.json(
-          { error: 'Failed to load events' },
-          { status: 500 },
-        ),
+        HttpResponse.json({ error: 'Failed to load events' }, { status: 500 }),
       ),
     );
 

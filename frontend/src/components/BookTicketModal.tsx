@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Minus, Plus, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import {
   type BookTicketsFormValues,
@@ -33,6 +33,8 @@ export function BookTicketModal({
   const maxSeats = event?.seatsAvailable ?? 1;
   const schema = createBookTicketsSchema(maxSeats);
 
+  const ticketInputRef = useRef<HTMLInputElement | null>(null);
+
   const {
     register,
     control,
@@ -48,8 +50,24 @@ export function BookTicketModal({
   useEffect(() => {
     if (isOpen) {
       reset({ tickets: 1 });
+      ticketInputRef.current?.focus();
     }
   }, [isOpen, event?.id, reset]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleKeyDown = (keyboardEvent: KeyboardEvent) => {
+      if (keyboardEvent.key === 'Escape' && !isSubmitting) {
+        onClose();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
 
   const currentTickets = useWatch({ control, name: 'tickets' });
 
@@ -57,13 +75,18 @@ export function BookTicketModal({
     return null;
   }
 
+  const { ref: registerTicketRef, ...ticketFieldProps } = register('tickets', {
+    valueAsNumber: true,
+  });
+
   const safeTicketCount =
     typeof currentTickets === 'number' &&
     Number.isFinite(currentTickets) &&
     currentTickets >= 1
       ? currentTickets
       : 1;
-  const totalAmount = safeTicketCount * Number(event.ticketPrice);
+  const totalAmount =
+    (Math.round(Number(event.ticketPrice) * 100) * safeTicketCount) / 100;
 
   const adjustTickets = (delta: number) => {
     const next = Math.min(maxSeats, Math.max(1, safeTicketCount + delta));
@@ -102,9 +125,14 @@ export function BookTicketModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => {
+              if (!isSubmitting) {
+                onClose();
+              }
+            }}
+            disabled={isSubmitting}
             aria-label="Close modal"
-            className="rounded-full border border-border p-1.5 text-muted hover:text-ink cursor-pointer"
+            className="rounded-full border border-border p-1.5 text-muted hover:text-ink disabled:opacity-40 cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -140,11 +168,17 @@ export function BookTicketModal({
                   type="number"
                   min={1}
                   max={event.seatsAvailable}
+                  disabled={isSubmitting}
+                  aria-invalid={errors.tickets ? 'true' : 'false'}
                   aria-describedby={
                     errors.tickets ? 'booking-ticket-error' : undefined
                   }
-                  className="w-16 rounded-xl border border-border bg-card px-2 py-1 text-center text-sm font-semibold text-ink"
-                  {...register('tickets', { valueAsNumber: true })}
+                  className="w-16 rounded-xl border border-border bg-card px-2 py-1 text-center text-sm font-semibold text-ink disabled:opacity-60"
+                  {...ticketFieldProps}
+                  ref={(element) => {
+                    registerTicketRef(element);
+                    ticketInputRef.current = element;
+                  }}
                 />
                 <button
                   type="button"

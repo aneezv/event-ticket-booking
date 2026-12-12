@@ -17,7 +17,7 @@ interface EventCardProps {
  */
 export function EventCard({ event, onBook }: EventCardProps) {
   const past = isEventPast(event.dateTime);
-  const soldOut = event.seatsAvailable === 0;
+  const soldOut = event.seatsAvailable <= 0;
   const bookable = isEventBookable(event);
 
   return (
@@ -62,7 +62,8 @@ export function EventCard({ event, onBook }: EventCardProps) {
           ) : (
             <p className="text-xs text-muted inline-flex items-center gap-1">
               <Users className="h-3 w-3" aria-hidden="true" />
-              {event.seatsAvailable} seats left
+              {event.seatsAvailable}{' '}
+              {event.seatsAvailable === 1 ? 'seat' : 'seats'} left
             </p>
           )}
         </div>

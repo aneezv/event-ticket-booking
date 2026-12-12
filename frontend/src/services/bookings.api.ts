@@ -19,7 +19,7 @@ export async function bookTickets(
   input: BookTicketsInput,
 ): Promise<PublicBooking> {
   const response = await apiClient.post<BookingSingleResponse>(
-    `/events/${eventId}/book`,
+    `/events/${encodeURIComponent(eventId)}/book`,
     input,
   );
   return response.data.booking;
@@ -34,7 +34,7 @@ export async function fetchMyBookings(): Promise<PublicBookingWithEvent[]> {
 /** Cancels an existing booking by ID. */
 export async function cancelBooking(bookingId: string): Promise<PublicBooking> {
   const response = await apiClient.post<BookingSingleResponse>(
-    `/bookings/${bookingId}/cancel`,
+    `/bookings/${encodeURIComponent(bookingId)}/cancel`,
   );
   return response.data.booking;
 }

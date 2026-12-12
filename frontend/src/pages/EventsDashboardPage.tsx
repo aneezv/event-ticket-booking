@@ -8,6 +8,7 @@ import { EventFiltersBar } from '../components/EventFiltersBar';
 import { useBookTicketsMutation } from '../hooks/use-bookings';
 import { useEventsQuery } from '../hooks/use-events';
 import type { EventSearchFilters, PublicEvent } from '../types/event.types';
+import { formatCurrency } from '../utils/event-helpers';
 
 /**
  * Interactive events discovery dashboard supporting category browsing,
@@ -45,7 +46,7 @@ export function EventsDashboardPage() {
         onSuccess: (booking) => {
           setSelectedEvent(null);
           setConfirmationMessage(
-            `Booked ${booking.tickets} ticket(s) for ${targetName} (Total: $${booking.totalPrice}).`,
+            `Booked ${booking.tickets} ticket(s) for ${targetName} (Total: ${formatCurrency(booking.totalPrice)}).`,
           );
         },
       },
@@ -102,22 +103,22 @@ export function EventsDashboardPage() {
             />
           ))}
         </div>
-      ) : events.length === 0 ? (
+      ) : eventsQuery.isError ? null : events.length === 0 ? (
         <div className="rounded-3xl border border-border bg-surface p-10 text-center text-sm text-muted">
           No events match your current filters.
         </div>
       ) : (
-        <section
-          aria-label="All Events"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-        >
-          {events.map((event) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              onBook={handleOpenBooking}
-            />
-          ))}
+        <section aria-label="All Events" className="space-y-3">
+          <h2 className="text-base font-semibold text-ink">All Events</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {events.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                onBook={handleOpenBooking}
+              />
+            ))}
+          </div>
         </section>
       )}
 

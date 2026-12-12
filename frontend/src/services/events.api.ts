@@ -30,7 +30,7 @@ export async function searchEvents(
 /** Fetches a single public event by ID. */
 export async function fetchEventById(eventId: string): Promise<PublicEvent> {
   const response = await apiClient.get<EventSingleResponse>(
-    `/events/${eventId}`,
+    `/events/${encodeURIComponent(eventId)}`,
   );
   return response.data.event;
 }

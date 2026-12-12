@@ -83,7 +83,9 @@ export function normalizeEventSearchFilters(
 
   const trimmedEndDate = filters.endDate?.trim();
   if (trimmedEndDate) {
-    normalized.endDate = trimmedEndDate;
+    normalized.endDate = /^\d{4}-\d{2}-\d{2}$/.test(trimmedEndDate)
+      ? `${trimmedEndDate}T23:59:59.999Z`
+      : trimmedEndDate;
   }
 
   if (
