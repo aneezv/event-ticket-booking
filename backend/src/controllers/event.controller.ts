@@ -91,6 +91,42 @@ const dateTimeSchema = z
   .refine((v) => !Number.isNaN(Date.parse(v)), 'Valid ISO dateTime is required')
   .transform((v) => new Date(v));
 
+const UPLOAD_PATH_REGEX = /^\/uploads\/events\/[a-zA-Z0-9._-]+$/;
+
+const isAllowedImageUrl = (value: string): boolean => {
+  if (value.includes('..')) {
+    return false;
+  }
+  if (UPLOAD_PATH_REGEX.test(value)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const optionalDescriptionSchema = z
+  .string()
+  .trim()
+  .max(1000, 'description must be 1000 characters or fewer')
+  .transform((v) => (v.length > 0 ? v : null))
+  .nullable()
+  .optional();
+
+const optionalImageUrlSchema = z
+  .string()
+  .trim()
+  .refine(
+    (v) => v.length === 0 || isAllowedImageUrl(v),
+    'imageUrl must be a valid http(s) URL or /uploads/events/ path',
+  )
+  .transform((v) => (v.length > 0 ? v : null))
+  .nullable()
+  .optional();
+
 const createEventSchema = z.object({
   eventCode: z.string().trim().min(1, 'eventCode is required'),
   name: z.string().trim().min(1, 'name is required'),
@@ -102,6 +138,8 @@ const createEventSchema = z.object({
     .number()
     .int('seatsAvailable must be a whole integer')
     .min(0, 'seatsAvailable cannot be negative'),
+  description: optionalDescriptionSchema,
+  imageUrl: optionalImageUrlSchema,
 });
 
 const updateEventSchema = createEventSchema

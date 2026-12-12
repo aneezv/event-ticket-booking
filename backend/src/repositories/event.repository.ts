@@ -11,6 +11,8 @@ export interface CreateEventRepoData {
   dateTime: Date;
   ticketPrice: Prisma.Decimal;
   seatsAvailable: number;
+  description?: string | null;
+  imageUrl?: string | null;
 }
 
 export interface UpdateEventRepoData {
@@ -21,6 +23,8 @@ export interface UpdateEventRepoData {
   dateTime?: Date;
   ticketPrice?: Prisma.Decimal;
   seatsAvailable?: number;
+  description?: string | null;
+  imageUrl?: string | null;
 }
 
 export interface EventRepository {

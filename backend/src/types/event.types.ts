@@ -9,6 +9,8 @@ export interface PublicEvent {
   dateTime: string;
   ticketPrice: string;
   seatsAvailable: number;
+  description: string | null;
+  imageUrl: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -21,6 +23,8 @@ export interface CreateEventInput {
   dateTime: Date;
   ticketPrice: number | string | Prisma.Decimal;
   seatsAvailable: number;
+  description?: string | null;
+  imageUrl?: string | null;
 }
 
 export interface UpdateEventInput {
@@ -31,6 +35,8 @@ export interface UpdateEventInput {
   dateTime?: Date;
   ticketPrice?: number | string | Prisma.Decimal;
   seatsAvailable?: number;
+  description?: string | null;
+  imageUrl?: string | null;
 }
 
 export interface EventSearchFilters {

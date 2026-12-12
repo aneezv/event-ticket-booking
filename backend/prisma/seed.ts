@@ -23,6 +23,7 @@ interface SeedEventTemplate {
   dateTime: Date;
   ticketPrice: string;
   seatsAvailable: number;
+  description: string;
 }
 
 const SAMPLE_EVENTS: SeedEventTemplate[] = [
@@ -34,6 +35,8 @@ const SAMPLE_EVENTS: SeedEventTemplate[] = [
     dateTime: new Date('2027-05-16T21:00:00.000Z'),
     ticketPrice: '24.00',
     seatsAvailable: 14,
+    description:
+      'An open-air sunset showcase featuring live indie sets, craft refreshments, and panoramic skyline views.',
   },
   {
     suffix: '002',
@@ -43,6 +46,8 @@ const SAMPLE_EVENTS: SeedEventTemplate[] = [
     dateTime: new Date('2027-06-10T16:00:00.000Z'),
     ticketPrice: '85.00',
     seatsAvailable: 60,
+    description:
+      'A full-day gathering of product designers, architects, and creative directors exploring tactile interfaces and typography.',
   },
   {
     suffix: '003',
@@ -52,6 +57,8 @@ const SAMPLE_EVENTS: SeedEventTemplate[] = [
     dateTime: new Date('2027-07-04T19:30:00.000Z'),
     ticketPrice: '45.00',
     seatsAvailable: 120,
+    description:
+      'Rival clubs collide under the floodlights in an electric mid-summer championship fixture with reserved bowl seating.',
   },
   {
     suffix: '004',
@@ -61,6 +68,8 @@ const SAMPLE_EVENTS: SeedEventTemplate[] = [
     dateTime: new Date('2027-08-22T20:00:00.000Z'),
     ticketPrice: '55.00',
     seatsAvailable: 0,
+    description:
+      'An intimate black-tie chamber orchestra performance of modern nocturnal works in Boston’s historic Civic Theatre.',
   },
   {
     suffix: '005',
@@ -70,6 +79,8 @@ const SAMPLE_EVENTS: SeedEventTemplate[] = [
     dateTime: new Date('2027-09-12T22:00:00.000Z'),
     ticketPrice: '32.50',
     seatsAvailable: 40,
+    description:
+      'Late-evening double bill pairing emerging Austin synth-pop acts with analog visual projections.',
   },
 ];
 
@@ -148,6 +159,8 @@ export async function seedDatabase(
         dateTime: item.dateTime,
         ticketPrice: new Prisma.Decimal(item.ticketPrice),
         seatsAvailable: item.seatsAvailable,
+        description: item.description,
+        imageUrl: null,
       },
       create: {
         eventCode,
@@ -157,6 +170,8 @@ export async function seedDatabase(
         dateTime: item.dateTime,
         ticketPrice: new Prisma.Decimal(item.ticketPrice),
         seatsAvailable: item.seatsAvailable,
+        description: item.description,
+        imageUrl: null,
       },
     });
   }

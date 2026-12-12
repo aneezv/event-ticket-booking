@@ -30,6 +30,8 @@ const buildEvent = (overrides: Partial<Event> = {}): Event => ({
   dateTime: FUTURE_DATE,
   ticketPrice: new Prisma.Decimal('19.99'),
   seatsAvailable: 10,
+  description: null,
+  imageUrl: null,
   createdAt: new Date('2026-12-12T00:00:00.000Z'),
   updatedAt: new Date('2026-12-12T00:00:00.000Z'),
   ...overrides,

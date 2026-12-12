@@ -24,6 +24,8 @@ const toPublicEvent = (event: Event): PublicEvent => ({
   dateTime: event.dateTime.toISOString(),
   ticketPrice: event.ticketPrice.toFixed(2),
   seatsAvailable: event.seatsAvailable,
+  description: event.description ?? null,
+  imageUrl: event.imageUrl ?? null,
   createdAt: event.createdAt.toISOString(),
   updatedAt: event.updatedAt.toISOString(),
 });
@@ -32,6 +34,15 @@ const trimOptional = (value: string | undefined): string | undefined => {
   if (value === undefined) return undefined;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : undefined;
+};
+
+const normalizeNullableText = (
+  value: string | null | undefined,
+): string | null | undefined => {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
 };
 
 export class EventService {
@@ -52,6 +63,8 @@ export class EventService {
       dateTime: input.dateTime,
       ticketPrice: new Prisma.Decimal(input.ticketPrice),
       seatsAvailable: input.seatsAvailable,
+      description: normalizeNullableText(input.description) ?? null,
+      imageUrl: normalizeNullableText(input.imageUrl) ?? null,
     });
 
     return toPublicEvent(created);
@@ -130,6 +143,14 @@ export class EventService {
     }
     if (input.seatsAvailable !== undefined) {
       data.seatsAvailable = input.seatsAvailable;
+    }
+    const normalizedDescription = normalizeNullableText(input.description);
+    if (normalizedDescription !== undefined) {
+      data.description = normalizedDescription;
+    }
+    const normalizedImageUrl = normalizeNullableText(input.imageUrl);
+    if (normalizedImageUrl !== undefined) {
+      data.imageUrl = normalizedImageUrl;
     }
 
     const updated = await this.eventRepository.update(id, data);

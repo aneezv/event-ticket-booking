@@ -19,6 +19,8 @@ const buildEventRecord = (overrides: Partial<Event> = {}): Event => ({
   dateTime: FUTURE_DATE,
   ticketPrice: new Prisma.Decimal('49.9'),
   seatsAvailable: 100,
+  description: null,
+  imageUrl: null,
   createdAt: new Date('2026-12-12T00:00:00.000Z'),
   updatedAt: new Date('2026-12-12T00:00:00.000Z'),
   ...overrides,
@@ -75,6 +77,8 @@ describe('EventService', () => {
         dateTime: FUTURE_DATE,
         ticketPrice: new Prisma.Decimal('49.90'),
         seatsAvailable: 250,
+        description: null,
+        imageUrl: null,
       });
       expect(result).toEqual({
         id: '11111111-1111-4111-8111-111111111111',
@@ -85,6 +89,8 @@ describe('EventService', () => {
         dateTime: '2027-06-15T19:30:00.000Z',
         ticketPrice: '49.90',
         seatsAvailable: 250,
+        description: null,
+        imageUrl: null,
         createdAt: '2026-12-12T00:00:00.000Z',
         updatedAt: '2026-12-12T00:00:00.000Z',
       });
