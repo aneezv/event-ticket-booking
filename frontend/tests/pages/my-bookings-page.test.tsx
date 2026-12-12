@@ -170,4 +170,89 @@ describe('MyBookingsPage', () => {
       'Cannot cancel past event',
     );
   });
+
+  it('renders ErrorAlert without empty state text when bookings query returns 500', async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/bookings/me`, () =>
+        HttpResponse.json(
+          { error: 'Failed to load bookings' },
+          { status: 500 },
+        ),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/bookings'] });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Failed to load bookings',
+    );
+    expect(
+      screen.queryByText(/you have no bookings yet/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it('disables all Cancel buttons while one cancellation is in flight and prevents duplicate requests', async () => {
+    const user = userEvent.setup();
+    let resolveCancel: (() => void) | null = null;
+    let cancelCalls = 0;
+
+    const twoUpcomingBookings: PublicBookingWithEvent[] = [
+      sampleBookings[0],
+      {
+        ...sampleBookings[0],
+        id: 'b-upcoming-2',
+        eventId: 'e4',
+        event: {
+          ...sampleBookings[0].event,
+          id: 'e4',
+          eventCode: 'EVT-UP-4',
+          name: 'Midnight Jazz Session',
+        },
+      },
+    ];
+
+    server.use(
+      http.get(`${API_BASE_URL}/bookings/me`, () =>
+        HttpResponse.json({ bookings: twoUpcomingBookings }),
+      ),
+      http.post(`${API_BASE_URL}/bookings/:id/cancel`, async () => {
+        cancelCalls += 1;
+        await new Promise<void>((resolve) => {
+          resolveCancel = resolve;
+        });
+        return HttpResponse.json({
+          booking: { ...twoUpcomingBookings[0], status: 'cancelled' },
+        });
+      }),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/bookings'] });
+
+    await screen.findByText('Golden Hour Festival');
+    await screen.findByText('Midnight Jazz Session');
+
+    const cancelButtons = screen.getAllByRole('button', { name: /^cancel$/i });
+    expect(cancelButtons).toHaveLength(2);
+
+    await user.click(cancelButtons[0]);
+
+    const cancellingButton = await screen.findByRole('button', {
+      name: /cancelling\.\.\./i,
+    });
+    expect(cancellingButton).toBeDisabled();
+
+    const remainingCancelButton = screen.getByRole('button', {
+      name: /^cancel$/i,
+    });
+    expect(remainingCancelButton).toBeDisabled();
+
+    await user.click(remainingCancelButton);
+    expect(cancelCalls).toBe(1);
+
+    resolveCancel?.();
+
+    await waitFor(() => {
+      expect(cancelCalls).toBe(1);
+    });
+  });
 });

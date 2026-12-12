@@ -50,4 +50,24 @@ describe('bookings.api', () => {
       message: 'Booking is already cancelled',
     });
   });
+
+  it('encodes eventId and bookingId path segments in bookTickets and cancelBooking', async () => {
+    let bookPath = '';
+    let cancelPath = '';
+    server.use(
+      http.post(`${API_BASE_URL}/events/:id/book`, ({ request }) => {
+        bookPath = new URL(request.url).pathname;
+        return HttpResponse.json({ booking: mockBookings[0] }, { status: 201 });
+      }),
+      http.post(`${API_BASE_URL}/bookings/:id/cancel`, ({ request }) => {
+        cancelPath = new URL(request.url).pathname;
+        return HttpResponse.json({ booking: mockBookings[0] }, { status: 200 });
+      }),
+    );
+
+    await bookTickets('evt/1?a=b', { tickets: 1 });
+    await cancelBooking('bk/1?a=b');
+    expect(bookPath).toBe('/api/events/evt%2F1%3Fa%3Db/book');
+    expect(cancelPath).toBe('/api/bookings/bk%2F1%3Fa%3Db/cancel');
+  });
 });

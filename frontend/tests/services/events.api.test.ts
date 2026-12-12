@@ -52,4 +52,17 @@ describe('events.api', () => {
     const event = await fetchEventById(mockEvents[0].id);
     expect(event).toEqual(mockEvents[0]);
   });
+
+  it('encodes eventId path segment in fetchEventById', async () => {
+    let capturedPath = '';
+    server.use(
+      http.get(`${API_BASE_URL}/events/:id`, ({ request }) => {
+        capturedPath = new URL(request.url).pathname;
+        return HttpResponse.json({ event: mockEvents[0] }, { status: 200 });
+      }),
+    );
+
+    await fetchEventById('evt 1/2?x=1');
+    expect(capturedPath).toBe('/api/events/evt%201%2F2%3Fx%3D1');
+  });
 });

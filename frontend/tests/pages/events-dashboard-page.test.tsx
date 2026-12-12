@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -158,7 +158,12 @@ describe('EventsDashboardPage', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(
-      await screen.findByText(/booked 2 ticket\(s\) for golden hour festival/i),
+      await screen.findByText(
+        /booked 2 ticket\(s\) for golden hour festival \(total: \$48\.00\)\./i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /all events/i }),
     ).toBeInTheDocument();
     expect(await screen.findByText('12 seats left')).toBeInTheDocument();
   });
@@ -188,5 +193,65 @@ describe('EventsDashboardPage', () => {
       'Not enough seats available',
     );
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('renders ErrorAlert without empty state text when events query returns 500', async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/events`, () =>
+        HttpResponse.json(
+          { error: 'Failed to load events' },
+          { status: 500 },
+        ),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/events'] });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Failed to load events',
+    );
+    expect(
+      screen.queryByText(/no events match your current filters/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it('sends end-of-day UTC endDate along with venue and price filters to GET /events/search', async () => {
+    const user = userEvent.setup();
+    let capturedEndDate = '';
+    let capturedVenue = '';
+    let capturedMinPrice = '';
+    let capturedMaxPrice = '';
+
+    server.use(
+      http.get(`${API_BASE_URL}/events`, () =>
+        HttpResponse.json({ events: sampleEvents }),
+      ),
+      http.get(`${API_BASE_URL}/events/search`, ({ request }) => {
+        const url = new URL(request.url);
+        capturedEndDate = url.searchParams.get('endDate') ?? '';
+        capturedVenue = url.searchParams.get('venue') ?? '';
+        capturedMinPrice = url.searchParams.get('minPrice') ?? '';
+        capturedMaxPrice = url.searchParams.get('maxPrice') ?? '';
+        return HttpResponse.json({ events: [sampleEvents[0]] });
+      }),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/events'] });
+
+    await screen.findByText('Golden Hour Festival');
+
+    await user.type(screen.getByLabelText(/venue/i), 'New York');
+    await user.type(screen.getByLabelText(/min price/i), '10');
+    await user.type(screen.getByLabelText(/max price/i), '60');
+    fireEvent.change(screen.getByLabelText(/to date/i), {
+      target: { value: '2027-05-16' },
+    });
+
+    await waitFor(() => {
+      expect(capturedEndDate).toBe('2027-05-16T23:59:59.999Z');
+      expect(capturedVenue).toBe('New York');
+      expect(capturedMinPrice).toBe('10');
+      expect(capturedMaxPrice).toBe('60');
+    });
   });
 });

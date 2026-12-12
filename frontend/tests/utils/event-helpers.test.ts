@@ -14,6 +14,7 @@ describe('event-helpers', () => {
   it('formats numeric and string currency values cleanly', () => {
     expect(formatCurrency('24.00')).toBe('$24.00');
     expect(formatCurrency(48.5)).toBe('$48.50');
+    expect(formatCurrency('bad')).toBe('$0.00');
   });
 
   it('formats valid ISO date strings and handles invalid input gracefully', () => {
@@ -27,6 +28,7 @@ describe('event-helpers', () => {
     expect(isEventPast('2026-12-12T11:59:59.000Z', referenceNow)).toBe(true);
     expect(isEventPast('2026-12-12T12:00:00.000Z', referenceNow)).toBe(true);
     expect(isEventPast('2026-12-12T12:00:01.000Z', referenceNow)).toBe(false);
+    expect(isEventPast('invalid', referenceNow)).toBe(true);
   });
 
   it('allows booking only when event is in the future and has seatsAvailable > 0', () => {
@@ -88,13 +90,33 @@ describe('event-helpers', () => {
         category: '',
         startDate: '2027-01-01',
         endDate: '',
-        minPrice: 10,
+        minPrice: 0,
         maxPrice: Number.NaN,
       }),
     ).toEqual({
       name: 'Golden Hour',
       startDate: '2027-01-01',
-      minPrice: 10,
+      minPrice: 0,
+    });
+  });
+
+  it('appends end-of-day UTC time to date-only endDate and preserves full ISO endDate while stripping negative prices', () => {
+    expect(
+      normalizeEventSearchFilters({
+        endDate: ' 2027-05-16 ',
+        minPrice: -10,
+        maxPrice: -1,
+      }),
+    ).toEqual({
+      endDate: '2027-05-16T23:59:59.999Z',
+    });
+
+    expect(
+      normalizeEventSearchFilters({
+        endDate: ' 2027-05-16T18:30:00.000Z ',
+      }),
+    ).toEqual({
+      endDate: '2027-05-16T18:30:00.000Z',
     });
   });
 });

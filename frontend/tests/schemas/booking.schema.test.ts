@@ -9,9 +9,15 @@ describe('createBookTicketsSchema', () => {
     expect(schema.safeParse({ tickets: 4 }).success).toBe(true);
   });
 
-  it('rejects 0, negative, fractional, and above-seatsAvailable counts', () => {
+  it('rejects 0, negative, NaN, fractional, and above-seatsAvailable counts', () => {
     const zeroResult = schema.safeParse({ tickets: 0 });
     expect(zeroResult.success).toBe(false);
+
+    const negativeResult = schema.safeParse({ tickets: -1 });
+    expect(negativeResult.success).toBe(false);
+
+    const nanResult = schema.safeParse({ tickets: Number.NaN });
+    expect(nanResult.success).toBe(false);
 
     const decimalResult = schema.safeParse({ tickets: 1.5 });
     expect(decimalResult.success).toBe(false);

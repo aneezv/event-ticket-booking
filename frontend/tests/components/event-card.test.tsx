@@ -57,4 +57,26 @@ describe('EventCard', () => {
     expect(screen.getByText('Event Started')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /book/i })).toBeDisabled();
   });
+
+  it('renders singular "1 seat left" when seatsAvailable is 1 and Sold Out when <= 0', () => {
+    const { rerender } = render(
+      <EventCard
+        event={{ ...upcomingEvent, seatsAvailable: 1 }}
+        onBook={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('1 seat left')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^book$/i })).toBeEnabled();
+
+    rerender(
+      <EventCard
+        event={{ ...upcomingEvent, seatsAvailable: -1 }}
+        onBook={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Sold Out')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^book$/i })).toBeDisabled();
+  });
 });
