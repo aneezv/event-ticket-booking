@@ -81,9 +81,10 @@ describe('AppLayout', () => {
       'href',
       '/events',
     );
-    expect(
-      screen.getByRole('link', { name: /my bookings/i }),
-    ).toHaveAttribute('href', '/bookings');
+    expect(screen.getByRole('link', { name: /my bookings/i })).toHaveAttribute(
+      'href',
+      '/bookings',
+    );
 
     expect(
       screen.queryByRole('navigation', { name: 'Management' }),
@@ -99,9 +100,10 @@ describe('AppLayout', () => {
     expect(
       screen.getByRole('navigation', { name: 'Management' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /admin panel/i }),
-    ).toHaveAttribute('href', '/admin');
+    expect(screen.getByRole('link', { name: /admin panel/i })).toHaveAttribute(
+      'href',
+      '/admin',
+    );
     expect(screen.getByText('Admin account')).toBeInTheDocument();
   });
 
@@ -154,9 +156,9 @@ describe('AppLayout', () => {
     await user.type(searchInput, '   {Enter}');
 
     expect(screen.getByTestId('location-display')).toHaveTextContent('/events');
-    expect(
-      screen.getByTestId('location-display').textContent,
-    ).not.toContain('?name=');
+    expect(screen.getByTestId('location-display').textContent).not.toContain(
+      '?name=',
+    );
   });
 
   it('renders user pill, toggles menu on click, closes on Escape or outside click, and calls logout on Sign Out', async () => {

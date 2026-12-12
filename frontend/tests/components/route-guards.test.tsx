@@ -96,7 +96,7 @@ describe('Route guards & App shell', () => {
     ).toBeInTheDocument();
   });
 
-  it('logs out via the sidebar Sign Out button and redirects to /login', async () => {
+  it('logs out via the user profile menu Sign Out button and redirects to /login', async () => {
     const user = userEvent.setup();
     setStoredAuth({
       token: 'user-jwt',
@@ -110,6 +110,7 @@ describe('Route guards & App shell', () => {
 
     renderWithProviders(<App />, { initialEntries: ['/events'] });
 
+    await user.click(screen.getByRole('button', { name: /alex harry/i }));
     await user.click(screen.getByRole('button', { name: /sign out/i }));
 
     expect(
