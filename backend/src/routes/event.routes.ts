@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { bookTicketsHandler } from '../controllers/booking.controller.js';
 import {
   addSeatsHandler,
   createEventHandler,
@@ -15,6 +16,7 @@ const eventRouter = Router();
 eventRouter.get('/', authenticate, listEventsHandler);
 eventRouter.get('/search', authenticate, searchEventsHandler);
 eventRouter.get('/:id', authenticate, getEventByIdHandler);
+eventRouter.post('/:id/book', authenticate, bookTicketsHandler);
 
 eventRouter.post('/', authenticate, requireRole('admin'), createEventHandler);
 eventRouter.put('/:id', authenticate, requireRole('admin'), updateEventHandler);
