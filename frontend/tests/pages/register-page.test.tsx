@@ -21,12 +21,17 @@ describe('RegisterPage', () => {
 
     renderWithProviders(<App />, { initialEntries: ['/register'] });
 
+    expect(screen.getByRole('main')).toBeInTheDocument();
+
     await user.type(screen.getByLabelText(/email/i), 'bad-email');
     await user.type(screen.getByLabelText(/^password$/i), 'short');
     await user.click(screen.getByRole('button', { name: /^create account$/i }));
 
     expect(await screen.findByText('Name is required')).toBeInTheDocument();
     expect(screen.getByText('Valid email is required')).toBeInTheDocument();
+    expect(screen.getByLabelText(/email/i)).toHaveAccessibleDescription(
+      'Valid email is required',
+    );
     expect(
       screen.getByText('Password must be at least 8 characters'),
     ).toBeInTheDocument();
@@ -96,5 +101,46 @@ describe('RegisterPage', () => {
     expect(
       screen.getByRole('heading', { name: /sign in/i }),
     ).toBeInTheDocument();
+  });
+
+  it('disables submit button with pending text while registration request is in flight and navigates once resolved', async () => {
+    const user = userEvent.setup();
+    let requestCount = 0;
+    let resolveRegister!: () => void;
+    const pendingRegister = new Promise<void>((resolve) => {
+      resolveRegister = resolve;
+    });
+
+    server.use(
+      http.post(`${API_BASE_URL}/auth/register`, async () => {
+        requestCount += 1;
+        await pendingRegister;
+        return HttpResponse.json(mockAuthResponse, { status: 201 });
+      }),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/register'] });
+
+    await user.type(screen.getByLabelText(/full name/i), 'Alex Harry');
+    await user.type(screen.getByLabelText(/email/i), 'alex@example.com');
+    const passwordInput = screen.getByLabelText(/^password$/i);
+    await user.type(passwordInput, 'password123');
+    await user.click(screen.getByRole('button', { name: /^create account$/i }));
+
+    const pendingButton = await screen.findByRole('button', {
+      name: /creating account\.\.\./i,
+    });
+    expect(pendingButton).toBeDisabled();
+
+    await user.type(passwordInput, '{Enter}');
+    expect(requestCount).toBe(1);
+
+    resolveRegister();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /events dashboard/i }),
+      ).toBeInTheDocument();
+    });
   });
 });

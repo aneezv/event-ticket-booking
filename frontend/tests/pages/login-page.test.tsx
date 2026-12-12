@@ -21,12 +21,17 @@ describe('LoginPage', () => {
 
     renderWithProviders(<App />, { initialEntries: ['/login'] });
 
+    expect(screen.getByRole('main')).toBeInTheDocument();
+
     await user.type(screen.getByLabelText(/email/i), 'invalid-email');
     await user.click(screen.getByRole('button', { name: /^sign in$/i }));
 
     expect(
       await screen.findByText('Valid email is required'),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText(/email/i)).toHaveAccessibleDescription(
+      'Valid email is required',
+    );
     expect(screen.getByText('Password is required')).toBeInTheDocument();
     expect(apiCalled).toBe(false);
   });
@@ -103,5 +108,45 @@ describe('LoginPage', () => {
     expect(
       screen.getByRole('heading', { name: /create account/i }),
     ).toBeInTheDocument();
+  });
+
+  it('disables submit button with pending text while login request is in flight and navigates once resolved', async () => {
+    const user = userEvent.setup();
+    let requestCount = 0;
+    let resolveLogin!: () => void;
+    const pendingLogin = new Promise<void>((resolve) => {
+      resolveLogin = resolve;
+    });
+
+    server.use(
+      http.post(`${API_BASE_URL}/auth/login`, async () => {
+        requestCount += 1;
+        await pendingLogin;
+        return HttpResponse.json(mockAuthResponse, { status: 200 });
+      }),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/login'] });
+
+    await user.type(screen.getByLabelText(/email/i), 'alex@example.com');
+    const passwordInput = screen.getByLabelText(/^password$/i);
+    await user.type(passwordInput, 'password123');
+    await user.click(screen.getByRole('button', { name: /^sign in$/i }));
+
+    const pendingButton = await screen.findByRole('button', {
+      name: /signing in\.\.\./i,
+    });
+    expect(pendingButton).toBeDisabled();
+
+    await user.type(passwordInput, '{Enter}');
+    expect(requestCount).toBe(1);
+
+    resolveLogin();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /events dashboard/i }),
+      ).toBeInTheDocument();
+    });
   });
 });
