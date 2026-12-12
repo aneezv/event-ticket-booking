@@ -34,6 +34,7 @@ export const mockBookings: PublicBookingWithEvent[] = [
       venue: mockEvents[0].venue,
       category: mockEvents[0].category,
       dateTime: mockEvents[0].dateTime,
+      ticketPrice: mockEvents[0].ticketPrice,
     },
   },
 ];

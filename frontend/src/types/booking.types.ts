@@ -17,6 +17,7 @@ export interface BookingEventSummary {
   venue: string;
   category: string;
   dateTime: string;
+  ticketPrice: string;
 }
 
 export interface PublicBookingWithEvent extends PublicBooking {
