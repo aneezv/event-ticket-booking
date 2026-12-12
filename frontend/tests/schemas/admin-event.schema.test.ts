@@ -49,6 +49,51 @@ describe('admin-event schemas', () => {
         expect(fields.seatsAvailable).toBeDefined();
       }
     });
+
+    it('rejects negative ticketPrice, negative seatsAvailable, and ticketPrice exceeding 99_999_999.99', () => {
+      const base = {
+        eventCode: 'EVT-2027-01',
+        name: 'Autumn Jazz',
+        venue: 'Blue Note',
+        category: 'concert',
+        dateTime: '2027-10-12T20:00',
+        ticketPrice: 25,
+        seatsAvailable: 10,
+      };
+
+      const negativePrice = adminEventFormSchema.safeParse({
+        ...base,
+        ticketPrice: -1,
+      });
+      expect(negativePrice.success).toBe(false);
+      if (!negativePrice.success) {
+        expect(
+          negativePrice.error.flatten().fieldErrors.ticketPrice,
+        ).toBeDefined();
+      }
+
+      const negativeSeats = adminEventFormSchema.safeParse({
+        ...base,
+        seatsAvailable: -1,
+      });
+      expect(negativeSeats.success).toBe(false);
+      if (!negativeSeats.success) {
+        expect(
+          negativeSeats.error.flatten().fieldErrors.seatsAvailable,
+        ).toBeDefined();
+      }
+
+      const excessivePrice = adminEventFormSchema.safeParse({
+        ...base,
+        ticketPrice: 100_000_000,
+      });
+      expect(excessivePrice.success).toBe(false);
+      if (!excessivePrice.success) {
+        expect(
+          excessivePrice.error.flatten().fieldErrors.ticketPrice,
+        ).toBeDefined();
+      }
+    });
   });
 
   describe('addSeatsSchema', () => {

@@ -102,10 +102,34 @@ describe('Admin Modals', () => {
       fireEvent.keyDown(document, { key: 'Escape' });
       expect(onClose).not.toHaveBeenCalled();
     });
+
+    it('focuses eventCode input on open and closes via Cancel, Close modal, and Escape when idle', async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+
+      render(
+        <AdminEventFormModal
+          event={null}
+          isOpen
+          isSubmitting={false}
+          errorMessage={null}
+          onClose={onClose}
+          onSubmit={vi.fn()}
+        />,
+      );
+
+      expect(screen.getByLabelText(/event code/i)).toHaveFocus();
+
+      await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+      await user.click(screen.getByRole('button', { name: /close modal/i }));
+      await user.keyboard('{Escape}');
+
+      expect(onClose).toHaveBeenCalledTimes(3);
+    });
   });
 
   describe('AddSeatsModal', () => {
-    it('validates positive integer seats and submits count', async () => {
+    it('validates positive integer seats, focuses input on open, and handles close actions when idle', async () => {
       const user = userEvent.setup();
       const onConfirm = vi.fn();
       const onClose = vi.fn();
@@ -124,6 +148,8 @@ describe('Admin Modals', () => {
       expect(screen.getByText(/current seats: 14/i)).toBeInTheDocument();
 
       const seatsInput = screen.getByLabelText(/seats to add/i);
+      expect(seatsInput).toHaveFocus();
+
       fireEvent.change(seatsInput, { target: { value: '0' } });
       await user.click(screen.getByRole('button', { name: /^add seats$/i }));
       expect(
@@ -135,8 +161,40 @@ describe('Admin Modals', () => {
       await user.click(screen.getByRole('button', { name: /^add seats$/i }));
       expect(onConfirm).toHaveBeenCalledWith(15);
 
+      await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+      await user.click(screen.getByRole('button', { name: /close modal/i }));
       fireEvent.keyDown(document, { key: 'Escape' });
-      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledTimes(3);
+    });
+
+    it('renders errorMessage alert and disables controls while submitting', () => {
+      const onClose = vi.fn();
+
+      render(
+        <AddSeatsModal
+          event={existingEvent}
+          isOpen
+          isSubmitting
+          errorMessage="Failed to add seats"
+          onClose={onClose}
+          onConfirm={vi.fn()}
+        />,
+      );
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Failed to add seats',
+      );
+      expect(screen.getByLabelText(/seats to add/i)).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: /close modal/i }),
+      ).toBeDisabled();
+      expect(screen.getByRole('button', { name: /^cancel$/i })).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: /adding\.\.\./i }),
+      ).toBeDisabled();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(onClose).not.toHaveBeenCalled();
     });
   });
 });

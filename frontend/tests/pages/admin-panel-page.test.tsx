@@ -233,4 +233,60 @@ describe('AdminPanelPage', () => {
       screen.queryByText(/no events configured yet/i),
     ).not.toBeInTheDocument();
   });
+
+  it('disables New Event, Add Seats, Edit, and Delete buttons while delete is in flight', async () => {
+    const user = userEvent.setup();
+    let eventsState = [...initialEvents];
+    let resolveDelete: (() => void) | null = null;
+
+    server.use(
+      http.get(`${API_BASE_URL}/events`, () =>
+        HttpResponse.json({ events: eventsState }),
+      ),
+      http.delete(
+        `${API_BASE_URL}/events/${initialEvents[0].id}`,
+        () =>
+          new Promise((resolve) => {
+            resolveDelete = () => {
+              eventsState = [];
+              resolve(HttpResponse.json({ message: 'Event deleted' }));
+            };
+          }),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/admin'] });
+    await screen.findByText('Golden Hour Festival');
+
+    await user.click(
+      screen.getByRole('button', { name: /delete golden hour festival/i }),
+    );
+
+    expect(
+      await screen.findByRole('button', {
+        name: /delete golden hour festival/i,
+      }),
+    ).toHaveTextContent('Deleting...');
+    expect(screen.getByRole('button', { name: /new event/i })).toBeDisabled();
+    expect(
+      screen.getByRole('button', {
+        name: /add seats to golden hour festival/i,
+      }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /edit golden hour festival/i }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /delete golden hour festival/i }),
+    ).toBeDisabled();
+
+    resolveDelete?.();
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText('Golden Hour Festival'),
+      ).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /new event/i })).toBeEnabled();
+  });
 });
