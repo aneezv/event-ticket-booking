@@ -116,7 +116,9 @@ describe('admin-event schemas', () => {
         expect(withHttps.data.description).toBe(
           'Intimate evening jazz performance.',
         );
-        expect(withHttps.data.imageUrl).toBe('https://cdn.example.com/jazz.jpg');
+        expect(withHttps.data.imageUrl).toBe(
+          'https://cdn.example.com/jazz.jpg',
+        );
       }
 
       const withUploadPath = adminEventFormSchema.safeParse({

@@ -11,7 +11,11 @@ import {
 } from '../hooks/use-admin-events';
 import { useEventsQuery } from '../hooks/use-events';
 import type { CreateEventInput, PublicEvent } from '../types/event.types';
-import { formatCurrency, formatEventDateTime } from '../utils/event-helpers';
+import {
+  formatCurrency,
+  formatEventDateTime,
+  resolveEventImageUrl,
+} from '../utils/event-helpers';
 
 /**
  * Admin event management page supporting event creation, editing, deletion, and seat additions.
@@ -203,28 +207,35 @@ export function AdminPanelPage() {
                 key={event.id}
                 className="rounded-3xl border border-border bg-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs"
               >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium capitalize text-ink">
-                      {event.category}
-                    </span>
-                    <span className="text-xs font-mono text-muted">
-                      {event.eventCode}
-                    </span>
+                <div className="flex items-start gap-4 min-w-0">
+                  <img
+                    src={resolveEventImageUrl(event.imageUrl, event.category)}
+                    alt={event.name}
+                    className="h-16 w-24 shrink-0 rounded-2xl border border-border bg-surface object-cover"
+                  />
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium capitalize text-ink">
+                        {event.category}
+                      </span>
+                      <span className="text-xs font-mono text-muted">
+                        {event.eventCode}
+                      </span>
+                    </div>
+                    <h2 className="text-lg font-semibold text-ink">
+                      {event.name}
+                    </h2>
+                    <p className="text-xs text-muted">
+                      {formatEventDateTime(event.dateTime)} · {event.venue} ·{' '}
+                      <span className="font-medium text-ink">
+                        {formatCurrency(event.ticketPrice)}
+                      </span>{' '}
+                      ·{' '}
+                      <span className="font-medium text-ink">
+                        {event.seatsAvailable} seats
+                      </span>
+                    </p>
                   </div>
-                  <h2 className="text-lg font-semibold text-ink">
-                    {event.name}
-                  </h2>
-                  <p className="text-xs text-muted">
-                    {formatEventDateTime(event.dateTime)} · {event.venue} ·{' '}
-                    <span className="font-medium text-ink">
-                      {formatCurrency(event.ticketPrice)}
-                    </span>{' '}
-                    ·{' '}
-                    <span className="font-medium text-ink">
-                      {event.seatsAvailable} seats
-                    </span>
-                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">

@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { type ChangeEvent, useEffect, useRef, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import {
   adminEventFormSchema,
   type AdminEventFormValues,
 } from '../schemas/admin-event.schema';
+import { uploadEventImage } from '../services/uploads.api';
 import type { CreateEventInput, PublicEvent } from '../types/event.types';
 import {
   dateTimeLocalToIso,
+  resolveEventImageUrl,
   toDateTimeLocalInputValue,
 } from '../utils/event-helpers';
 import { ErrorAlert } from './ErrorAlert';
@@ -26,6 +28,8 @@ interface AdminEventFormModalProps {
 const EMPTY_DEFAULTS: AdminEventFormValues = {
   eventCode: '',
   name: '',
+  description: '',
+  imageUrl: '',
   venue: '',
   category: '',
   dateTime: '',
@@ -34,7 +38,7 @@ const EMPTY_DEFAULTS: AdminEventFormValues = {
 };
 
 /**
- * Accessible modal dialog for creating a new event or editing an existing event's metadata, price, and seats.
+ * Accessible modal dialog for creating a new event or editing an existing event's metadata, media, price, and seats.
  */
 export function AdminEventFormModal({
   event,
@@ -46,16 +50,36 @@ export function AdminEventFormModal({
 }: AdminEventFormModalProps) {
   const isEditMode = event !== null;
   const eventCodeInputRef = useRef<HTMLInputElement | null>(null);
+  const sessionKey = isOpen ? (event?.id ?? 'create') : 'closed';
+  const [prevSessionKey, setPrevSessionKey] = useState(sessionKey);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const isBusy = isSubmitting || isUploading;
+
+  if (sessionKey !== prevSessionKey) {
+    setPrevSessionKey(sessionKey);
+    setIsUploading(false);
+    setUploadError(null);
+  }
 
   const {
+    control,
     register,
     reset,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<AdminEventFormValues>({
     resolver: zodResolver(adminEventFormSchema),
     defaultValues: EMPTY_DEFAULTS,
   });
+
+  const watchedImageUrl = useWatch({ control, name: 'imageUrl' }) ?? '';
+  const watchedCategory = useWatch({ control, name: 'category' }) ?? '';
+  const previewSrc = resolveEventImageUrl(
+    watchedImageUrl,
+    watchedCategory || 'concert',
+  );
 
   useEffect(() => {
     if (!isOpen) {
@@ -66,6 +90,8 @@ export function AdminEventFormModal({
       reset({
         eventCode: event.eventCode,
         name: event.name,
+        description: event.description ?? '',
+        imageUrl: event.imageUrl ?? '',
         venue: event.venue,
         category: event.category,
         dateTime: toDateTimeLocalInputValue(event.dateTime),
@@ -85,7 +111,7 @@ export function AdminEventFormModal({
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) {
+      if (e.key === 'Escape' && !isBusy) {
         onClose();
       }
     };
@@ -94,7 +120,7 @@ export function AdminEventFormModal({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, isSubmitting, onClose]);
+  }, [isOpen, isBusy, onClose]);
 
   if (!isOpen) {
     return null;
@@ -104,18 +130,57 @@ export function AdminEventFormModal({
     register('eventCode');
 
   const handleClose = () => {
-    if (!isSubmitting) {
+    if (!isBusy) {
       onClose();
     }
   };
 
-  const submitForm = (values: AdminEventFormValues) => {
-    if (isSubmitting) {
+  const handleImageUpload = async (
+    eventInput: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = eventInput.target.files?.[0];
+    if (!file) {
       return;
     }
 
+    setUploadError(null);
+    setIsUploading(true);
+    try {
+      const uploadedUrl = await uploadEventImage(file);
+      setValue('imageUrl', uploadedUrl, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Failed to upload image',
+      );
+    } finally {
+      setIsUploading(false);
+      eventInput.target.value = '';
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setUploadError(null);
+    setValue('imageUrl', '', {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const submitForm = (values: AdminEventFormValues) => {
+    if (isBusy) {
+      return;
+    }
+
+    const trimmedDescription = values.description?.trim() ?? '';
+    const trimmedImageUrl = values.imageUrl?.trim() ?? '';
+
     onSubmit({
       ...values,
+      description: trimmedDescription.length > 0 ? trimmedDescription : null,
+      imageUrl: trimmedImageUrl.length > 0 ? trimmedImageUrl : null,
       dateTime: dateTimeLocalToIso(values.dateTime),
     });
   };
@@ -144,7 +209,7 @@ export function AdminEventFormModal({
           </div>
           <button
             type="button"
-            disabled={isSubmitting}
+            disabled={isBusy}
             onClick={handleClose}
             aria-label="Close modal"
             className="rounded-full border border-border p-1.5 text-muted hover:text-ink disabled:opacity-40 cursor-pointer"
@@ -166,7 +231,7 @@ export function AdminEventFormModal({
               label="Event Code"
               type="text"
               placeholder="EVT-2027-001"
-              disabled={isSubmitting}
+              disabled={isBusy}
               error={errors.eventCode?.message}
               {...eventCodeFieldProps}
               ref={(element) => {
@@ -179,7 +244,7 @@ export function AdminEventFormModal({
               label="Category"
               type="text"
               placeholder="concert"
-              disabled={isSubmitting}
+              disabled={isBusy}
               error={errors.category?.message}
               {...register('category')}
             />
@@ -190,17 +255,108 @@ export function AdminEventFormModal({
             label="Event Name"
             type="text"
             placeholder="Golden Hour Festival"
-            disabled={isSubmitting}
+            disabled={isBusy}
             error={errors.name?.message}
             {...register('name')}
           />
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="admin-event-description"
+              className="block text-sm font-medium text-ink"
+            >
+              Description
+            </label>
+            <textarea
+              id="admin-event-description"
+              rows={3}
+              maxLength={1000}
+              placeholder="Describe what guests can expect at this event..."
+              disabled={isBusy}
+              aria-invalid={errors.description ? 'true' : 'false'}
+              aria-describedby={
+                errors.description ? 'admin-event-description-error' : undefined
+              }
+              className={`w-full rounded-2xl border bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-charcoal/15 transition ${
+                errors.description
+                  ? 'border-rose-400'
+                  : 'border-border focus:border-ink'
+              }`}
+              {...register('description')}
+            />
+            {errors.description && (
+              <p
+                id="admin-event-description-error"
+                className="text-xs text-rose-600"
+              >
+                {errors.description.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-3 rounded-2xl border border-border bg-surface/60 p-4">
+            <div className="flex items-start gap-3">
+              <img
+                src={previewSrc}
+                alt="Event image preview"
+                className="h-16 w-24 shrink-0 rounded-xl border border-border bg-card object-cover"
+              />
+              <div className="flex-1 min-w-0 space-y-1.5">
+                <label
+                  htmlFor="admin-event-image-file"
+                  className="block text-sm font-medium text-ink"
+                >
+                  Event Image
+                </label>
+                <input
+                  id="admin-event-image-file"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  disabled={isBusy}
+                  onChange={handleImageUpload}
+                  className="block w-full text-xs text-muted file:mr-3 file:rounded-full file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-canvas disabled:opacity-50 cursor-pointer"
+                />
+                <p className="text-[11px] text-muted">
+                  {isUploading
+                    ? 'Uploading image...'
+                    : 'PNG, JPEG, or WEBP up to 5 MB, or paste an image URL below.'}
+                </p>
+              </div>
+            </div>
+
+            <ErrorAlert message={uploadError} />
+
+            <div className="flex items-start gap-2">
+              <div className="flex-1">
+                <FormInput
+                  id="admin-event-image-url"
+                  label="Image URL"
+                  type="text"
+                  placeholder="https://example.com/poster.jpg or /uploads/events/..."
+                  disabled={isBusy}
+                  error={errors.imageUrl?.message}
+                  {...register('imageUrl')}
+                />
+              </div>
+              {watchedImageUrl.trim().length > 0 && (
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={handleRemoveImage}
+                  className="mt-[26px] shrink-0 rounded-full border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                >
+                  Remove image
+                </button>
+              )}
+            </div>
+          </div>
 
           <FormInput
             id="admin-event-venue"
             label="Venue"
             type="text"
             placeholder="Rooftop, New York"
-            disabled={isSubmitting}
+            disabled={isBusy}
             error={errors.venue?.message}
             {...register('venue')}
           />
@@ -209,7 +365,7 @@ export function AdminEventFormModal({
             id="admin-event-datetime"
             label="Date & Time"
             type="datetime-local"
-            disabled={isSubmitting}
+            disabled={isBusy}
             error={errors.dateTime?.message}
             {...register('dateTime')}
           />
@@ -221,7 +377,7 @@ export function AdminEventFormModal({
               type="number"
               min="0"
               step="0.01"
-              disabled={isSubmitting}
+              disabled={isBusy}
               error={errors.ticketPrice?.message}
               {...register('ticketPrice', { valueAsNumber: true })}
             />
@@ -231,7 +387,7 @@ export function AdminEventFormModal({
               type="number"
               min="0"
               step="1"
-              disabled={isSubmitting}
+              disabled={isBusy}
               error={errors.seatsAvailable?.message}
               {...register('seatsAvailable', { valueAsNumber: true })}
             />
@@ -240,7 +396,7 @@ export function AdminEventFormModal({
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isBusy}
               onClick={handleClose}
               className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-canvas disabled:opacity-40 cursor-pointer"
             >
@@ -248,7 +404,7 @@ export function AdminEventFormModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isBusy}
               className="rounded-full bg-charcoal px-5 py-2 text-sm font-medium text-white hover:bg-charcoal-hover disabled:opacity-60 transition cursor-pointer"
             >
               {isSubmitting
