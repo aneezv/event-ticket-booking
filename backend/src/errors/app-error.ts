@@ -31,3 +31,9 @@ export class ConflictError extends AppError {
     super(409, message);
   }
 }
+
+export class NotFoundError extends AppError {
+  constructor(message = 'Resource not found') {
+    super(404, message);
+  }
+}
