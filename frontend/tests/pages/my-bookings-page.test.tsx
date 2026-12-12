@@ -1,0 +1,173 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it } from 'vitest';
+import App from '../../src/App';
+import { setStoredAuth } from '../../src/services/auth-storage';
+import type { PublicBookingWithEvent } from '../../src/types/booking.types';
+import { API_BASE_URL } from '../mocks/handlers';
+import { server } from '../mocks/server';
+import { renderWithProviders } from '../test-utils';
+
+const sampleBookings: PublicBookingWithEvent[] = [
+  {
+    id: 'b-upcoming',
+    userId: 'u1',
+    eventId: 'e1',
+    tickets: 2,
+    totalPrice: '48.00',
+    bookedAt: '2026-12-12T10:00:00.000Z',
+    status: 'confirmed',
+    event: {
+      id: 'e1',
+      eventCode: 'EVT-UP-1',
+      name: 'Golden Hour Festival',
+      venue: 'Rooftop, New York',
+      category: 'concert',
+      dateTime: '2027-05-16T21:00:00.000Z',
+      ticketPrice: '24.00',
+    },
+  },
+  {
+    id: 'b-cancelled',
+    userId: 'u1',
+    eventId: 'e2',
+    tickets: 1,
+    totalPrice: '30.00',
+    bookedAt: '2026-12-11T10:00:00.000Z',
+    status: 'cancelled',
+    event: {
+      id: 'e2',
+      eventCode: 'EVT-CAN-2',
+      name: 'Spring Design Summit',
+      venue: 'Hall B',
+      category: 'conference',
+      dateTime: '2027-07-01T14:00:00.000Z',
+      ticketPrice: '30.00',
+    },
+  },
+  {
+    id: 'b-past',
+    userId: 'u1',
+    eventId: 'e3',
+    tickets: 3,
+    totalPrice: '90.00',
+    bookedAt: '2019-12-01T10:00:00.000Z',
+    status: 'confirmed',
+    event: {
+      id: 'e3',
+      eventCode: 'EVT-PAST-3',
+      name: 'Past Symphony Night',
+      venue: 'Civic Theatre',
+      category: 'theatre',
+      dateTime: '2020-01-01T19:00:00.000Z',
+      ticketPrice: '30.00',
+    },
+  },
+];
+
+describe('MyBookingsPage', () => {
+  beforeEach(() => {
+    setStoredAuth({
+      token: 'user-jwt',
+      user: {
+        id: 'u1',
+        name: 'Alex Harry',
+        email: 'alex@example.com',
+        role: 'user',
+      },
+    });
+  });
+
+  it('shows empty state with link to Events when user has no bookings', async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/bookings/me`, () =>
+        HttpResponse.json({ bookings: [] }),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/bookings'] });
+
+    expect(
+      screen.getByRole('heading', { name: /my bookings/i }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText(/you have no bookings yet/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /browse events/i }),
+    ).toHaveAttribute('href', '/events');
+  });
+
+  it('shows Cancel button only for confirmed upcoming bookings', async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/bookings/me`, () =>
+        HttpResponse.json({ bookings: sampleBookings }),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/bookings'] });
+
+    expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
+    expect(screen.getByText('Spring Design Summit')).toBeInTheDocument();
+    expect(screen.getByText('Past Symphony Night')).toBeInTheDocument();
+
+    const cancelButtons = screen.getAllByRole('button', { name: /^cancel$/i });
+    expect(cancelButtons).toHaveLength(1);
+  });
+
+  it('cancels a confirmed upcoming booking via POST /bookings/:id/cancel and refreshes the list', async () => {
+    const user = userEvent.setup();
+    let currentBookings = [...sampleBookings];
+
+    server.use(
+      http.get(`${API_BASE_URL}/bookings/me`, () =>
+        HttpResponse.json({ bookings: currentBookings }),
+      ),
+      http.post(`${API_BASE_URL}/bookings/b-upcoming/cancel`, () => {
+        currentBookings = currentBookings.map((b) =>
+          b.id === 'b-upcoming' ? { ...b, status: 'cancelled' } : b,
+        );
+        return HttpResponse.json({
+          booking: currentBookings[0],
+        });
+      }),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/bookings'] });
+
+    await screen.findByText('Golden Hour Festival');
+    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: /^cancel$/i }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it('displays server error banner inline if cancellation fails', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get(`${API_BASE_URL}/bookings/me`, () =>
+        HttpResponse.json({ bookings: [sampleBookings[0]] }),
+      ),
+      http.post(`${API_BASE_URL}/bookings/b-upcoming/cancel`, () =>
+        HttpResponse.json(
+          { error: 'Cannot cancel past event' },
+          { status: 400 },
+        ),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/bookings'] });
+
+    await screen.findByText('Golden Hour Festival');
+    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Cannot cancel past event',
+    );
+  });
+});
