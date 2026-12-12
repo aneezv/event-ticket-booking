@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   canCancelBooking,
+  dateTimeLocalToIso,
   formatCurrency,
   formatEventDateTime,
   isEventBookable,
   isEventPast,
   normalizeEventSearchFilters,
+  toDateTimeLocalInputValue,
 } from '../../src/utils/event-helpers';
 
 describe('event-helpers', () => {
@@ -118,5 +120,13 @@ describe('event-helpers', () => {
     ).toEqual({
       endDate: '2027-05-16T18:30:00.000Z',
     });
+  });
+
+  it('converts between ISO timestamps and datetime-local input strings', () => {
+    const iso = '2027-05-16T21:00:00.000Z';
+    const localInput = toDateTimeLocalInputValue(iso);
+    expect(localInput).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+    expect(Date.parse(dateTimeLocalToIso(localInput))).toBe(Date.parse(iso));
+    expect(toDateTimeLocalInputValue('invalid')).toBe('');
   });
 });
