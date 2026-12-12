@@ -223,4 +223,279 @@ describe('Events API integration (/api/events)', () => {
       expect(res.body).toEqual({ error: expect.any(String) });
     });
   });
+
+  describe('Admin event management', () => {
+    it('enforces 401 unauthenticated and 403 non-admin across all admin routes', async () => {
+      const userToken = await createTokenForRole(Role.USER);
+      const seeded = await seedEvent();
+
+      const requests = [
+        () =>
+          request(app).post('/api/events').send({
+            eventCode: `RBAC-${uniqueSuffix()}`,
+            name: 'Blocked',
+            venue: 'Hall',
+            category: 'concert',
+            dateTime: '2027-08-01T18:00:00.000Z',
+            ticketPrice: '25.00',
+            seatsAvailable: 10,
+          }),
+        () => request(app).put(`/api/events/${seeded.id}`).send({ name: 'Blocked' }),
+        () => request(app).delete(`/api/events/${seeded.id}`),
+        () => request(app).post(`/api/events/${seeded.id}/add-seats`).send({ seats: 5 }),
+      ];
+
+      for (const makeReq of requests) {
+        const unauthRes = await makeReq();
+        expect(unauthRes.status).toBe(401);
+
+        const userRes = await makeReq().set('Authorization', `Bearer ${userToken}`);
+        expect(userRes.status).toBe(403);
+      }
+    });
+
+    describe('POST /api/events', () => {
+      it('creates an event in PostgreSQL and returns 201', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const eventCode = `POST-${uniqueSuffix()}`;
+
+        const res = await request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({
+            eventCode,
+            name: 'Autumn Gala',
+            venue: 'Opera House',
+            category: 'theatre',
+            dateTime: '2027-10-12T19:00:00.000Z',
+            ticketPrice: 89.5,
+            seatsAvailable: 120,
+          });
+
+        expect(res.status).toBe(201);
+        expect(res.body.event).toMatchObject({
+          id: expect.any(String),
+          eventCode,
+          name: 'Autumn Gala',
+          venue: 'Opera House',
+          category: 'theatre',
+          dateTime: '2027-10-12T19:00:00.000Z',
+          ticketPrice: '89.50',
+          seatsAvailable: 120,
+        });
+        createdEventIds.push(res.body.event.id);
+
+        const stored = await prisma.event.findUniqueOrThrow({
+          where: { id: res.body.event.id },
+        });
+        expect(stored.eventCode).toBe(eventCode);
+        expect(stored.ticketPrice.toFixed(2)).toBe('89.50');
+      });
+
+      it.each([
+        { label: 'blank name', overrides: { name: '   ' } },
+        { label: 'invalid dateTime', overrides: { dateTime: 'not-a-date' } },
+        { label: 'negative ticketPrice', overrides: { ticketPrice: -10 } },
+        { label: 'negative seatsAvailable', overrides: { seatsAvailable: -1 } },
+        { label: 'fractional seatsAvailable', overrides: { seatsAvailable: 2.5 } },
+      ])('returns 400 for $label without inserting a row', async ({ overrides }) => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const eventCode = `BAD-${uniqueSuffix()}`;
+
+        const res = await request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({
+            eventCode,
+            name: 'Valid Name',
+            venue: 'Valid Venue',
+            category: 'concert',
+            dateTime: '2027-10-12T19:00:00.000Z',
+            ticketPrice: '20.00',
+            seatsAvailable: 10,
+            ...overrides,
+          });
+
+        expect(res.status).toBe(400);
+        const row = await prisma.event.findUnique({ where: { eventCode } });
+        expect(row).toBeNull();
+      });
+
+      it('returns 409 when creating an event with duplicate eventCode', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const existing = await seedEvent({ eventCode: `DUP-${uniqueSuffix()}` });
+
+        const res = await request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({
+            eventCode: existing.eventCode,
+            name: 'Duplicate Event',
+            venue: 'Hall B',
+            category: 'concert',
+            dateTime: '2027-11-01T18:00:00.000Z',
+            ticketPrice: '30.00',
+            seatsAvailable: 20,
+          });
+
+        expect(res.status).toBe(409);
+      });
+    });
+
+    describe('PUT /api/events/:id', () => {
+      it('updates event fields and allows keeping its own eventCode', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const seeded = await seedEvent({ name: 'Original Name', ticketPrice: '40.00' });
+
+        const res = await request(app)
+          .put(`/api/events/${seeded.id}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({
+            eventCode: seeded.eventCode,
+            name: 'Updated Name',
+            ticketPrice: '55.25',
+          });
+
+        expect(res.status).toBe(200);
+        expect(res.body.event).toMatchObject({
+          id: seeded.id,
+          eventCode: seeded.eventCode,
+          name: 'Updated Name',
+          ticketPrice: '55.25',
+        });
+      });
+
+      it('returns 400 on empty payload or invalid UUID and 404 on missing event', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const seeded = await seedEvent();
+
+        const emptyRes = await request(app)
+          .put(`/api/events/${seeded.id}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({});
+        expect(emptyRes.status).toBe(400);
+
+        const badUuidRes = await request(app)
+          .put('/api/events/bad-id')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ name: 'Valid' });
+        expect(badUuidRes.status).toBe(400);
+
+        const missingRes = await request(app)
+          .put('/api/events/00000000-0000-4000-8000-000000000000')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ name: 'Valid' });
+        expect(missingRes.status).toBe(404);
+      });
+
+      it('returns 409 when changing eventCode to one belonging to another event', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const first = await seedEvent({ eventCode: `FIRST-${uniqueSuffix()}` });
+        const second = await seedEvent({ eventCode: `SECOND-${uniqueSuffix()}` });
+
+        const res = await request(app)
+          .put(`/api/events/${second.id}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ eventCode: first.eventCode });
+
+        expect(res.status).toBe(409);
+      });
+    });
+
+    describe('DELETE /api/events/:id', () => {
+      it('deletes an unbooked event and returns 404 on unknown UUID', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const seeded = await seedEvent();
+
+        const delRes = await request(app)
+          .delete(`/api/events/${seeded.id}`)
+          .set('Authorization', `Bearer ${adminToken}`);
+        expect(delRes.status).toBe(200);
+
+        const gone = await prisma.event.findUnique({ where: { id: seeded.id } });
+        expect(gone).toBeNull();
+
+        const missingRes = await request(app)
+          .delete('/api/events/00000000-0000-4000-8000-000000000000')
+          .set('Authorization', `Bearer ${adminToken}`);
+        expect(missingRes.status).toBe(404);
+      });
+
+      it('returns 409 when deleting an event that has existing bookings', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const user = await prisma.user.create({
+          data: {
+            name: 'Booker',
+            email: `booker-${uniqueSuffix()}@example.com`,
+            passwordHash: 'placeholder',
+          },
+        });
+        createdUserIds.push(user.id);
+
+        const seeded = await seedEvent({ seatsAvailable: 10, ticketPrice: '25.00' });
+        const booking = await prisma.booking.create({
+          data: {
+            userId: user.id,
+            eventId: seeded.id,
+            tickets: 2,
+            totalPrice: new Prisma.Decimal('50.00'),
+          },
+        });
+        createdBookingIds.push(booking.id);
+
+        const res = await request(app)
+          .delete(`/api/events/${seeded.id}`)
+          .set('Authorization', `Bearer ${adminToken}`);
+
+        expect(res.status).toBe(409);
+        const stillExists = await prisma.event.findUnique({ where: { id: seeded.id } });
+        expect(stillExists).not.toBeNull();
+      });
+    });
+
+    describe('POST /api/events/:id/add-seats', () => {
+      it('atomically increments seatsAvailable across concurrent requests', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const seeded = await seedEvent({ seatsAvailable: 10 });
+
+        const [res1, res2] = await Promise.all([
+          request(app)
+            .post(`/api/events/${seeded.id}/add-seats`)
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({ seats: 5 }),
+          request(app)
+            .post(`/api/events/${seeded.id}/add-seats`)
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({ seats: 5 }),
+        ]);
+
+        expect(res1.status).toBe(200);
+        expect(res2.status).toBe(200);
+
+        const refreshed = await prisma.event.findUniqueOrThrow({
+          where: { id: seeded.id },
+        });
+        expect(refreshed.seatsAvailable).toBe(20);
+      });
+
+      it('returns 400 for invalid seat counts and 404 for unknown event', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+        const seeded = await seedEvent({ seatsAvailable: 10 });
+
+        for (const badBody of [{ seats: 0 }, { seats: -3 }, { seats: 1.5 }, {}]) {
+          const res = await request(app)
+            .post(`/api/events/${seeded.id}/add-seats`)
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send(badBody);
+          expect(res.status).toBe(400);
+        }
+
+        const missingRes = await request(app)
+          .post('/api/events/00000000-0000-4000-8000-000000000000/add-seats')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ seats: 5 });
+        expect(missingRes.status).toBe(404);
+      });
+    });
+  });
 });
