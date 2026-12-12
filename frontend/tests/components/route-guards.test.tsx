@@ -88,6 +88,12 @@ describe('Route guards & App shell', () => {
     expect(
       screen.getByRole('link', { name: /admin panel/i }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('navigation', { name: 'Discover' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('navigation', { name: 'Management' }),
+    ).toBeInTheDocument();
   });
 
   it('logs out via the sidebar Sign Out button and redirects to /login', async () => {

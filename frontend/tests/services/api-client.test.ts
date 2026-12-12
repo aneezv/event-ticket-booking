@@ -120,4 +120,46 @@ describe('apiClient', () => {
     );
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
+
+  it('handles network errors without an HTTP response using status 0 and fallback message', async () => {
+    server.use(http.get(`${API_BASE_URL}/events`, () => HttpResponse.error()));
+
+    await expect(apiClient.get('/events')).rejects.toMatchObject({
+      name: 'ApiClientError',
+      status: 0,
+      message: 'An unexpected error occurred',
+    });
+  });
+
+  it('normalizes pathnames when matching public auth routes on 401', async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+
+    server.use(
+      http.post(`${API_BASE_URL}/auth/login`, () =>
+        HttpResponse.json({ error: 'Invalid credentials' }, { status: 401 }),
+      ),
+      http.get(`${API_BASE_URL}/events`, () =>
+        HttpResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+      ),
+      http.get(`${API_BASE_URL}/auth/login-history`, () =>
+        HttpResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+      ),
+    );
+
+    await expect(
+      apiClient.post('auth/login', { email: 'a@b.com', password: 'pw' }),
+    ).rejects.toBeInstanceOf(ApiClientError);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+
+    await expect(
+      apiClient.get('/events?next=/auth/login'),
+    ).rejects.toBeInstanceOf(ApiClientError);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+
+    await expect(apiClient.get('/auth/login-history')).rejects.toBeInstanceOf(
+      ApiClientError,
+    );
+    expect(onUnauthorized).toHaveBeenCalledTimes(2);
+  });
 });
