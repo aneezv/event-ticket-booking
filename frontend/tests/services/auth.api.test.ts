@@ -89,8 +89,6 @@ describe('auth.api', () => {
 
     expect(caught).toBeInstanceOf(ApiClientError);
     expect((caught as ApiClientError).status).toBe(409);
-    expect((caught as ApiClientError).message).toBe(
-      'Email already registered',
-    );
+    expect((caught as ApiClientError).message).toBe('Email already registered');
   });
 });
