@@ -49,7 +49,12 @@ describe('Route guards & App shell', () => {
     ).not.toBeInTheDocument();
     unmount();
 
-    for (const redirectedPath of ['/admin', '/login', '/register', '/missing']) {
+    for (const redirectedPath of [
+      '/admin',
+      '/login',
+      '/register',
+      '/missing',
+    ]) {
       const view = renderWithProviders(<App />, {
         initialEntries: [redirectedPath],
       });

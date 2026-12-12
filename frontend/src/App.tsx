@@ -1,0 +1,43 @@
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { AdminRoute } from './components/AdminRoute';
+import { AppLayout } from './components/AppLayout';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { useAuth } from './hooks/use-auth';
+import { AdminPanelPage } from './pages/AdminPanelPage';
+import { EventsDashboardPage } from './pages/EventsDashboardPage';
+import { LoginPage } from './pages/LoginPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
+import { RegisterPage } from './pages/RegisterPage';
+
+function PublicOnlyRoute() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Navigate to="/events" replace /> : <Outlet />;
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<Navigate to="/events" replace />} />
+          <Route path="/events" element={<EventsDashboardPage />} />
+          <Route path="/bookings" element={<MyBookingsPage />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<AdminPanelPage />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/events" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return <AppRoutes />;
+}
