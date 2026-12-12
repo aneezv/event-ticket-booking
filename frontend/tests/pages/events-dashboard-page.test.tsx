@@ -68,9 +68,7 @@ describe('EventsDashboardPage', () => {
       screen.getByRole('heading', { name: /events dashboard/i }),
     ).toBeInTheDocument();
 
-    expect(
-      await screen.findByText('Golden Hour Festival'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
     expect(screen.getByText('Sold Out Tech Expo')).toBeInTheDocument();
     expect(screen.getByText('Yesterday Theatre')).toBeInTheDocument();
 
