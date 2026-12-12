@@ -1,0 +1,202 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import { AppLayout } from '../../src/components/AppLayout';
+import { AuthContext, AuthContextValue } from '../../src/context/AuthContext';
+import type { PublicUser } from '../../src/types/auth.types';
+
+const memberUser: PublicUser = {
+  id: 'user-1',
+  name: 'Alex Harry',
+  email: 'alex@example.com',
+  role: 'user',
+};
+
+const adminUser: PublicUser = {
+  id: 'admin-1',
+  name: 'Ada Admin',
+  email: 'ada@example.com',
+  role: 'admin',
+};
+
+function LocationProbe() {
+  const location = useLocation();
+  return (
+    <div data-testid="location-display">
+      {`${location.pathname}${location.search}`}
+    </div>
+  );
+}
+
+interface RenderAppLayoutOptions {
+  user?: PublicUser;
+  initialEntries?: string[];
+  logout?: () => void;
+}
+
+function renderAppLayout({
+  user = memberUser,
+  initialEntries = ['/events'],
+  logout = vi.fn(),
+}: RenderAppLayoutOptions = {}) {
+  const authValue: AuthContextValue = {
+    user,
+    token: 'test-token',
+    isAuthenticated: true,
+    isAdmin: user.role === 'admin',
+    setSession: vi.fn(),
+    logout,
+  };
+
+  return {
+    logout,
+    ...render(
+      <MemoryRouter initialEntries={initialEntries}>
+        <AuthContext.Provider value={authValue}>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route path="/events" element={<LocationProbe />} />
+              <Route path="/bookings" element={<LocationProbe />} />
+              <Route path="/admin" element={<LocationProbe />} />
+            </Route>
+          </Routes>
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    ),
+  };
+}
+
+describe('AppLayout', () => {
+  it('renders Prestiva brand link to /events, Discover links, and hides Admin Panel for non-admin users', () => {
+    renderAppLayout({ user: memberUser });
+
+    const brandLink = screen.getByRole('link', { name: /prestiva/i });
+    expect(brandLink).toHaveAttribute('href', '/events');
+
+    expect(
+      screen.getByRole('navigation', { name: 'Discover' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^events$/i })).toHaveAttribute(
+      'href',
+      '/events',
+    );
+    expect(
+      screen.getByRole('link', { name: /my bookings/i }),
+    ).toHaveAttribute('href', '/bookings');
+
+    expect(
+      screen.queryByRole('navigation', { name: 'Management' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /admin panel/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows Management navigation and Admin Panel link when user is admin', () => {
+    renderAppLayout({ user: adminUser });
+
+    expect(
+      screen.getByRole('navigation', { name: 'Management' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /admin panel/i }),
+    ).toHaveAttribute('href', '/admin');
+    expect(screen.getByText('Admin account')).toBeInTheDocument();
+  });
+
+  it('syncs top search input with ?name= on /events while preserving other query params', async () => {
+    const user = userEvent.setup();
+    renderAppLayout({
+      initialEntries: ['/events?category=concert&name=Symphony'],
+    });
+
+    const searchInput = screen.getByRole('searchbox', {
+      name: /search events/i,
+    });
+    expect(searchInput).toHaveValue('Symphony');
+
+    await user.clear(searchInput);
+    expect(screen.getByTestId('location-display')).toHaveTextContent(
+      '/events?category=concert',
+    );
+
+    await user.type(searchInput, 'Jazz Night');
+    expect(searchInput).toHaveValue('Jazz Night');
+    expect(screen.getByTestId('location-display')).toHaveTextContent(
+      '/events?category=concert&name=Jazz+Night',
+    );
+  });
+
+  it('submits top search from /bookings and navigates to /events?name=Jazz (or /events when blank)', async () => {
+    const user = userEvent.setup();
+    renderAppLayout({ initialEntries: ['/bookings'] });
+
+    const searchInput = screen.getByRole('searchbox', {
+      name: /search events/i,
+    });
+    expect(searchInput).toHaveValue('');
+
+    await user.type(searchInput, '  Jazz  {Enter}');
+    expect(screen.getByTestId('location-display')).toHaveTextContent(
+      '/events?name=Jazz',
+    );
+    expect(searchInput).toHaveValue('Jazz');
+  });
+
+  it('navigates to /events without ?name= when submitting blank search from /bookings', async () => {
+    const user = userEvent.setup();
+    renderAppLayout({ initialEntries: ['/bookings'] });
+
+    const searchInput = screen.getByRole('searchbox', {
+      name: /search events/i,
+    });
+    await user.type(searchInput, '   {Enter}');
+
+    expect(screen.getByTestId('location-display')).toHaveTextContent('/events');
+    expect(
+      screen.getByTestId('location-display').textContent,
+    ).not.toContain('?name=');
+  });
+
+  it('renders user pill, toggles menu on click, closes on Escape or outside click, and calls logout on Sign Out', async () => {
+    const user = userEvent.setup();
+    const logout = vi.fn();
+    renderAppLayout({ user: memberUser, logout });
+
+    expect(screen.getByText('AH')).toBeInTheDocument();
+    expect(screen.getByText('Alex Harry')).toBeInTheDocument();
+    expect(screen.getByText('Member account')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /sign out/i }),
+    ).not.toBeInTheDocument();
+
+    const trigger = screen.getByRole('button', { name: /alex harry/i });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByRole('button', { name: /sign out/i }),
+    ).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      screen.queryByRole('button', { name: /sign out/i }),
+    ).not.toBeInTheDocument();
+
+    await user.click(trigger);
+    expect(
+      screen.getByRole('button', { name: /sign out/i }),
+    ).toBeInTheDocument();
+    await user.click(document.body);
+    expect(
+      screen.queryByRole('button', { name: /sign out/i }),
+    ).not.toBeInTheDocument();
+
+    await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: /sign out/i }));
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+});
