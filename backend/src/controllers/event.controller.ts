@@ -69,3 +69,101 @@ export const searchEventsHandler = async (
   const events = await eventService.searchEvents(filters);
   res.status(200).json({ events });
 };
+
+const priceInputSchema = z
+  .union([z.number(), z.string()])
+  .transform((val, ctx) => {
+    const str = typeof val === 'number' ? String(val) : val.trim();
+    if (!/^\d+(\.\d{1,2})?$/.test(str)) {
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          'ticketPrice must be a non-negative amount with up to 2 decimal places',
+      });
+      return z.NEVER;
+    }
+    return str;
+  });
+
+const dateTimeSchema = z
+  .string()
+  .trim()
+  .refine((v) => !Number.isNaN(Date.parse(v)), 'Valid ISO dateTime is required')
+  .transform((v) => new Date(v));
+
+const createEventSchema = z.object({
+  eventCode: z.string().trim().min(1, 'eventCode is required'),
+  name: z.string().trim().min(1, 'name is required'),
+  venue: z.string().trim().min(1, 'venue is required'),
+  category: z.string().trim().min(1, 'category is required'),
+  dateTime: dateTimeSchema,
+  ticketPrice: priceInputSchema,
+  seatsAvailable: z
+    .number()
+    .int('seatsAvailable must be a whole integer')
+    .min(0, 'seatsAvailable cannot be negative'),
+});
+
+const updateEventSchema = createEventSchema
+  .partial()
+  .refine(
+    (data) => Object.values(data).some((v) => v !== undefined),
+    'At least one field must be provided for update',
+  );
+
+const addSeatsSchema = z.object({
+  seats: z
+    .number()
+    .int('seats must be a whole integer')
+    .min(1, 'seats must be at least 1'),
+});
+
+export const createEventHandler = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const input = parseWithSchema(
+    createEventSchema,
+    req.body,
+    'Invalid event creation payload',
+  );
+  const event = await eventService.createEvent(input);
+  res.status(201).json({ event });
+};
+
+export const updateEventHandler = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const id = parseUuidParam(req.params.id);
+  const input = parseWithSchema(
+    updateEventSchema,
+    req.body,
+    'Invalid event update payload',
+  );
+  const event = await eventService.updateEvent(id, input);
+  res.status(200).json({ event });
+};
+
+export const deleteEventHandler = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const id = parseUuidParam(req.params.id);
+  await eventService.deleteEvent(id);
+  res.status(200).json({ message: 'Event deleted' });
+};
+
+export const addSeatsHandler = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const id = parseUuidParam(req.params.id);
+  const { seats } = parseWithSchema(
+    addSeatsSchema,
+    req.body,
+    'Invalid add-seats payload',
+  );
+  const event = await eventService.addSeats(id, seats);
+  res.status(200).json({ event });
+};
