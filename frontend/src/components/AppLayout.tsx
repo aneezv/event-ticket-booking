@@ -234,7 +234,6 @@ export function AppLayout() {
             <div ref={menuContainerRef} className="relative shrink-0">
               <button
                 type="button"
-                aria-haspopup="menu"
                 aria-expanded={isUserMenuOpen}
                 onClick={() => setIsUserMenuOpen((prev) => !prev)}
                 className="flex items-center gap-2.5 rounded-full border border-border bg-card px-2.5 py-1.5 pr-3 hover:bg-canvas transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"

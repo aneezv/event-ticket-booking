@@ -57,9 +57,12 @@ const isPayloadTooLargeError = (err: Error): boolean => {
 };
 
 // Global error handler (never leak stack traces)
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
   if (isPayloadTooLargeError(err)) {
-    res.status(413).json({ error: 'Image file exceeds 5 MB limit' });
+    const errorMessage = req.originalUrl.startsWith('/api/uploads')
+      ? 'Image file exceeds 5 MB limit'
+      : 'Request payload exceeds size limit';
+    res.status(413).json({ error: errorMessage });
     return;
   }
 

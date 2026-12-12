@@ -1,5 +1,5 @@
 import { ArrowLeft, CheckCircle2, Minus, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ErrorAlert } from '../components/ErrorAlert';
 import {
@@ -44,6 +44,11 @@ export function EventDetailPage() {
 
   const eventQuery = useEventQuery(eventId);
   const bookMutation = useBookTicketsMutation();
+  const resetBookMutation = bookMutation.reset;
+
+  useEffect(() => {
+    resetBookMutation();
+  }, [eventId, resetBookMutation]);
 
   if (eventQuery.isLoading) {
     return (
@@ -101,7 +106,7 @@ export function EventDetailPage() {
 
   const ctaLabel = past
     ? 'Event Started'
-    : event.seatsAvailable === 0
+    : event.seatsAvailable <= 0
       ? 'Sold Out'
       : `Book Now - ${formattedTotal}`;
 

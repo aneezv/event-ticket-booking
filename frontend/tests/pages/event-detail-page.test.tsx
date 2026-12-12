@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../../src/App';
 import { EventDetailPage } from '../../src/pages/EventDetailPage';
@@ -281,6 +281,28 @@ describe('EventDetailPage', () => {
     ).toBeDisabled();
   });
 
+  it('shows Sold Out CTA when seatsAvailable is negative', async () => {
+    const negativeSeatsEvent: PublicEvent = {
+      ...upcomingEvent,
+      seatsAvailable: -1,
+    };
+
+    server.use(
+      http.get(`${API_BASE_URL}/events/${negativeSeatsEvent.id}`, () =>
+        HttpResponse.json({ event: negativeSeatsEvent }),
+      ),
+    );
+
+    renderEventDetailRoute(negativeSeatsEvent.id);
+
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Golden Hour Festival',
+    });
+
+    expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
+  });
+
   it('disables CTA as Event Started and disables stepper buttons for past events', async () => {
     const pastEvent: PublicEvent = {
       ...upcomingEvent,
@@ -359,5 +381,58 @@ describe('EventDetailPage', () => {
     expect(
       screen.getByRole('button', { name: 'Book Now - $24.00' }),
     ).toBeEnabled();
+  });
+
+  it('clears prior booking error when navigating to a different eventId', async () => {
+    const user = userEvent.setup();
+    const secondEvent: PublicEvent = {
+      ...upcomingEvent,
+      id: '22222222-2222-4222-8222-222222222222',
+      eventCode: 'EVT-2026-002',
+      name: 'Midnight Jazz Session',
+    };
+
+    server.use(
+      http.get(`${API_BASE_URL}/events/${upcomingEvent.id}`, () =>
+        HttpResponse.json({ event: upcomingEvent }),
+      ),
+      http.get(`${API_BASE_URL}/events/${secondEvent.id}`, () =>
+        HttpResponse.json({ event: secondEvent }),
+      ),
+      http.post(`${API_BASE_URL}/events/${upcomingEvent.id}/book`, () =>
+        HttpResponse.json(
+          { error: 'Not enough seats available' },
+          { status: 409 },
+        ),
+      ),
+    );
+
+    renderWithProviders(
+      <>
+        <Link to={`/events/${secondEvent.id}`}>Go to second event</Link>
+        <Routes>
+          <Route path="/events/:id" element={<EventDetailPage />} />
+        </Routes>
+      </>,
+      { initialEntries: [`/events/${upcomingEvent.id}`] },
+    );
+
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Golden Hour Festival',
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Book Now - $24.00' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Not enough seats available',
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Go to second event' }));
+
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Midnight Jazz Session',
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

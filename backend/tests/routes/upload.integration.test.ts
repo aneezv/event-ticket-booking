@@ -106,6 +106,18 @@ describe('Uploads API integration (/api/uploads/events)', () => {
     expect(res.body).toEqual({ error: 'Image file exceeds 5 MB limit' });
   });
 
+  it('returns 413 with generic payload message when non-upload JSON route exceeds size limit', async () => {
+    const oversizedJson = {
+      email: 'user@example.com',
+      password: 'x'.repeat(150 * 1024),
+    };
+
+    const res = await request(app).post('/api/auth/login').send(oversizedJson);
+
+    expect(res.status).toBe(413);
+    expect(res.body).toEqual({ error: 'Request payload exceeds size limit' });
+  });
+
   it('saves valid PNG upload as admin and serves identical bytes at GET /uploads/events/<file>', async () => {
     const adminToken = makeToken('admin');
 

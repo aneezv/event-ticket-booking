@@ -175,9 +175,12 @@ describe('AppLayout', () => {
 
     const trigger = screen.getByRole('button', { name: /alex harry/i });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).not.toHaveAttribute('aria-haspopup');
+    expect(screen.queryByText(memberUser.email)).not.toBeInTheDocument();
 
     await user.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(memberUser.email)).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /sign out/i }),
     ).toBeInTheDocument();
