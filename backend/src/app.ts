@@ -1,5 +1,6 @@
 import express, { Express, NextFunction, Request, Response } from 'express';
 import authRouter from './routes/auth.routes.js';
+import eventRouter from './routes/event.routes.js';
 
 const app: Express = express();
 
@@ -11,6 +12,7 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/events', eventRouter);
 
 // 404 handler for unmatched routes
 app.use((_req: Request, res: Response) => {
