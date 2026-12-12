@@ -1,56 +1,55 @@
-import { CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
-import { BookTicketModal } from '../components/BookTicketModal';
+import { useSearchParams } from 'react-router-dom';
 import { CategoryBrowser } from '../components/CategoryBrowser';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { EventCard } from '../components/EventCard';
 import { EventFiltersBar } from '../components/EventFiltersBar';
-import { useBookTicketsMutation } from '../hooks/use-bookings';
 import { useEventsQuery } from '../hooks/use-events';
-import type { EventSearchFilters, PublicEvent } from '../types/event.types';
-import { formatCurrency } from '../utils/event-helpers';
+import type { EventSearchFilters } from '../types/event.types';
 
 /**
  * Interactive events discovery dashboard supporting category browsing,
- * multi-criteria filtering, and atomic ticket booking.
+ * URL-synced search queries, and multi-criteria filtering.
  */
 export function EventsDashboardPage() {
-  const [filters, setFilters] = useState<EventSearchFilters>({});
-  const [selectedEvent, setSelectedEvent] = useState<PublicEvent | null>(null);
-  const [confirmationMessage, setConfirmationMessage] = useState<string | null>(
-    null,
-  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [localFilters, setLocalFilters] = useState<
+    Omit<EventSearchFilters, 'name'>
+  >({});
+
+  const nameFilter = searchParams.get('name') ?? '';
+
+  const filters: EventSearchFilters = {
+    ...localFilters,
+    ...(nameFilter ? { name: nameFilter } : {}),
+  };
 
   const eventsQuery = useEventsQuery(filters);
-  const bookMutation = useBookTicketsMutation();
 
-  const handleOpenBooking = (event: PublicEvent) => {
-    bookMutation.reset();
-    setConfirmationMessage(null);
-    setSelectedEvent(event);
-  };
+  const handleFiltersChange = (next: EventSearchFilters) => {
+    const { name, ...rest } = next;
+    setLocalFilters(rest);
 
-  const handleCloseModal = () => {
-    bookMutation.reset();
-    setSelectedEvent(null);
-  };
-
-  const handleConfirmBooking = (tickets: number) => {
-    if (!selectedEvent) {
-      return;
+    const nextName = name ?? '';
+    const currentName = searchParams.get('name') ?? '';
+    if (nextName !== currentName) {
+      const nextParams = new URLSearchParams(searchParams);
+      if (nextName.trim()) {
+        nextParams.set('name', nextName);
+      } else {
+        nextParams.delete('name');
+      }
+      setSearchParams(nextParams, { replace: true });
     }
-    const targetName = selectedEvent.name;
-    bookMutation.mutate(
-      { eventId: selectedEvent.id, input: { tickets } },
-      {
-        onSuccess: (booking) => {
-          setSelectedEvent(null);
-          setConfirmationMessage(
-            `Booked ${booking.tickets} ticket(s) for ${targetName} (Total: ${formatCurrency(booking.totalPrice)}).`,
-          );
-        },
-      },
-    );
+  };
+
+  const handleResetFilters = () => {
+    setLocalFilters({});
+    if (searchParams.has('name')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('name');
+      setSearchParams(nextParams, { replace: true });
+    }
   };
 
   const events = eventsQuery.data ?? [];
@@ -66,30 +65,17 @@ export function EventsDashboardPage() {
         </p>
       </div>
 
-      {confirmationMessage && (
-        <div
-          role="status"
-          className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-        >
-          <CheckCircle2
-            className="h-4 w-4 shrink-0 text-emerald-600"
-            aria-hidden="true"
-          />
-          <span>{confirmationMessage}</span>
-        </div>
-      )}
-
       <CategoryBrowser
-        selectedCategory={filters.category ?? ''}
+        selectedCategory={localFilters.category ?? ''}
         onSelectCategory={(category) =>
-          setFilters((prev) => ({ ...prev, category }))
+          setLocalFilters((prev) => ({ ...prev, category }))
         }
       />
 
       <EventFiltersBar
         filters={filters}
-        onChange={setFilters}
-        onReset={() => setFilters({})}
+        onChange={handleFiltersChange}
+        onReset={handleResetFilters}
       />
 
       <ErrorAlert message={eventsQuery.error?.message} />
@@ -99,7 +85,7 @@ export function EventsDashboardPage() {
           {[1, 2, 3].map((slot) => (
             <div
               key={slot}
-              className="h-48 rounded-3xl border border-border bg-surface animate-pulse"
+              className="h-80 rounded-3xl border border-border bg-surface animate-pulse"
             />
           ))}
         </div>
@@ -112,24 +98,11 @@ export function EventsDashboardPage() {
           <h2 className="text-base font-semibold text-ink">All Events</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {events.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onBook={handleOpenBooking}
-              />
+              <EventCard key={event.id} event={event} />
             ))}
           </div>
         </section>
       )}
-
-      <BookTicketModal
-        event={selectedEvent}
-        isOpen={selectedEvent !== null}
-        isSubmitting={bookMutation.isPending}
-        errorMessage={bookMutation.error?.message}
-        onClose={handleCloseModal}
-        onConfirm={handleConfirmBooking}
-      />
     </div>
   );
 }
