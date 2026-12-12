@@ -92,8 +92,12 @@ describe('Admin Modals', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(
         'Event code already exists',
       );
-      expect(screen.getByRole('button', { name: /saving\.\.\./i })).toBeDisabled();
-      expect(screen.getByRole('button', { name: /close modal/i })).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: /saving\.\.\./i }),
+      ).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: /close modal/i }),
+      ).toBeDisabled();
 
       fireEvent.keyDown(document, { key: 'Escape' });
       expect(onClose).not.toHaveBeenCalled();
@@ -122,7 +126,9 @@ describe('Admin Modals', () => {
       const seatsInput = screen.getByLabelText(/seats to add/i);
       fireEvent.change(seatsInput, { target: { value: '0' } });
       await user.click(screen.getByRole('button', { name: /^add seats$/i }));
-      expect(await screen.findByText('Add at least 1 seat')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Add at least 1 seat'),
+      ).toBeInTheDocument();
       expect(onConfirm).not.toHaveBeenCalled();
 
       fireEvent.change(seatsInput, { target: { value: '15' } });
