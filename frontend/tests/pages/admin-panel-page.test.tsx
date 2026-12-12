@@ -293,4 +293,156 @@ describe('AdminPanelPage', () => {
     });
     expect(screen.getByRole('button', { name: /new event/i })).toBeEnabled();
   });
+
+  it('submits description and imageUrl on create and edit and displays row thumbnails', async () => {
+    const user = userEvent.setup();
+    let eventsState = [...initialEvents];
+    let lastCreatePayload: Record<string, unknown> | null = null;
+    let lastUpdatePayload: Record<string, unknown> | null = null;
+
+    server.use(
+      http.get(`${API_BASE_URL}/events`, () =>
+        HttpResponse.json({ events: eventsState }),
+      ),
+      http.post(`${API_BASE_URL}/uploads/events`, () =>
+        HttpResponse.json(
+          { imageUrl: '/uploads/events/summit-cover.png' },
+          { status: 201 },
+        ),
+      ),
+      http.post(`${API_BASE_URL}/events`, async ({ request }) => {
+        const body = (await request.json()) as {
+          eventCode: string;
+          name: string;
+          description: string | null;
+          imageUrl: string | null;
+          venue: string;
+          category: string;
+          dateTime: string;
+          ticketPrice: number;
+          seatsAvailable: number;
+        };
+        lastCreatePayload = body;
+        const created: PublicEvent = {
+          id: '22222222-2222-4222-8222-222222222222',
+          eventCode: body.eventCode,
+          name: body.name,
+          description: body.description,
+          imageUrl: body.imageUrl,
+          venue: body.venue,
+          category: body.category,
+          dateTime: body.dateTime,
+          ticketPrice: body.ticketPrice.toFixed(2),
+          seatsAvailable: body.seatsAvailable,
+        };
+        eventsState = [...eventsState, created];
+        return HttpResponse.json({ event: created }, { status: 201 });
+      }),
+      http.put(
+        `${API_BASE_URL}/events/22222222-2222-4222-8222-222222222222`,
+        async ({ request }) => {
+          const body = (await request.json()) as {
+            eventCode: string;
+            name: string;
+            description: string | null;
+            imageUrl: string | null;
+            venue: string;
+            category: string;
+            dateTime: string;
+            ticketPrice: number;
+            seatsAvailable: number;
+          };
+          lastUpdatePayload = body;
+          eventsState = eventsState.map((e) =>
+            e.id === '22222222-2222-4222-8222-222222222222'
+              ? {
+                  ...e,
+                  name: body.name,
+                  description: body.description,
+                  imageUrl: body.imageUrl,
+                }
+              : e,
+          );
+          return HttpResponse.json({
+            event: eventsState.find(
+              (e) => e.id === '22222222-2222-4222-8222-222222222222',
+            ),
+          });
+        },
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/admin'] });
+
+    const existingThumb = await screen.findByAltText('Golden Hour Festival');
+    expect(existingThumb).toHaveAttribute(
+      'src',
+      '/images/categories/concert.svg',
+    );
+
+    await user.click(screen.getByRole('button', { name: /new event/i }));
+    await user.type(screen.getByLabelText(/event code/i), 'EVT-2027-010');
+    await user.type(screen.getByLabelText(/event name/i), 'Summit Live');
+    await user.type(screen.getByLabelText(/venue/i), 'Main Stage');
+    await user.type(screen.getByLabelText(/category/i), 'conference');
+    fireEvent.change(screen.getByLabelText(/date & time/i), {
+      target: { value: '2027-10-05T19:00' },
+    });
+    await user.clear(screen.getByLabelText(/ticket price/i));
+    await user.type(screen.getByLabelText(/ticket price/i), '95');
+    await user.clear(screen.getByLabelText(/seats available/i));
+    await user.type(screen.getByLabelText(/seats available/i), '80');
+    await user.type(
+      screen.getByLabelText(/description/i),
+      'Keynotes and workshops all day.',
+    );
+
+    const pngFile = new File(
+      [new Uint8Array([137, 80, 78, 71])],
+      'summit.png',
+      { type: 'image/png' },
+    );
+    await user.upload(screen.getByLabelText(/event image/i), pngFile);
+    await waitFor(() => {
+      expect(screen.getByLabelText(/image url/i)).toHaveValue(
+        '/uploads/events/summit-cover.png',
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: /^create event$/i }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    expect(lastCreatePayload).toMatchObject({
+      eventCode: 'EVT-2027-010',
+      name: 'Summit Live',
+      description: 'Keynotes and workshops all day.',
+      imageUrl: '/uploads/events/summit-cover.png',
+    });
+
+    const createdThumb = await screen.findByAltText('Summit Live');
+    expect(createdThumb).toHaveAttribute(
+      'src',
+      'http://localhost:3000/uploads/events/summit-cover.png',
+    );
+
+    await user.click(screen.getByRole('button', { name: /edit summit live/i }));
+    const descField = screen.getByLabelText(/description/i);
+    expect(descField).toHaveValue('Keynotes and workshops all day.');
+    await user.clear(descField);
+    await user.type(descField, 'Updated keynote schedule.');
+    await user.click(screen.getByRole('button', { name: /remove image/i }));
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    expect(lastUpdatePayload).toMatchObject({
+      description: 'Updated keynote schedule.',
+      imageUrl: null,
+    });
+  });
 });

@@ -94,6 +94,83 @@ describe('admin-event schemas', () => {
         ).toBeDefined();
       }
     });
+
+    it('accepts optional description <= 1000 chars and valid http(s), /uploads/events/, or empty imageUrl', () => {
+      const base = {
+        eventCode: 'EVT-2027-01',
+        name: 'Autumn Jazz',
+        venue: 'Blue Note',
+        category: 'concert',
+        dateTime: '2027-10-12T20:00',
+        ticketPrice: 25,
+        seatsAvailable: 10,
+      };
+
+      const withHttps = adminEventFormSchema.safeParse({
+        ...base,
+        description: '  Intimate evening jazz performance.  ',
+        imageUrl: '  https://cdn.example.com/jazz.jpg  ',
+      });
+      expect(withHttps.success).toBe(true);
+      if (withHttps.success) {
+        expect(withHttps.data.description).toBe(
+          'Intimate evening jazz performance.',
+        );
+        expect(withHttps.data.imageUrl).toBe('https://cdn.example.com/jazz.jpg');
+      }
+
+      const withUploadPath = adminEventFormSchema.safeParse({
+        ...base,
+        description: '',
+        imageUrl: '/uploads/events/jazz-2027.png',
+      });
+      expect(withUploadPath.success).toBe(true);
+
+      const withEmptyImage = adminEventFormSchema.safeParse({
+        ...base,
+        description: 'a'.repeat(1000),
+        imageUrl: '',
+      });
+      expect(withEmptyImage.success).toBe(true);
+    });
+
+    it('rejects description over 1000 chars and unsafe or malformed imageUrl values', () => {
+      const base = {
+        eventCode: 'EVT-2027-01',
+        name: 'Autumn Jazz',
+        venue: 'Blue Note',
+        category: 'concert',
+        dateTime: '2027-10-12T20:00',
+        ticketPrice: 25,
+        seatsAvailable: 10,
+      };
+
+      const longDesc = adminEventFormSchema.safeParse({
+        ...base,
+        description: 'x'.repeat(1001),
+      });
+      expect(longDesc.success).toBe(false);
+      if (!longDesc.success) {
+        expect(longDesc.error.flatten().fieldErrors.description).toBeDefined();
+      }
+
+      for (const badUrl of [
+        'javascript:alert(1)',
+        '/uploads/events/../secret.png',
+        'https://example.com/../evil.png',
+        'ftp://example.com/poster.png',
+        'not-a-url',
+      ]) {
+        const res = adminEventFormSchema.safeParse({
+          ...base,
+          imageUrl: badUrl,
+        });
+        expect(res.success).toBe(false);
+        if (!res.success) {
+          expect(res.error.flatten().fieldErrors.imageUrl).toBeDefined();
+        }
+      }
+    });
   });
 
   describe('addSeatsSchema', () => {

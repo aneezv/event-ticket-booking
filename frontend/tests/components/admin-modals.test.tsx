@@ -1,9 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { AddSeatsModal } from '../../src/components/AddSeatsModal';
 import { AdminEventFormModal } from '../../src/components/AdminEventFormModal';
 import type { PublicEvent } from '../../src/types/event.types';
+import { API_BASE_URL } from '../mocks/handlers';
+import { server } from '../mocks/server';
 
 const existingEvent: PublicEvent = {
   id: 'evt-1',
@@ -63,6 +66,8 @@ describe('Admin Modals', () => {
       expect(onSubmit).toHaveBeenCalledWith({
         eventCode: 'EVT-200',
         name: 'Tech Summit',
+        description: null,
+        imageUrl: null,
         venue: 'Main Hall',
         category: 'conference',
         dateTime: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/),
@@ -127,6 +132,156 @@ describe('Admin Modals', () => {
       await user.keyboard('{Escape}');
 
       expect(onClose).toHaveBeenCalledTimes(3);
+    });
+
+    it('prefills description and imageUrl in Edit mode and submits null when cleared via Remove image or empty text', async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+
+      render(
+        <AdminEventFormModal
+          event={{
+            ...existingEvent,
+            description: 'Sunset acoustic sets on the rooftop.',
+            imageUrl: 'https://cdn.example.com/sunset.jpg',
+          }}
+          isOpen
+          isSubmitting={false}
+          errorMessage={null}
+          onClose={vi.fn()}
+          onSubmit={onSubmit}
+        />,
+      );
+
+      const descriptionInput = screen.getByLabelText(/description/i);
+      const imageUrlInput = screen.getByLabelText(/image url/i);
+      const previewImg = screen.getByAltText(/event image preview/i);
+
+      expect(descriptionInput).toHaveValue(
+        'Sunset acoustic sets on the rooftop.',
+      );
+      expect(imageUrlInput).toHaveValue('https://cdn.example.com/sunset.jpg');
+      expect(previewImg).toHaveAttribute(
+        'src',
+        'https://cdn.example.com/sunset.jpg',
+      );
+
+      await user.clear(descriptionInput);
+      await user.click(screen.getByRole('button', { name: /remove image/i }));
+
+      expect(imageUrlInput).toHaveValue('');
+      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
+        'src',
+        '/images/categories/concert.svg',
+      );
+
+      await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventCode: 'EVT-100',
+          description: null,
+          imageUrl: null,
+        }),
+      );
+    });
+
+    it('uploads a valid PNG via file input, populates imageUrl, renders preview, and disables submit while uploading', async () => {
+      const user = userEvent.setup();
+      let resolveUpload: () => void = () => {};
+      const uploadPromise = new Promise<Response>((resolve) => {
+        resolveUpload = () => {
+          resolve(
+            HttpResponse.json(
+              { imageUrl: '/uploads/events/uploaded-banner.png' },
+              { status: 201 },
+            ),
+          );
+        };
+      });
+
+      server.use(
+        http.post(`${API_BASE_URL}/uploads/events`, () => uploadPromise),
+      );
+
+      render(
+        <AdminEventFormModal
+          event={null}
+          isOpen
+          isSubmitting={false}
+          errorMessage={null}
+          onClose={vi.fn()}
+          onSubmit={vi.fn()}
+        />,
+      );
+
+      const fileInput = screen.getByLabelText(/event image/i);
+      const file = new File(
+        [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])],
+        'banner.png',
+        { type: 'image/png' },
+      );
+
+      await user.upload(fileInput, file);
+
+      expect(
+        screen.getByRole('button', { name: /^create event$/i }),
+      ).toBeDisabled();
+
+      resolveUpload();
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(/image url/i)).toHaveValue(
+          '/uploads/events/uploaded-banner.png',
+        );
+      });
+      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
+        'src',
+        'http://localhost:3000/uploads/events/uploaded-banner.png',
+      );
+      expect(
+        screen.getByRole('button', { name: /^create event$/i }),
+      ).toBeEnabled();
+    });
+
+    it('shows inline upload error if uploadEventImage rejects', async () => {
+      const user = userEvent.setup();
+      server.use(
+        http.post(`${API_BASE_URL}/uploads/events`, () =>
+          HttpResponse.json(
+            { error: 'Unsupported or corrupted image file' },
+            { status: 400 },
+          ),
+        ),
+      );
+
+      render(
+        <AdminEventFormModal
+          event={null}
+          isOpen
+          isSubmitting={false}
+          errorMessage={null}
+          onClose={vi.fn()}
+          onSubmit={vi.fn()}
+        />,
+      );
+
+      const fileInput = screen.getByLabelText(/event image/i);
+      const file = new File(
+        [new Uint8Array([137, 80, 78, 71])],
+        'corrupt.png',
+        { type: 'image/png' },
+      );
+
+      await user.upload(fileInput, file);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Unsupported or corrupted image file',
+      );
+      expect(
+        screen.getByRole('button', { name: /^create event$/i }),
+      ).toBeEnabled();
     });
   });
 
