@@ -283,4 +283,137 @@ describe('Bookings API integration (/api/events/:id/book & /api/bookings)', () =
       });
     });
   });
+
+  describe('POST /api/bookings/:id/cancel', () => {
+    it('returns 401 when unauthenticated', async () => {
+      const res = await request(app).post(
+        '/api/bookings/00000000-0000-4000-8000-000000000000/cancel',
+      );
+      expect(res.status).toBe(401);
+    });
+
+    it('cancels confirmed booking, returns tickets to event, and rejects double-cancel with 409', async () => {
+      const { token } = await createTestUser();
+      const event = await createTestEvent({ seatsAvailable: 10, ticketPrice: '20.00' });
+
+      const bookRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ tickets: 4 });
+      expect(bookRes.status).toBe(201);
+      const bookingId = bookRes.body.booking.id as string;
+      createdBookingIds.push(bookingId);
+
+      const cancelRes = await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(cancelRes.status).toBe(200);
+      expect(cancelRes.body.booking).toMatchObject({
+        id: bookingId,
+        status: 'cancelled',
+        tickets: 4,
+      });
+
+      const refreshedEvent = await prisma.event.findUniqueOrThrow({
+        where: { id: event.id },
+      });
+      expect(refreshedEvent.seatsAvailable).toBe(10);
+
+      const doubleCancelRes = await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${token}`);
+      expect(doubleCancelRes.status).toBe(409);
+
+      const afterDoubleCancel = await prisma.event.findUniqueOrThrow({
+        where: { id: event.id },
+      });
+      expect(afterDoubleCancel.seatsAvailable).toBe(10);
+    });
+
+    it('returns 403 when another user attempts to cancel a booking', async () => {
+      const owner = await createTestUser();
+      const attacker = await createTestUser();
+      const event = await createTestEvent({ seatsAvailable: 5 });
+
+      const bookRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${owner.token}`)
+        .send({ tickets: 2 });
+      expect(bookRes.status).toBe(201);
+      const bookingId = bookRes.body.booking.id as string;
+      createdBookingIds.push(bookingId);
+
+      const forbidRes = await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${attacker.token}`);
+      expect(forbidRes.status).toBe(403);
+
+      const stored = await prisma.booking.findUniqueOrThrow({
+        where: { id: bookingId },
+      });
+      expect(stored.status).toBe(BookingStatus.CONFIRMED);
+    });
+
+    it('returns 400 for invalid booking UUID or past event, and 404 for unknown booking', async () => {
+      const { user, token } = await createTestUser();
+      const pastEvent = await createTestEvent({
+        dateTime: new Date(Date.now() - 60_000),
+        seatsAvailable: 5,
+      });
+      const pastBooking = await prisma.booking.create({
+        data: {
+          userId: user.id,
+          eventId: pastEvent.id,
+          tickets: 2,
+          totalPrice: new Prisma.Decimal('59.98'),
+        },
+      });
+      createdBookingIds.push(pastBooking.id);
+
+      const badUuidRes = await request(app)
+        .post('/api/bookings/bad-id/cancel')
+        .set('Authorization', `Bearer ${token}`);
+      expect(badUuidRes.status).toBe(400);
+
+      const pastCancelRes = await request(app)
+        .post(`/api/bookings/${pastBooking.id}/cancel`)
+        .set('Authorization', `Bearer ${token}`);
+      expect(pastCancelRes.status).toBe(400);
+
+      const missingRes = await request(app)
+        .post('/api/bookings/00000000-0000-4000-8000-000000000000/cancel')
+        .set('Authorization', `Bearer ${token}`);
+      expect(missingRes.status).toBe(404);
+    });
+
+    it('restores seats only once under concurrent cancel requests', async () => {
+      const { token } = await createTestUser();
+      const event = await createTestEvent({ seatsAvailable: 6 });
+
+      const bookRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ tickets: 4 });
+      expect(bookRes.status).toBe(201);
+      const bookingId = bookRes.body.booking.id as string;
+      createdBookingIds.push(bookingId);
+
+      const [res1, res2] = await Promise.all([
+        request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${token}`),
+        request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${token}`),
+      ]);
+
+      expect([res1.status, res2.status].sort()).toEqual([200, 409]);
+
+      const refreshedEvent = await prisma.event.findUniqueOrThrow({
+        where: { id: event.id },
+      });
+      expect(refreshedEvent.seatsAvailable).toBe(6);
+    });
+  });
 });
