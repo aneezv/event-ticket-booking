@@ -106,3 +106,26 @@ export function normalizeEventSearchFilters(
 
   return normalized;
 }
+
+function padTwoDigits(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** Converts an ISO timestamp into a local `YYYY-MM-DDTHH:mm` string for `datetime-local` inputs. */
+export function toDateTimeLocalInputValue(isoString: string): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}T${padTwoDigits(date.getHours())}:${padTwoDigits(date.getMinutes())}`;
+}
+
+/** Converts a `datetime-local` string into an ISO-8601 UTC timestamp, returning raw input if unparseable. */
+export function dateTimeLocalToIso(localValue: string): string {
+  const parsed = new Date(localValue);
+  if (Number.isNaN(parsed.getTime())) {
+    return localValue;
+  }
+  return parsed.toISOString();
+}
