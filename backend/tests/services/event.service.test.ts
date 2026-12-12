@@ -284,4 +284,65 @@ describe('EventService', () => {
       expect(updated.seatsAvailable).toBe(35);
     });
   });
+
+  describe('description and imageUrl', () => {
+    it('passes trimmed description and imageUrl on create and supports clearing them to null on update', async () => {
+      const createdRecord = buildEventRecord({
+        eventCode: 'EVT-MEDIA-1',
+        name: 'Sunset Gala',
+        venue: 'Skyline Roof',
+        category: 'concert',
+        dateTime: new Date('2027-05-16T21:00:00.000Z'),
+        ticketPrice: new Prisma.Decimal('24.00'),
+        seatsAvailable: 10,
+        description: 'Acoustic rooftop evening',
+        imageUrl: 'https://example.com/poster.jpg',
+      });
+      const clearedRecord = buildEventRecord({
+        ...createdRecord,
+        description: null,
+        imageUrl: null,
+      });
+
+      const repo = createMockRepo({
+        create: vi.fn().mockResolvedValue(createdRecord),
+        findById: vi.fn().mockResolvedValue(createdRecord),
+        update: vi.fn().mockResolvedValue(clearedRecord),
+      });
+      const eventService = new EventService(repo);
+
+      const created = await eventService.createEvent({
+        eventCode: 'EVT-MEDIA-1',
+        name: 'Sunset Gala',
+        venue: 'Skyline Roof',
+        category: 'concert',
+        dateTime: new Date('2027-05-16T21:00:00.000Z'),
+        ticketPrice: 24,
+        seatsAvailable: 10,
+        description: '  Acoustic rooftop evening  ',
+        imageUrl: '  https://example.com/poster.jpg  ',
+      });
+
+      expect(repo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: 'Acoustic rooftop evening',
+          imageUrl: 'https://example.com/poster.jpg',
+        }),
+      );
+      expect(created.description).toBe('Acoustic rooftop evening');
+      expect(created.imageUrl).toBe('https://example.com/poster.jpg');
+
+      const cleared = await eventService.updateEvent(created.id, {
+        description: null,
+        imageUrl: null,
+      });
+
+      expect(repo.update).toHaveBeenCalledWith(created.id, {
+        description: null,
+        imageUrl: null,
+      });
+      expect(cleared.description).toBeNull();
+      expect(cleared.imageUrl).toBeNull();
+    });
+  });
 });

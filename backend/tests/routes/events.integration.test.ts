@@ -497,5 +497,68 @@ describe('Events API integration (/api/events)', () => {
         expect(missingRes.status).toBe(404);
       });
     });
+
+    describe('description and imageUrl validation', () => {
+      it('creates, updates, and clears optional description and imageUrl and rejects unsafe imageUrl schemes', async () => {
+        const adminToken = await createTokenForRole(Role.ADMIN);
+
+        const createRes = await request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({
+            eventCode: `EVT-MEDIA-INT-${uniqueSuffix()}`,
+            name: 'Media Integration Event',
+            venue: 'Main Stage',
+            category: 'concert',
+            dateTime: '2027-07-01T19:00:00.000Z',
+            ticketPrice: 40,
+            seatsAvailable: 25,
+            description: 'Live orchestra performance',
+            imageUrl: '/uploads/events/poster-1.png',
+          });
+
+        expect(createRes.status).toBe(201);
+        createdEventIds.push(createRes.body.event.id);
+        expect(createRes.body.event.description).toBe('Live orchestra performance');
+        expect(createRes.body.event.imageUrl).toBe('/uploads/events/poster-1.png');
+
+        const invalidRes = await request(app)
+          .put(`/api/events/${createRes.body.event.id}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ imageUrl: 'javascript:alert(1)' });
+
+        expect(invalidRes.status).toBe(400);
+
+        const dataUriRes = await request(app)
+          .put(`/api/events/${createRes.body.event.id}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ imageUrl: 'data:image/png;base64,iVBORw0KGgo=' });
+
+        expect(dataUriRes.status).toBe(400);
+
+        const traversalRes = await request(app)
+          .put(`/api/events/${createRes.body.event.id}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ imageUrl: '/uploads/events/../secret.png' });
+
+        expect(traversalRes.status).toBe(400);
+
+        const tooLongDescRes = await request(app)
+          .put(`/api/events/${createRes.body.event.id}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ description: 'a'.repeat(1001) });
+
+        expect(tooLongDescRes.status).toBe(400);
+
+        const clearRes = await request(app)
+          .put(`/api/events/${createRes.body.event.id}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ description: '', imageUrl: '' });
+
+        expect(clearRes.status).toBe(200);
+        expect(clearRes.body.event.description).toBeNull();
+        expect(clearRes.body.event.imageUrl).toBeNull();
+      });
+    });
   });
 });

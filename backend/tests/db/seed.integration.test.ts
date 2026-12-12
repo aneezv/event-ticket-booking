@@ -60,6 +60,12 @@ describe('Database seed script (seedDatabase)', () => {
     expect(seededEvents).toHaveLength(5);
     expect(seededEvents.some((e) => e.seatsAvailable === 0)).toBe(true);
     expect(seededEvents.some((e) => e.seatsAvailable > 0)).toBe(true);
+    expect(
+      seededEvents.every(
+        (e) => typeof e.description === 'string' && e.description.length > 0,
+      ),
+    ).toBe(true);
+    expect(seededEvents.every((e) => e.imageUrl === null)).toBe(true);
 
     // Re-running seedDatabase should succeed idempotently without duplicating rows
     await seedDatabase(prisma, {
