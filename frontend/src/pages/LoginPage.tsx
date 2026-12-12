@@ -5,7 +5,8 @@ import { AuthCardLayout } from '../components/AuthCardLayout';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { FormInput } from '../components/FormInput';
 import { useLoginMutation } from '../hooks/use-auth-mutations';
-import { LoginFormValues, loginSchema } from '../schemas/auth.schema';
+import { loginSchema } from '../schemas/auth.schema';
+import type { LoginFormValues } from '../schemas/auth.schema';
 
 /**
  * Login page with Zod client validation, server error banner, and post-login redirect.
@@ -27,6 +28,7 @@ export function LoginPage() {
   });
 
   const onSubmit = (values: LoginFormValues) => {
+    if (loginMutation.isPending) return;
     loginMutation.mutate(values, {
       onSuccess: () => {
         navigate('/events', { replace: true });

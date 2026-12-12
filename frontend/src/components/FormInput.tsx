@@ -14,16 +14,25 @@ interface FormInputProps extends InputHTMLAttributes<HTMLInputElement> {
  */
 export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
   function FormInput(
-    { id, label, error, enablePasswordToggle = false, type = 'text', ...rest },
+    {
+      id,
+      label,
+      error,
+      enablePasswordToggle = false,
+      type = 'text',
+      className,
+      ...rest
+    },
     ref,
   ) {
     const [showPassword, setShowPassword] = useState(false);
-    const resolvedType =
-      enablePasswordToggle && type === 'password'
-        ? showPassword
-          ? 'text'
-          : 'password'
-        : type;
+    const hasPasswordToggle = enablePasswordToggle && type === 'password';
+    const resolvedType = hasPasswordToggle
+      ? showPassword
+        ? 'text'
+        : 'password'
+      : type;
+    const errorId = `${id}-error`;
 
     return (
       <div className="space-y-1.5">
@@ -36,12 +45,13 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             id={id}
             type={resolvedType}
             aria-invalid={error ? 'true' : 'false'}
+            aria-describedby={error ? errorId : undefined}
             className={`w-full rounded-2xl border bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-charcoal/15 transition ${
               error ? 'border-rose-400' : 'border-border focus:border-ink'
-            } ${enablePasswordToggle ? 'pr-11' : ''}`}
+            } ${hasPasswordToggle ? 'pr-11' : ''} ${className ?? ''}`}
             {...rest}
           />
-          {enablePasswordToggle && type === 'password' && (
+          {hasPasswordToggle && (
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
@@ -49,14 +59,18 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
               className="absolute inset-y-0 right-3 inline-flex items-center text-muted hover:text-ink cursor-pointer"
             >
               {showPassword ? (
-                <EyeOff className="h-4 w-4" />
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <Eye className="h-4 w-4" />
+                <Eye className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
           )}
         </div>
-        {error && <p className="text-xs text-rose-600">{error}</p>}
+        {error && (
+          <p id={errorId} className="text-xs text-rose-600">
+            {error}
+          </p>
+        )}
       </div>
     );
   },

@@ -18,7 +18,7 @@ export function AuthCardLayout({
   children,
 }: AuthCardLayoutProps) {
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+    <main className="min-h-screen bg-canvas flex items-center justify-center p-6">
       <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 shadow-xs space-y-6">
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
@@ -43,6 +43,6 @@ export function AuthCardLayout({
           {footer}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

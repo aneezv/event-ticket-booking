@@ -5,7 +5,8 @@ import { AuthCardLayout } from '../components/AuthCardLayout';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { FormInput } from '../components/FormInput';
 import { useRegisterMutation } from '../hooks/use-auth-mutations';
-import { RegisterFormValues, registerSchema } from '../schemas/auth.schema';
+import { registerSchema } from '../schemas/auth.schema';
+import type { RegisterFormValues } from '../schemas/auth.schema';
 
 /**
  * Registration page with Zod client validation, server conflict handling, and post-signup redirect.
@@ -28,6 +29,7 @@ export function RegisterPage() {
   });
 
   const onSubmit = (values: RegisterFormValues) => {
+    if (registerMutation.isPending) return;
     registerMutation.mutate(values, {
       onSuccess: () => {
         navigate('/events', { replace: true });
