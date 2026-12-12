@@ -31,7 +31,7 @@ export function AppLayout() {
               <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
                 Discover
               </p>
-              <nav className="space-y-1">
+              <nav aria-label="Discover" className="space-y-1">
                 <NavLink to="/events" className={navLinkClassName}>
                   <Calendar className="h-4 w-4" />
                   Events
@@ -48,7 +48,7 @@ export function AppLayout() {
                 <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
                   Management
                 </p>
-                <nav className="space-y-1">
+                <nav aria-label="Management" className="space-y-1">
                   <NavLink to="/admin" className={navLinkClassName}>
                     <ShieldCheck className="h-4 w-4" />
                     Admin Panel

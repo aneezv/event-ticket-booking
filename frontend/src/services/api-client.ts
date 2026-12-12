@@ -16,11 +16,25 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
+function normalizeRequestPathname(url: string): string {
+  const withoutOrigin = url.replace(/^https?:\/\/[^/]+/i, '');
+  const pathnameOnly = withoutOrigin.split(/[?#]/)[0] ?? '';
+  const withLeadingSlash = pathnameOnly.startsWith('/')
+    ? pathnameOnly
+    : `/${pathnameOnly}`;
+  return withLeadingSlash.length > 1
+    ? withLeadingSlash.replace(/\/+$/, '')
+    : withLeadingSlash;
+}
+
 function isPublicAuthRequest(url?: string): boolean {
   if (!url) {
     return false;
   }
-  return PUBLIC_AUTH_PATHS.some((path) => url.includes(path));
+  const pathname = normalizeRequestPathname(url);
+  return PUBLIC_AUTH_PATHS.some(
+    (path) => pathname === path || pathname === `/api${path}`,
+  );
 }
 
 export const apiClient = axios.create({
