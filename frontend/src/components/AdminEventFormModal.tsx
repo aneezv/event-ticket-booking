@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   adminEventFormSchema,
@@ -45,6 +45,7 @@ export function AdminEventFormModal({
   onSubmit,
 }: AdminEventFormModalProps) {
   const isEditMode = event !== null;
+  const eventCodeInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     register,
@@ -74,6 +75,8 @@ export function AdminEventFormModal({
     } else {
       reset(EMPTY_DEFAULTS);
     }
+
+    eventCodeInputRef.current?.focus();
   }, [isOpen, event, reset]);
 
   useEffect(() => {
@@ -96,6 +99,9 @@ export function AdminEventFormModal({
   if (!isOpen) {
     return null;
   }
+
+  const { ref: registerEventCodeRef, ...eventCodeFieldProps } =
+    register('eventCode');
 
   const handleClose = () => {
     if (!isSubmitting) {
@@ -162,7 +168,11 @@ export function AdminEventFormModal({
               placeholder="EVT-2027-001"
               disabled={isSubmitting}
               error={errors.eventCode?.message}
-              {...register('eventCode')}
+              {...eventCodeFieldProps}
+              ref={(element) => {
+                registerEventCodeRef(element);
+                eventCodeInputRef.current = element;
+              }}
             />
             <FormInput
               id="admin-event-category"

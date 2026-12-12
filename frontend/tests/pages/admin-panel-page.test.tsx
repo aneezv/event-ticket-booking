@@ -237,7 +237,13 @@ describe('AdminPanelPage', () => {
   it('disables New Event, Add Seats, Edit, and Delete buttons while delete is in flight', async () => {
     const user = userEvent.setup();
     let eventsState = [...initialEvents];
-    let resolveDelete: (() => void) | null = null;
+    let resolveDelete: () => void = () => {};
+    const deletePromise = new Promise<Response>((resolve) => {
+      resolveDelete = () => {
+        eventsState = [];
+        resolve(HttpResponse.json({ message: 'Event deleted' }));
+      };
+    });
 
     server.use(
       http.get(`${API_BASE_URL}/events`, () =>
@@ -245,13 +251,7 @@ describe('AdminPanelPage', () => {
       ),
       http.delete(
         `${API_BASE_URL}/events/${initialEvents[0].id}`,
-        () =>
-          new Promise((resolve) => {
-            resolveDelete = () => {
-              eventsState = [];
-              resolve(HttpResponse.json({ message: 'Event deleted' }));
-            };
-          }),
+        () => deletePromise,
       ),
     );
 
@@ -280,7 +280,7 @@ describe('AdminPanelPage', () => {
       screen.getByRole('button', { name: /delete golden hour festival/i }),
     ).toBeDisabled();
 
-    resolveDelete?.();
+    resolveDelete();
 
     await waitFor(() => {
       expect(

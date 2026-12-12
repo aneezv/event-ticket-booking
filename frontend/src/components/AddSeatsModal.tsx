@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   addSeatsSchema,
@@ -30,6 +30,8 @@ export function AddSeatsModal({
   onClose,
   onConfirm,
 }: AddSeatsModalProps) {
+  const seatsInputRef = useRef<HTMLInputElement | null>(null);
+
   const {
     register,
     reset,
@@ -43,6 +45,7 @@ export function AddSeatsModal({
   useEffect(() => {
     if (isOpen) {
       reset({ seats: 10 });
+      seatsInputRef.current?.focus();
     }
   }, [isOpen, event?.id, reset]);
 
@@ -66,6 +69,10 @@ export function AddSeatsModal({
   if (!isOpen || !event) {
     return null;
   }
+
+  const { ref: registerSeatsRef, ...seatsFieldProps } = register('seats', {
+    valueAsNumber: true,
+  });
 
   const handleClose = () => {
     if (!isSubmitting) {
@@ -127,7 +134,11 @@ export function AddSeatsModal({
             step="1"
             disabled={isSubmitting}
             error={errors.seats?.message}
-            {...register('seats', { valueAsNumber: true })}
+            {...seatsFieldProps}
+            ref={(element) => {
+              registerSeatsRef(element);
+              seatsInputRef.current = element;
+            }}
           />
 
           <div className="flex items-center justify-end gap-3 pt-1">

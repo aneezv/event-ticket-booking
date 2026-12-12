@@ -34,21 +34,32 @@ export function AdminPanelPage() {
     setStatusMessage(null);
     createMutation.reset();
     updateMutation.reset();
-    deleteMutation.reset();
+    if (!deleteMutation.isPending) {
+      deleteMutation.reset();
+    }
     addSeatsMutation.reset();
   };
 
   const handleOpenCreate = () => {
+    if (deleteMutation.isPending) {
+      return;
+    }
     resetActionFeedback();
     setFormTarget(null);
   };
 
   const handleOpenEdit = (event: PublicEvent) => {
+    if (deleteMutation.isPending) {
+      return;
+    }
     resetActionFeedback();
     setFormTarget(event);
   };
 
   const handleOpenAddSeats = (event: PublicEvent) => {
+    if (deleteMutation.isPending) {
+      return;
+    }
     resetActionFeedback();
     setSeatsTarget(event);
   };
@@ -143,8 +154,9 @@ export function AdminPanelPage() {
 
         <button
           type="button"
+          disabled={deleteMutation.isPending}
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-charcoal px-5 py-2.5 text-sm font-medium text-white hover:bg-charcoal-hover transition cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-charcoal px-5 py-2.5 text-sm font-medium text-white hover:bg-charcoal-hover disabled:opacity-50 transition cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           New Event
@@ -219,8 +231,9 @@ export function AdminPanelPage() {
                   <button
                     type="button"
                     aria-label={`Add seats to ${event.name}`}
+                    disabled={deleteMutation.isPending}
                     onClick={() => handleOpenAddSeats(event)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
                   >
                     <TicketPlus className="h-3.5 w-3.5" aria-hidden="true" />
                     Add Seats
@@ -228,8 +241,9 @@ export function AdminPanelPage() {
                   <button
                     type="button"
                     aria-label={`Edit ${event.name}`}
+                    disabled={deleteMutation.isPending}
                     onClick={() => handleOpenEdit(event)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     Edit
