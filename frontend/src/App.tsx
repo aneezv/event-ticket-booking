@@ -4,6 +4,7 @@ import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { useAuth } from './hooks/use-auth';
 import { AdminPanelPage } from './pages/AdminPanelPage';
+import { EventDetailPage } from './pages/EventDetailPage';
 import { EventsDashboardPage } from './pages/EventsDashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
@@ -26,6 +27,7 @@ export function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Navigate to="/events" replace />} />
           <Route path="/events" element={<EventsDashboardPage />} />
+          <Route path="/events/:id" element={<EventDetailPage />} />
           <Route path="/bookings" element={<MyBookingsPage />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminPanelPage />} />
