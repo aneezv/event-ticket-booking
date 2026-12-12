@@ -1,10 +1,22 @@
+import cors from 'cors';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import authRouter from './routes/auth.routes.js';
 import bookingRouter from './routes/booking.routes.js';
 import eventRouter from './routes/event.routes.js';
 
 const app: Express = express();
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
+app.use(
+  cors({
+    origin: allowedOrigins,
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  }),
+);
 app.use(express.json());
 
 // Health check endpoint
