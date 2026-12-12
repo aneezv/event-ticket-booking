@@ -1,11 +1,13 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { Route, Routes, useParams } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../../src/App';
+import { EventsDashboardPage } from '../../src/pages/EventsDashboardPage';
 import { setStoredAuth } from '../../src/services/auth-storage';
 import type { PublicEvent } from '../../src/types/event.types';
-import { API_BASE_URL, mockBookings } from '../mocks/handlers';
+import { API_BASE_URL } from '../mocks/handlers';
 import { server } from '../mocks/server';
 import { renderWithProviders } from '../test-utils';
 
@@ -48,6 +50,11 @@ const sampleEvents: PublicEvent[] = [
   },
 ];
 
+function EventDetailStub() {
+  const { id } = useParams<{ id: string }>();
+  return <div data-testid="event-detail-route">{`Event Detail: ${id}`}</div>;
+}
+
 describe('EventsDashboardPage', () => {
   beforeEach(() => {
     setStoredAuth({
@@ -61,7 +68,7 @@ describe('EventsDashboardPage', () => {
     });
   });
 
-  it('renders events and disables Book buttons on sold-out and past events', async () => {
+  it('renders All Events photo-first grid with status indicators and detail links to /events/:id', async () => {
     server.use(
       http.get(`${API_BASE_URL}/events`, () =>
         HttpResponse.json({ events: sampleEvents }),
@@ -78,13 +85,27 @@ describe('EventsDashboardPage', () => {
     expect(screen.getByText('Sold Out Tech Expo')).toBeInTheDocument();
     expect(screen.getByText('Yesterday Theatre')).toBeInTheDocument();
 
-    const bookButtons = screen.getAllByRole('button', { name: /^book$/i });
-    expect(bookButtons[0]).toBeEnabled();
-    expect(bookButtons[1]).toBeDisabled();
-    expect(bookButtons[2]).toBeDisabled();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /all events/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('14 seats left')).toBeInTheDocument();
+    expect(screen.getByText('Sold Out')).toBeInTheDocument();
+    expect(screen.getByText('Event Started')).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('img', { name: 'Golden Hour Festival' }),
+    ).toHaveAttribute('src', '/images/categories/concert.svg');
+    expect(
+      screen.getByRole('link', {
+        name: /view details for golden hour festival/i,
+      }),
+    ).toHaveAttribute('href', `/events/${sampleEvents[0].id}`);
+    expect(
+      screen.queryByRole('button', { name: /^book$/i }),
+    ).not.toBeInTheDocument();
   });
 
-  it('filters events via CategoryBrowser and search inputs using GET /events/search', async () => {
+  it('syncs CategoryBrowser, EventFiltersBar, and ?name= search param into GET /events/search', async () => {
     const user = userEvent.setup();
     let capturedCategory = '';
     let capturedName = '';
@@ -97,9 +118,15 @@ describe('EventsDashboardPage', () => {
         const url = new URL(request.url);
         capturedCategory = url.searchParams.get('category') ?? '';
         capturedName = url.searchParams.get('name') ?? '';
-        const filtered = sampleEvents.filter((e) =>
-          capturedCategory ? e.category === capturedCategory : true,
-        );
+        const filtered = sampleEvents.filter((e) => {
+          const matchesCategory = capturedCategory
+            ? e.category === capturedCategory
+            : true;
+          const matchesName = capturedName
+            ? e.name.toLowerCase().includes(capturedName.toLowerCase())
+            : true;
+          return matchesCategory && matchesName;
+        });
         return HttpResponse.json({ events: filtered });
       }),
     );
@@ -107,98 +134,95 @@ describe('EventsDashboardPage', () => {
     renderWithProviders(<App />, { initialEntries: ['/events'] });
 
     await screen.findByText('Golden Hour Festival');
-    await user.click(screen.getByRole('button', { name: /concerts/i }));
 
+    const browseAllBtn = screen.getByRole('button', { name: /browse all/i });
+    expect(browseAllBtn).toBeInTheDocument();
+    expect(browseAllBtn).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(screen.getByRole('button', { name: /concerts/i }));
     await waitFor(() => expect(capturedCategory).toBe('concert'));
+    expect(browseAllBtn).toHaveAttribute('aria-pressed', 'false');
     expect(screen.queryByText('Sold Out Tech Expo')).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/event name/i), 'Golden');
     await waitFor(() => expect(capturedName).toBe('Golden'));
+    expect(
+      screen.getByRole('searchbox', { name: /search events/i }),
+    ).toHaveValue('Golden');
 
     await user.click(screen.getByRole('button', { name: /reset filters/i }));
     expect(await screen.findByText('Sold Out Tech Expo')).toBeInTheDocument();
+    expect(screen.getByLabelText(/event name/i)).toHaveValue('');
+    expect(
+      screen.getByRole('searchbox', { name: /search events/i }),
+    ).toHaveValue('');
   });
 
-  it('opens booking modal, submits POST /events/:id/book, shows confirmation, and refreshes events', async () => {
+  it('initializes name filter from ?name= URL query param and stays synced with top search bar', async () => {
     const user = userEvent.setup();
-    let available = 14;
-    let bookedTickets = 0;
+    let capturedName = '';
 
     server.use(
       http.get(`${API_BASE_URL}/events`, () =>
-        HttpResponse.json({
-          events: [{ ...sampleEvents[0], seatsAvailable: available }],
-        }),
+        HttpResponse.json({ events: sampleEvents }),
       ),
-      http.post(
-        `${API_BASE_URL}/events/${sampleEvents[0].id}/book`,
-        async ({ request }) => {
-          const body = (await request.json()) as { tickets: number };
-          bookedTickets = body.tickets;
-          available -= body.tickets;
-          return HttpResponse.json(
-            {
-              booking: {
-                ...mockBookings[0],
-                tickets: body.tickets,
-                totalPrice: '48.00',
-              },
-            },
-            { status: 201 },
-          );
-        },
-      ),
+      http.get(`${API_BASE_URL}/events/search`, ({ request }) => {
+        const url = new URL(request.url);
+        capturedName = url.searchParams.get('name') ?? '';
+        return HttpResponse.json({
+          events: sampleEvents.filter((e) =>
+            e.name.toLowerCase().includes(capturedName.toLowerCase()),
+          ),
+        });
+      }),
     );
 
-    renderWithProviders(<App />, { initialEntries: ['/events'] });
-
-    await screen.findByText('Golden Hour Festival');
-    await user.click(screen.getByRole('button', { name: /^book$/i }));
-
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /increase tickets/i }));
-    await user.click(screen.getByRole('button', { name: /book now/i }));
-
-    expect(bookedTickets).toBe(2);
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    renderWithProviders(<App />, {
+      initialEntries: ['/events?name=Golden'],
     });
-    expect(
-      await screen.findByText(
-        /booked 2 ticket\(s\) for golden hour festival \(total: \$48\.00\)\./i,
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 2, name: /all events/i }),
-    ).toBeInTheDocument();
-    expect(await screen.findByText('12 seats left')).toBeInTheDocument();
+
+    await waitFor(() => expect(capturedName).toBe('Golden'));
+    expect(screen.getByLabelText(/event name/i)).toHaveValue('Golden');
+    expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
+    expect(screen.queryByText('Sold Out Tech Expo')).not.toBeInTheDocument();
+
+    const topSearch = screen.getByRole('searchbox', { name: /search events/i });
+    await user.clear(topSearch);
+    await user.type(topSearch, 'Theatre');
+
+    await waitFor(() => expect(capturedName).toBe('Theatre'));
+    expect(screen.getByLabelText(/event name/i)).toHaveValue('Theatre');
+    expect(await screen.findByText('Yesterday Theatre')).toBeInTheDocument();
   });
 
-  it('keeps booking modal open and renders server 409 error inline on failure', async () => {
+  it('navigates cleanly to /events/:id when clicking an event card detail arrow link', async () => {
     const user = userEvent.setup();
 
     server.use(
       http.get(`${API_BASE_URL}/events`, () =>
         HttpResponse.json({ events: [sampleEvents[0]] }),
       ),
-      http.post(`${API_BASE_URL}/events/${sampleEvents[0].id}/book`, () =>
-        HttpResponse.json(
-          { error: 'Not enough seats available' },
-          { status: 409 },
-        ),
-      ),
     );
 
-    renderWithProviders(<App />, { initialEntries: ['/events'] });
+    renderWithProviders(
+      <Routes>
+        <Route path="/events" element={<EventsDashboardPage />} />
+        <Route path="/events/:id" element={<EventDetailStub />} />
+      </Routes>,
+      { initialEntries: ['/events'] },
+    );
 
     await screen.findByText('Golden Hour Festival');
-    await user.click(screen.getByRole('button', { name: /^book$/i }));
-    await user.click(screen.getByRole('button', { name: /book now/i }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Not enough seats available',
+    await user.click(
+      screen.getByRole('link', {
+        name: /view details for golden hour festival/i,
+      }),
     );
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    expect(await screen.findByTestId('event-detail-route')).toHaveTextContent(
+      `Event Detail: ${sampleEvents[0].id}`,
+    );
   });
 
   it('renders ErrorAlert without empty state text when events query returns 500', async () => {
