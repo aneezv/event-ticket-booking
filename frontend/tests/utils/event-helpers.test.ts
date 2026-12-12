@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import {
+  canCancelBooking,
+  formatCurrency,
+  formatEventDateTime,
+  isEventBookable,
+  isEventPast,
+  normalizeEventSearchFilters,
+} from '../../src/utils/event-helpers';
+
+describe('event-helpers', () => {
+  const referenceNow = new Date('2026-12-12T12:00:00.000Z');
+
+  it('formats numeric and string currency values cleanly', () => {
+    expect(formatCurrency('24.00')).toBe('$24.00');
+    expect(formatCurrency(48.5)).toBe('$48.50');
+  });
+
+  it('formats valid ISO date strings and handles invalid input gracefully', () => {
+    expect(formatEventDateTime('2027-05-16T21:00:00.000Z')).not.toBe(
+      'Invalid Date',
+    );
+    expect(formatEventDateTime('not-a-date')).toBe('not-a-date');
+  });
+
+  it('detects past vs upcoming event timestamps accurately', () => {
+    expect(isEventPast('2026-12-12T11:59:59.000Z', referenceNow)).toBe(true);
+    expect(isEventPast('2026-12-12T12:00:00.000Z', referenceNow)).toBe(true);
+    expect(isEventPast('2026-12-12T12:00:01.000Z', referenceNow)).toBe(false);
+  });
+
+  it('allows booking only when event is in the future and has seatsAvailable > 0', () => {
+    expect(
+      isEventBookable(
+        { dateTime: '2026-12-13T12:00:00.000Z', seatsAvailable: 5 },
+        referenceNow,
+      ),
+    ).toBe(true);
+    expect(
+      isEventBookable(
+        { dateTime: '2026-12-13T12:00:00.000Z', seatsAvailable: 0 },
+        referenceNow,
+      ),
+    ).toBe(false);
+    expect(
+      isEventBookable(
+        { dateTime: '2026-12-11T12:00:00.000Z', seatsAvailable: 5 },
+        referenceNow,
+      ),
+    ).toBe(false);
+  });
+
+  it('allows cancellation only for confirmed upcoming bookings', () => {
+    expect(
+      canCancelBooking(
+        {
+          status: 'confirmed',
+          event: { dateTime: '2026-12-13T12:00:00.000Z' },
+        },
+        referenceNow,
+      ),
+    ).toBe(true);
+    expect(
+      canCancelBooking(
+        {
+          status: 'cancelled',
+          event: { dateTime: '2026-12-13T12:00:00.000Z' },
+        },
+        referenceNow,
+      ),
+    ).toBe(false);
+    expect(
+      canCancelBooking(
+        {
+          status: 'confirmed',
+          event: { dateTime: '2026-12-11T12:00:00.000Z' },
+        },
+        referenceNow,
+      ),
+    ).toBe(false);
+  });
+
+  it('normalizes search filters by trimming strings and stripping empty/NaN values', () => {
+    expect(
+      normalizeEventSearchFilters({
+        name: '  Golden Hour  ',
+        venue: '   ',
+        category: '',
+        startDate: '2027-01-01',
+        endDate: '',
+        minPrice: 10,
+        maxPrice: Number.NaN,
+      }),
+    ).toEqual({
+      name: 'Golden Hour',
+      startDate: '2027-01-01',
+      minPrice: 10,
+    });
+  });
+});
