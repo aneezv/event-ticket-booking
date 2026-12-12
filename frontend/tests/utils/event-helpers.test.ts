@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateTotalCents,
   canCancelBooking,
   dateTimeLocalToIso,
   formatCurrency,
@@ -7,6 +8,8 @@ import {
   isEventBookable,
   isEventPast,
   normalizeEventSearchFilters,
+  resolveEventImageUrl,
+  splitEventDateTime,
   toDateTimeLocalInputValue,
 } from '../../src/utils/event-helpers';
 
@@ -128,5 +131,43 @@ describe('event-helpers', () => {
     expect(localInput).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
     expect(Date.parse(dateTimeLocalToIso(localInput))).toBe(Date.parse(iso));
     expect(toDateTimeLocalInputValue('invalid')).toBe('');
+  });
+
+  it('resolves uploaded, external, and category fallback event image URLs', () => {
+    expect(resolveEventImageUrl('/uploads/events/a.png', 'concert')).toBe(
+      'http://localhost:3000/uploads/events/a.png',
+    );
+    expect(
+      resolveEventImageUrl('https://cdn.example.com/a.jpg', 'sports'),
+    ).toBe('https://cdn.example.com/a.jpg');
+    expect(resolveEventImageUrl(null, 'concert')).toBe(
+      '/images/categories/concert.svg',
+    );
+    expect(resolveEventImageUrl('   ', 'Theatre')).toBe(
+      '/images/categories/theatre.svg',
+    );
+    expect(resolveEventImageUrl(undefined, 'workshop')).toBe(
+      '/images/categories/event-default.svg',
+    );
+  });
+
+  it('computes exact integer cents without floating point drift', () => {
+    expect(calculateTotalCents('24.00', 2)).toBe(4800);
+    expect(calculateTotalCents('19.99', 3)).toBe(5997);
+    expect(calculateTotalCents(12.5, 4)).toBe(5000);
+    expect(calculateTotalCents('bad', 2)).toBe(0);
+    expect(calculateTotalCents('10.00', -1)).toBe(0);
+    expect(calculateTotalCents('10.00', 1.5)).toBe(0);
+  });
+
+  it('splits event ISO timestamps into readable dateLabel and timeLabel', () => {
+    const valid = splitEventDateTime('2027-05-16T21:00:00.000Z');
+    expect(valid.dateLabel).toMatch(/May\s+16|May\s+17/);
+    expect(valid.timeLabel.length).toBeGreaterThan(0);
+
+    expect(splitEventDateTime('not-a-date')).toEqual({
+      dateLabel: 'not-a-date',
+      timeLabel: '',
+    });
   });
 });

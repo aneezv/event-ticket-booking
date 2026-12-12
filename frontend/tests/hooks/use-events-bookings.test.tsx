@@ -10,7 +10,7 @@ import {
   useCancelBookingMutation,
   useMyBookingsQuery,
 } from '../../src/hooks/use-bookings';
-import { useEventsQuery } from '../../src/hooks/use-events';
+import { useEventQuery, useEventsQuery } from '../../src/hooks/use-events';
 import { API_BASE_URL, mockBookings, mockEvents } from '../mocks/handlers';
 import { server } from '../mocks/server';
 import { createTestQueryClient } from '../test-utils';
@@ -128,5 +128,24 @@ describe('useEventsQuery & useBookings hooks', () => {
       expect(eventsFetchCount).toBeGreaterThan(afterBookEvents);
       expect(bookingsFetchCount).toBeGreaterThan(afterBookBookings);
     });
+  });
+
+  it('useEventQuery calls GET /events/:id and returns single event data', async () => {
+    let requestedId = '';
+    server.use(
+      http.get(`${API_BASE_URL}/events/:id`, ({ params }) => {
+        requestedId = String(params.id);
+        return HttpResponse.json({ event: mockEvents[0] }, { status: 200 });
+      }),
+    );
+
+    const { Wrapper } = createHookHarness();
+    const { result } = renderHook(() => useEventQuery(mockEvents[0].id), {
+      wrapper: Wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(requestedId).toBe(mockEvents[0].id);
+    expect(result.current.data).toEqual(mockEvents[0]);
   });
 });
