@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none" role="img" aria-label="Conference event illustration">
+  <defs>
+    <linearGradient id="conf-bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2B2A" />
+      <stop offset="60%" stop-color="#2D4A47" />
+      <stop offset="100%" stop-color="#537A74" />
+    </linearGradient>
+    <radialGradient id="conf-glow" cx="0.3" cy="0.3" r="0.6">
+      <stop offset="0%" stop-color="#E9C89B" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#E9C89B" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#conf-bg)" />
+  <rect width="800" height="450" fill="url(#conf-glow)" />
+  <line x1="0" y1="112" x2="800" y2="112" stroke="#F4EFE6" stroke-opacity="0.1" stroke-width="1.5" />
+  <line x1="0" y1="225" x2="800" y2="225" stroke="#F4EFE6" stroke-opacity="0.1" stroke-width="1.5" />
+  <line x1="0" y1="338" x2="800" y2="338" stroke="#F4EFE6" stroke-opacity="0.1" stroke-width="1.5" />
+  <line x1="200" y1="0" x2="200" y2="450" stroke="#F4EFE6" stroke-opacity="0.1" stroke-width="1.5" />
+  <line x1="400" y1="0" x2="400" y2="450" stroke="#F4EFE6" stroke-opacity="0.1" stroke-width="1.5" />
+  <line x1="600" y1="0" x2="600" y2="450" stroke="#F4EFE6" stroke-opacity="0.1" stroke-width="1.5" />
+  <rect x="110" y="95" width="240" height="260" rx="24" fill="#F4EFE6" fill-opacity="0.1" stroke="#F4EFE6" stroke-opacity="0.25" stroke-width="2" />
+  <rect x="290" y="135" width="260" height="220" rx="24" fill="#E9C89B" fill-opacity="0.16" stroke="#E9C89B" stroke-opacity="0.45" stroke-width="2" />
+  <circle cx="585" cy="185" r="95" fill="#E9C89B" fill-opacity="0.25" />
+  <circle cx="585" cy="185" r="46" fill="#F4EFE6" fill-opacity="0.72" />
+  <path d="M140 315 H310" stroke="#F4EFE6" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round" />
+  <path d="M140 285 H250" stroke="#E9C89B" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round" />
+</svg>

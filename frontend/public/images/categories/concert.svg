@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none" role="img" aria-label="Concert event illustration">
+  <defs>
+    <linearGradient id="concert-bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2B1B17" />
+      <stop offset="55%" stop-color="#5B2A1F" />
+      <stop offset="100%" stop-color="#C86D44" />
+    </linearGradient>
+    <radialGradient id="concert-glow" cx="0.65" cy="0.35" r="0.6">
+      <stop offset="0%" stop-color="#F6B27A" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#F6B27A" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#concert-bg)" />
+  <rect width="800" height="450" fill="url(#concert-glow)" />
+  <circle cx="540" cy="180" r="190" stroke="#F8E7D8" stroke-opacity="0.16" stroke-width="2" />
+  <circle cx="540" cy="180" r="135" stroke="#F8E7D8" stroke-opacity="0.22" stroke-width="2" />
+  <circle cx="540" cy="180" r="82" fill="#F29F67" fill-opacity="0.28" />
+  <path d="M0 360 Q200 285 400 340 T800 300 L800 450 L0 450 Z" fill="#1F120F" fill-opacity="0.72" />
+  <path d="M120 450 L280 90 L340 90 L220 450 Z" fill="#F8E7D8" fill-opacity="0.08" />
+  <path d="M480 450 L600 60 L665 60 L585 450 Z" fill="#F8E7D8" fill-opacity="0.08" />
+  <rect x="76" y="310" width="16" height="80" rx="8" fill="#F6B27A" fill-opacity="0.6" />
+  <rect x="108" y="270" width="16" height="120" rx="8" fill="#F8E7D8" fill-opacity="0.7" />
+  <rect x="140" y="294" width="16" height="96" rx="8" fill="#F6B27A" fill-opacity="0.6" />
+  <rect x="172" y="246" width="16" height="144" rx="8" fill="#F8E7D8" fill-opacity="0.82" />
+  <rect x="204" y="320" width="16" height="70" rx="8" fill="#F6B27A" fill-opacity="0.55" />
+</svg>

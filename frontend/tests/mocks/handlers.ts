@@ -10,6 +10,9 @@ export const mockEvents: PublicEvent[] = [
     id: '11111111-1111-4111-8111-111111111111',
     eventCode: 'EVT-2026-001',
     name: 'Golden Hour Festival',
+    description:
+      'An open-air sunset concert featuring live indie and acoustic sets overlooking the skyline.',
+    imageUrl: null,
     venue: 'Rooftop, New York',
     category: 'concert',
     dateTime: '2027-05-16T21:00:00.000Z',
@@ -58,6 +61,19 @@ export const handlers = [
   }),
   http.get(`${API_BASE_URL}/events`, () => {
     return HttpResponse.json({ events: mockEvents }, { status: 200 });
+  }),
+  http.get(`${API_BASE_URL}/events/:id`, ({ params }) => {
+    const found = mockEvents.find((event) => event.id === params.id);
+    if (!found) {
+      return HttpResponse.json({ error: 'Event not found' }, { status: 404 });
+    }
+    return HttpResponse.json({ event: found }, { status: 200 });
+  }),
+  http.post(`${API_BASE_URL}/uploads/events`, () => {
+    return HttpResponse.json(
+      { imageUrl: '/uploads/events/mock-event.png' },
+      { status: 201 },
+    );
   }),
   http.get(`${API_BASE_URL}/bookings/me`, () => {
     return HttpResponse.json({ bookings: mockBookings }, { status: 200 });

@@ -129,3 +129,72 @@ export function dateTimeLocalToIso(localValue: string): string {
   }
   return parsed.toISOString();
 }
+
+const CATEGORY_IMAGE_MAP: Record<string, string> = {
+  concert: '/images/categories/concert.svg',
+  conference: '/images/categories/conference.svg',
+  sports: '/images/categories/sports.svg',
+  theatre: '/images/categories/theatre.svg',
+};
+
+/** Resolves an event's uploaded/external image URL, falling back to category artwork. */
+export function resolveEventImageUrl(
+  imageUrl: string | null | undefined,
+  category: string,
+): string {
+  const trimmed = imageUrl?.trim();
+  if (trimmed) {
+    if (trimmed.startsWith('/uploads/')) {
+      const apiBase =
+        import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+      const origin = apiBase.replace(/\/api\/?$/, '');
+      return `${origin}${trimmed}`;
+    }
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+  }
+  const normalizedCategory = category.trim().toLowerCase();
+  return (
+    CATEGORY_IMAGE_MAP[normalizedCategory] ??
+    '/images/categories/event-default.svg'
+  );
+}
+
+/** Computes exact integer cents for a ticket price and integer ticket quantity. */
+export function calculateTotalCents(
+  ticketPrice: string | number,
+  tickets: number,
+): number {
+  const unitCents = Math.round(Number(ticketPrice) * 100);
+  if (
+    !Number.isFinite(unitCents) ||
+    !Number.isInteger(tickets) ||
+    tickets < 0
+  ) {
+    return 0;
+  }
+  return unitCents * tickets;
+}
+
+/** Splits an ISO event timestamp into separate readable date and time labels. */
+export function splitEventDateTime(isoString: string): {
+  dateLabel: string;
+  timeLabel: string;
+} {
+  const parsed = new Date(isoString);
+  if (Number.isNaN(parsed.getTime())) {
+    return { dateLabel: isoString, timeLabel: '' };
+  }
+  return {
+    dateLabel: new Intl.DateTimeFormat('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    }).format(parsed),
+    timeLabel: new Intl.DateTimeFormat('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(parsed),
+  };
+}

@@ -7,12 +7,12 @@ import { server } from '../mocks/server';
 describe('uploads.api', () => {
   it('posts raw PNG/JPEG/WEBP image bytes with Content-Type header and returns imageUrl', async () => {
     let capturedContentType: string | null = null;
-    let capturedBytes: ArrayBuffer | null = null;
+    let capturedByteLength = -1;
 
     server.use(
       http.post(`${API_BASE_URL}/uploads/events`, async ({ request }) => {
         capturedContentType = request.headers.get('content-type');
-        capturedBytes = await request.arrayBuffer();
+        capturedByteLength = (await request.arrayBuffer()).byteLength;
         return HttpResponse.json(
           { imageUrl: '/uploads/events/test-banner.png' },
           { status: 201 },
@@ -27,7 +27,7 @@ describe('uploads.api', () => {
 
     expect(imageUrl).toBe('/uploads/events/test-banner.png');
     expect(capturedContentType).toBe('image/png');
-    expect(capturedBytes?.byteLength).toBe(payload.byteLength);
+    expect(capturedByteLength).toBe(payload.byteLength);
   });
 
   it('rejects unsupported image types before making a network request', async () => {

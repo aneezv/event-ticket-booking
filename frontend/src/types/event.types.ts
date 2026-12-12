@@ -2,6 +2,8 @@ export interface PublicEvent {
   id: string;
   eventCode: string;
   name: string;
+  description: string | null;
+  imageUrl: string | null;
   venue: string;
   category: string;
   dateTime: string;
@@ -22,6 +24,8 @@ export interface EventSearchFilters {
 export interface CreateEventInput {
   eventCode: string;
   name: string;
+  description?: string | null;
+  imageUrl?: string | null;
   venue: string;
   category: string;
   dateTime: string;

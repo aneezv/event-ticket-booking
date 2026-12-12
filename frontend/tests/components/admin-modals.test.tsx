@@ -9,6 +9,8 @@ const existingEvent: PublicEvent = {
   id: 'evt-1',
   eventCode: 'EVT-100',
   name: 'Golden Hour Festival',
+  description: null,
+  imageUrl: null,
   venue: 'Rooftop, New York',
   category: 'concert',
   dateTime: '2027-05-16T21:00:00.000Z',

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none" role="img" aria-label="Theatre event illustration">
+  <defs>
+    <linearGradient id="theatre-bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D1420" />
+      <stop offset="55%" stop-color="#612136" />
+      <stop offset="100%" stop-color="#BA6B57" />
+    </linearGradient>
+    <radialGradient id="theatre-spot" cx="0.5" cy="0.35" r="0.5">
+      <stop offset="0%" stop-color="#F7D6A3" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#F7D6A3" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#theatre-bg)" />
+  <rect width="800" height="450" fill="url(#theatre-spot)" />
+  <path d="M0 0 H190 C170 150 150 280 95 450 H0 V0 Z" fill="#210B13" fill-opacity="0.72" />
+  <path d="M800 0 H610 C630 150 650 280 705 450 H800 V0 Z" fill="#210B13" fill-opacity="0.72" />
+  <path d="M220 450 C250 220 330 110 400 110 C470 110 550 220 580 450 Z" fill="#F7D6A3" fill-opacity="0.12" />
+  <circle cx="400" cy="210" r="88" stroke="#F7D6A3" stroke-opacity="0.38" stroke-width="2" />
+  <circle cx="400" cy="210" r="46" fill="#F7D6A3" fill-opacity="0.25" />
+  <ellipse cx="400" cy="395" rx="250" ry="34" fill="#F7D6A3" fill-opacity="0.16" />
+</svg>
