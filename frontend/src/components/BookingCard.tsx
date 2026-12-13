@@ -41,15 +41,6 @@ export function BookingCard({
               !isConfirmed ? 'opacity-75 grayscale-[25%]' : ''
             }`}
           />
-          <span
-            className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-medium capitalize shadow-xs ${
-              isConfirmed
-                ? 'bg-pastel-sage text-lime-950'
-                : 'bg-card text-muted border border-border'
-            }`}
-          >
-            {booking.status}
-          </span>
         </div>
         <div className="pointer-events-none absolute bottom-0 right-3 sm:right-4 z-20 translate-y-1/3">
           <img

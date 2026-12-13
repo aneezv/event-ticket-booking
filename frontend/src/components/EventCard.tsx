@@ -22,18 +22,6 @@ export function EventCard({ event }: EventCardProps) {
   const isSoldOut = !past && event.seatsAvailable <= 0;
   const imageSrc = resolveEventImageUrl(event.imageUrl, event.category);
 
-  const badgeText = past
-    ? 'Event Started'
-    : !bookable
-      ? 'Sold Out'
-      : formatCurrency(event.ticketPrice);
-
-  const badgeStyle = past
-    ? 'bg-charcoal/90 text-white'
-    : !bookable
-      ? 'bg-rose-600 text-white'
-      : 'bg-card text-ink';
-
   return (
     <article className="relative rounded-3xl border border-border bg-prestiva-card overflow-hidden shadow-xs transition-shadow duration-300 hover:shadow-md">
       <Link
@@ -67,11 +55,11 @@ export function EventCard({ event }: EventCardProps) {
             <span className="absolute left-3.5 top-3.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink capitalize shadow-xs">
               {event.category}
             </span>
-            <span
-              className={`absolute right-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-semibold shadow-xs ${badgeStyle}`}
-            >
-              {badgeText}
-            </span>
+            {past && (
+              <span className="absolute right-3.5 top-3.5 rounded-full bg-charcoal/90 px-3 py-1 text-xs font-semibold text-white shadow-xs">
+                Event Started
+              </span>
+            )}
           </div>
           {isSoldOut && (
             <div className="pointer-events-none absolute bottom-0 right-3 sm:right-4 z-20 translate-y-1/3">
@@ -94,7 +82,7 @@ export function EventCard({ event }: EventCardProps) {
               {event.name}
             </h3>
             <div className="space-y-1.5">
-              <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink">
+              <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Calendar
                   className="h-4 w-4 shrink-0 text-accent"
                   aria-hidden="true"
@@ -102,7 +90,7 @@ export function EventCard({ event }: EventCardProps) {
                 <span className="truncate">
                   {formatEventDateTime(event.dateTime)}
                 </span>
-              </div>
+              </p>
               <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
                 <MapPin
                   className="h-4 w-4 shrink-0 text-muted"
@@ -110,26 +98,25 @@ export function EventCard({ event }: EventCardProps) {
                 />
                 <span className="truncate">{event.venue}</span>
               </p>
+              {bookable && (
+                <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
+                  <Users
+                    className="h-4 w-4 shrink-0 text-muted"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {event.seatsAvailable}{' '}
+                    {event.seatsAvailable === 1 ? 'seat' : 'seats'} left
+                  </span>
+                </p>
+              )}
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5">
-            {bookable ? (
-              <p className="text-sm font-semibold text-ink inline-flex items-center gap-1.5">
-                <Users
-                  className="h-4 w-4 shrink-0 text-accent"
-                  aria-hidden="true"
-                />
-                <span>
-                  {event.seatsAvailable}{' '}
-                  {event.seatsAvailable === 1 ? 'seat' : 'seats'} left
-                </span>
-              </p>
-            ) : (
-              <p className="text-sm font-semibold text-ink">
-                {formatCurrency(event.ticketPrice)}
-              </p>
-            )}
+            <p className="text-lg font-bold text-ink">
+              {formatCurrency(event.ticketPrice)}
+            </p>
 
             <span
               aria-hidden="true"

@@ -235,7 +235,7 @@ export function AdminPanelPage() {
                       {event.name}
                     </h2>
                     <div className="space-y-1.5">
-                      <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink">
+                      <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                         <Calendar
                           className="h-4 w-4 shrink-0 text-accent"
                           aria-hidden="true"
@@ -243,7 +243,7 @@ export function AdminPanelPage() {
                         <span className="truncate">
                           {formatEventDateTime(event.dateTime)}
                         </span>
-                      </div>
+                      </p>
                       <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
                         <MapPin
                           className="h-4 w-4 shrink-0 text-muted"
