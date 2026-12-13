@@ -98,6 +98,12 @@ describe('EventDetailPage', () => {
     expect(screen.getByText('Venue')).toBeInTheDocument();
     expect(screen.getByText('Seats Left')).toBeInTheDocument();
     expect(screen.getByText('14')).toBeInTheDocument();
+
+    const bookCta = screen.getByRole('button', { name: /book now/i });
+    expect(bookCta.className).toContain('bg-prestiva-cta');
+    expect(bookCta.closest('aside')?.className ?? '').toContain(
+      'bg-prestiva-card',
+    );
   });
 
   it('renders fallback description copy and category artwork when description and imageUrl are null', async () => {

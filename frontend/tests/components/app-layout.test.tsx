@@ -226,6 +226,14 @@ describe('AppLayout', () => {
     expect(main.className).toContain('md:mr-4');
     expect(main.className).toContain('border-x');
     expect(main.className).toContain('bg-canvas');
+    expect(main.className).toContain('bg-prestiva-canvas');
+    expect(header.parentElement?.className ?? '').toContain(
+      'bg-prestiva-shell',
+    );
+    const brandLink = screen.getByRole('link', { name: /prestiva/i });
+    expect(brandLink.firstElementChild?.className ?? '').toContain(
+      'bg-prestiva-accent',
+    );
     expect(outletProbe.parentElement?.className ?? '').not.toContain(
       'rounded-3xl',
     );

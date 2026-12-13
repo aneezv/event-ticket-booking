@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { EventCard } from '../../src/components/EventCard';
 import type { PublicEvent } from '../../src/types/event.types';
@@ -27,8 +28,22 @@ function renderEventCard(event: PublicEvent) {
 }
 
 describe('EventCard', () => {
-  it('renders photo header, category pill, price, seats left, date • venue, and detail links', () => {
-    renderEventCard(upcomingEvent);
+  it('renders photo header, category pill, price, seats left, date • venue, gradient card finish, and opens detail page when clicking anywhere on card', async () => {
+    const user = userEvent.setup();
+
+    function DetailStub() {
+      const { id } = useParams<{ id: string }>();
+      return <div data-testid="card-nav-detail">{id}</div>;
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/events']}>
+        <Routes>
+          <Route path="/events" element={<EventCard event={upcomingEvent} />} />
+          <Route path="/events/:id" element={<DetailStub />} />
+        </Routes>
+      </MemoryRouter>,
+    );
 
     const image = screen.getByRole('img', { name: 'Golden Hour Festival' });
     expect(image).toHaveAttribute('src', '/images/categories/concert.svg');
@@ -42,19 +57,22 @@ describe('EventCard', () => {
       ),
     ).toBeInTheDocument();
 
-    const titleLink = screen.getByRole('link', {
-      name: 'Golden Hour Festival',
-    });
-    expect(titleLink).toHaveAttribute('href', '/events/evt-1');
+    const cardLinks = screen.getAllByRole('link');
+    expect(cardLinks).toHaveLength(1);
+    expect(cardLinks[0]).toHaveAttribute('href', '/events/evt-1');
+    expect(cardLinks[0]).toHaveAccessibleName(/view details for golden hour festival/i);
 
-    const arrowLink = screen.getByRole('link', {
-      name: /view details for golden hour festival/i,
-    });
-    expect(arrowLink).toHaveAttribute('href', '/events/evt-1');
+    const article = screen.getByRole('article');
+    expect(article.className).toContain('bg-prestiva-card');
 
     expect(
       screen.queryByRole('button', { name: /book/i }),
     ).not.toBeInTheDocument();
+
+    await user.click(image);
+    expect(await screen.findByTestId('card-nav-detail')).toHaveTextContent(
+      'evt-1',
+    );
   });
 
   it('resolves uploaded imageUrl to API origin', () => {

@@ -21,7 +21,12 @@ describe('LoginPage', () => {
 
     renderWithProviders(<App />, { initialEntries: ['/login'] });
 
-    expect(screen.getByRole('main')).toBeInTheDocument();
+    const authMain = screen.getByRole('main');
+    expect(authMain).toBeInTheDocument();
+    expect(authMain.className).toContain('bg-prestiva-canvas');
+    expect(
+      screen.getByRole('button', { name: /^sign in$/i }).className,
+    ).toContain('bg-prestiva-cta');
 
     await user.type(screen.getByLabelText(/email/i), 'invalid-email');
     await user.click(screen.getByRole('button', { name: /^sign in$/i }));
