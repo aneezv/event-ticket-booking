@@ -110,6 +110,7 @@ describe('EventCard', () => {
     expect(screen.getByText('Sold Out')).toBeInTheDocument();
     const stamp = screen.getByRole('img', { name: /sold out stamp/i });
     expect(stamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    expect(stamp.className).toContain('sm:h-36');
     const stampContainerClass = stamp.parentElement?.className ?? '';
     expect(stampContainerClass).toContain('bottom-0');
     expect(stampContainerClass).toContain('translate-y-1/3');

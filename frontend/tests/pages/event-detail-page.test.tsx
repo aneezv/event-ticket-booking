@@ -287,9 +287,14 @@ describe('EventDetailPage', () => {
     });
 
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
-    expect(
-      screen.getByRole('img', { name: /sold out stamp/i }),
-    ).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    const soldOutStamp = screen.getByRole('img', { name: /sold out stamp/i });
+    expect(soldOutStamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    expect(soldOutStamp.className).toContain('lg:h-56');
+    const detailStampWrapperClass = soldOutStamp.parentElement?.className ?? '';
+    expect(detailStampWrapperClass).toContain('top-0');
+    expect(detailStampWrapperClass).toContain('-translate-y-2/3');
+    expect(detailStampWrapperClass).toContain('right-3');
+    expect(soldOutStamp.closest('aside')).not.toBeNull();
     expect(
       screen.getByRole('button', { name: /decrease tickets/i }),
     ).toBeDisabled();

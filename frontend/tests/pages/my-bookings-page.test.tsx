@@ -142,8 +142,43 @@ describe('MyBookingsPage', () => {
       screen.getByRole('img', { name: 'Spring Design Summit' }),
     ).toHaveAttribute('src', '/images/categories/conference.svg');
 
+    expect(screen.queryByText('EVT-UP-1')).not.toBeInTheDocument();
+    expect(screen.queryByText('EVT-CAN-2')).not.toBeInTheDocument();
+    expect(screen.queryByText('EVT-PAST-3')).not.toBeInTheDocument();
+
     const cancelButtons = screen.getAllByRole('button', { name: /^cancel$/i });
     expect(cancelButtons).toHaveLength(1);
+
+    const confirmedStamps = screen.getAllByRole('img', {
+      name: /confirmed booking stamp/i,
+    });
+    expect(confirmedStamps).toHaveLength(2);
+    confirmedStamps.forEach((stamp) => {
+      expect(stamp).toHaveAttribute('src', '/images/confirmed-stamp.png');
+      expect(stamp.className).toContain('sm:h-36');
+      expect(stamp.parentElement?.className ?? '').toContain('bottom-0');
+      expect(stamp.parentElement?.className ?? '').toContain('translate-y-1/3');
+      expect(stamp.parentElement?.className ?? '').toContain('right-3');
+    });
+
+    const cancelledStamps = screen.getAllByRole('img', {
+      name: /cancelled booking stamp/i,
+    });
+    expect(cancelledStamps).toHaveLength(1);
+    expect(cancelledStamps[0]).toHaveAttribute(
+      'src',
+      '/images/cancelled-stamp.png',
+    );
+    expect(cancelledStamps[0].className).toContain('sm:h-36');
+    expect(cancelledStamps[0].parentElement?.className ?? '').toContain(
+      'bottom-0',
+    );
+    expect(cancelledStamps[0].parentElement?.className ?? '').toContain(
+      'translate-y-1/3',
+    );
+    expect(cancelledStamps[0].parentElement?.className ?? '').toContain(
+      'right-3',
+    );
   });
 
   it('cancels a confirmed upcoming booking via POST /bookings/:id/cancel and refreshes the list', async () => {
