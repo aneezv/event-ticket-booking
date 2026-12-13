@@ -1,6 +1,7 @@
-import { ArrowLeft, CheckCircle2, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, Minus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { BookingConfirmedModal } from '../components/BookingConfirmedModal';
 import { ErrorAlert } from '../components/ErrorAlert';
 import {
   GeometricEmblem,
@@ -304,32 +305,14 @@ export function EventDetailPage() {
           </button>
 
           <ErrorAlert message={bookMutation.error?.message} />
-
-          {confirmedBooking && (
-            <div
-              role="status"
-              className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2"
-            >
-              <div className="flex items-start gap-2">
-                <CheckCircle2
-                  className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600"
-                  aria-hidden="true"
-                />
-                <p className="font-medium">
-                  Booking confirmed for {confirmedBooking.tickets}{' '}
-                  {confirmedBooking.tickets === 1 ? 'ticket' : 'tickets'}!
-                </p>
-              </div>
-              <Link
-                to="/bookings"
-                className="inline-block text-xs font-semibold text-emerald-800 underline hover:text-emerald-950"
-              >
-                View My Bookings
-              </Link>
-            </div>
-          )}
         </aside>
       </div>
+
+      <BookingConfirmedModal
+        booking={confirmedBooking}
+        eventName={event.name}
+        onClose={() => setConfirmedBooking(null)}
+      />
     </div>
   );
 }

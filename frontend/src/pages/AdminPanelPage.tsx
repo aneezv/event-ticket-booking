@@ -10,6 +10,7 @@ import {
 import { useState } from 'react';
 import { AddSeatsModal } from '../components/AddSeatsModal';
 import { AdminEventFormModal } from '../components/AdminEventFormModal';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { ErrorAlert } from '../components/ErrorAlert';
 import {
   useAddSeatsMutation,
@@ -39,7 +40,10 @@ export function AdminPanelPage() {
     undefined,
   );
   const [seatsTarget, setSeatsTarget] = useState<PublicEvent | null>(null);
+  const [pendingSeats, setPendingSeats] = useState<number | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PublicEvent | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const resetActionFeedback = () => {
@@ -73,6 +77,7 @@ export function AdminPanelPage() {
       return;
     }
     resetActionFeedback();
+    setPendingSeats(null);
     setSeatsTarget(event);
   };
 
@@ -84,6 +89,7 @@ export function AdminPanelPage() {
 
   const handleCloseSeats = () => {
     addSeatsMutation.reset();
+    setPendingSeats(null);
     setSeatsTarget(null);
   };
 
@@ -109,15 +115,25 @@ export function AdminPanelPage() {
     });
   };
 
-  const handleAddSeatsConfirm = (seats: number) => {
+  const handleAddSeatsSubmit = (seats: number) => {
     if (!seatsTarget) {
       return;
     }
+    addSeatsMutation.reset();
+    setPendingSeats(seats);
+  };
 
+  const handleConfirmAddSeats = () => {
+    if (!seatsTarget || pendingSeats === null || addSeatsMutation.isPending) {
+      return;
+    }
+
+    const seats = pendingSeats;
     addSeatsMutation.mutate(
       { eventId: seatsTarget.id, input: { seats } },
       {
         onSuccess: (updated) => {
+          setPendingSeats(null);
           setSeatsTarget(null);
           setStatusMessage(
             `Added ${seats} seat(s) to "${updated.name}" (${updated.seatsAvailable} available).`,
@@ -127,15 +143,24 @@ export function AdminPanelPage() {
     );
   };
 
-  const handleDelete = (event: PublicEvent) => {
+  const handleRequestDelete = (event: PublicEvent) => {
     if (deleteMutation.isPending) {
       return;
     }
-
     resetActionFeedback();
+    setDeleteTarget(event);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget || deleteMutation.isPending) {
+      return;
+    }
+
+    const event = deleteTarget;
     setDeletingId(event.id);
     deleteMutation.mutate(event.id, {
       onSuccess: () => {
+        setDeleteTarget(null);
         setStatusMessage(`Deleted "${event.name}".`);
       },
       onSettled: () => {
@@ -144,7 +169,13 @@ export function AdminPanelPage() {
     });
   };
 
-  const events = eventsQuery.data ?? [];
+  const allEvents = eventsQuery.data ?? [];
+  const categoryOptions = [
+    ...new Set(allEvents.map((event) => event.category)),
+  ].sort();
+  const events = categoryFilter
+    ? allEvents.filter((event) => event.category === categoryFilter)
+    : allEvents;
   const formErrorMessage = formTarget
     ? updateMutation.error?.message
     : createMutation.error?.message;
@@ -175,6 +206,30 @@ export function AdminPanelPage() {
         </button>
       </div>
 
+      <div className="flex items-center gap-2.5">
+        <label
+          htmlFor="admin-category-filter"
+          className="text-sm font-medium text-ink shrink-0"
+        >
+          Event Type
+        </label>
+        <select
+          id="admin-category-filter"
+          value={categoryFilter}
+          onChange={(changeEvent) =>
+            setCategoryFilter(changeEvent.target.value)
+          }
+          className="rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-ink capitalize shadow-xs cursor-pointer"
+        >
+          <option value="">All types</option>
+          {categoryOptions.map((category) => (
+            <option key={category} value={category} className="capitalize">
+              {category}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {statusMessage && (
         <div
           role="status"
@@ -188,9 +243,7 @@ export function AdminPanelPage() {
         </div>
       )}
 
-      <ErrorAlert
-        message={eventsQuery.error?.message ?? deleteMutation.error?.message}
-      />
+      <ErrorAlert message={eventsQuery.error?.message} />
 
       {eventsQuery.isLoading ? (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
@@ -203,7 +256,9 @@ export function AdminPanelPage() {
         </div>
       ) : eventsQuery.isError ? null : events.length === 0 ? (
         <div className="rounded-3xl border border-border bg-prestiva-card p-10 text-center text-sm text-muted shadow-xs">
-          No events configured yet. Create your first event to get started.
+          {categoryFilter
+            ? `No ${categoryFilter} events found.`
+            : 'No events configured yet. Create your first event to get started.'}
         </div>
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
@@ -268,7 +323,7 @@ export function AdminPanelPage() {
                       type="button"
                       aria-label={`Delete ${event.name}`}
                       disabled={deleteMutation.isPending}
-                      onClick={() => handleDelete(event)}
+                      onClick={() => handleRequestDelete(event)}
                       className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium text-rose-800 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer"
                     >
                       <Trash2
@@ -319,18 +374,44 @@ export function AdminPanelPage() {
         isOpen={formTarget !== undefined}
         isSubmitting={isFormSubmitting}
         errorMessage={formErrorMessage}
-        availableCategories={events.map((e) => e.category)}
+        availableCategories={categoryOptions}
         onClose={handleCloseForm}
         onSubmit={handleFormSubmit}
       />
 
       <AddSeatsModal
         event={seatsTarget}
-        isOpen={seatsTarget !== null}
+        isOpen={seatsTarget !== null && pendingSeats === null}
         isSubmitting={addSeatsMutation.isPending}
         errorMessage={addSeatsMutation.error?.message}
+        defaultSeats={pendingSeats ?? 10}
         onClose={handleCloseSeats}
-        onConfirm={handleAddSeatsConfirm}
+        onConfirm={handleAddSeatsSubmit}
+      />
+
+      <ConfirmModal
+        isOpen={seatsTarget !== null && pendingSeats !== null}
+        title="Add seats to this event?"
+        message={`This adds ${pendingSeats ?? 0} seat(s) to "${seatsTarget?.name ?? ''}", raising availability from ${seatsTarget?.seatsAvailable ?? 0}.`}
+        confirmLabel="Add Seats"
+        pendingLabel="Adding..."
+        tone="neutral"
+        isPending={addSeatsMutation.isPending}
+        errorMessage={addSeatsMutation.error?.message}
+        onConfirm={handleConfirmAddSeats}
+        onClose={() => setPendingSeats(null)}
+      />
+
+      <ConfirmModal
+        isOpen={deleteTarget !== null}
+        title="Delete this event?"
+        message={`"${deleteTarget?.name ?? ''}" will be permanently removed. This cannot be undone.`}
+        confirmLabel="Delete Event"
+        pendingLabel="Deleting..."
+        isPending={deleteMutation.isPending}
+        errorMessage={deleteMutation.error?.message}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setDeleteTarget(null)}
       />
     </div>
   );

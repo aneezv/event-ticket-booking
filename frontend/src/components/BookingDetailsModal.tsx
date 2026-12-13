@@ -7,14 +7,12 @@ import {
   formatEventDateTime,
   resolveEventImageUrl,
 } from '../utils/event-helpers';
-import { ErrorAlert } from './ErrorAlert';
 import { TicketQrCode } from './TicketQrCode';
 
 interface BookingDetailsModalProps {
   booking: PublicBookingWithEvent | null;
   isOpen: boolean;
   isCancelling: boolean;
-  errorMessage?: string;
   onClose: () => void;
   onCancel: (bookingId: string) => void;
 }
@@ -26,7 +24,6 @@ export function BookingDetailsModal({
   booking,
   isOpen,
   isCancelling,
-  errorMessage,
   onClose,
   onCancel,
 }: BookingDetailsModalProps) {
@@ -194,8 +191,6 @@ export function BookingDetailsModal({
               </p>
             </div>
           </div>
-
-          <ErrorAlert message={errorMessage} />
         </div>
 
         <div className="shrink-0 bg-card border-t border-border px-6 py-4 flex items-center justify-between gap-3">

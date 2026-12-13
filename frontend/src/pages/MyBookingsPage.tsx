@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BookingCard } from '../components/BookingCard';
 import { BookingDetailsModal } from '../components/BookingDetailsModal';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { ErrorAlert } from '../components/ErrorAlert';
 import {
   useCancelBookingMutation,
@@ -13,16 +14,21 @@ import type { PublicBookingWithEvent } from '../types/booking.types';
  * Displays the authenticated user's bookings in a card grid and opens ticket pass details in a modal.
  */
 export function MyBookingsPage() {
+  const [searchParams] = useSearchParams();
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(
-    null,
+    searchParams.get('booking'),
   );
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [pendingCancelId, setPendingCancelId] = useState<string | null>(null);
   const bookingsQuery = useMyBookingsQuery();
   const cancelMutation = useCancelBookingMutation();
 
   const bookings = bookingsQuery.data ?? [];
   const selectedBooking: PublicBookingWithEvent | null =
     bookings.find((item) => item.id === selectedBookingId) ?? null;
+
+  const pendingBooking =
+    bookings.find((item) => item.id === pendingCancelId) ?? null;
 
   const handleViewBooking = (booking: PublicBookingWithEvent) => {
     cancelMutation.reset();
@@ -37,13 +43,30 @@ export function MyBookingsPage() {
     setSelectedBookingId(null);
   };
 
-  const handleCancel = (bookingId: string) => {
+  const handleRequestCancel = (bookingId: string) => {
     if (cancelMutation.isPending) {
       return;
     }
-    setCancellingId(bookingId);
-    cancelMutation.mutate(bookingId, {
+    cancelMutation.reset();
+    setPendingCancelId(bookingId);
+  };
+
+  const handleCloseConfirm = () => {
+    if (cancelMutation.isPending) {
+      return;
+    }
+    cancelMutation.reset();
+    setPendingCancelId(null);
+  };
+
+  const handleConfirmCancel = () => {
+    if (!pendingCancelId || cancelMutation.isPending) {
+      return;
+    }
+    setCancellingId(pendingCancelId);
+    cancelMutation.mutate(pendingCancelId, {
       onSuccess: () => {
+        setPendingCancelId(null);
         setSelectedBookingId(null);
       },
       onSettled: () => {
@@ -98,13 +121,28 @@ export function MyBookingsPage() {
 
       <BookingDetailsModal
         booking={selectedBooking}
-        isOpen={selectedBooking !== null}
+        isOpen={selectedBooking !== null && pendingCancelId === null}
         isCancelling={
           cancelMutation.isPending && cancellingId === selectedBooking?.id
         }
-        errorMessage={cancelMutation.error?.message}
         onClose={handleCloseModal}
-        onCancel={handleCancel}
+        onCancel={handleRequestCancel}
+      />
+
+      <ConfirmModal
+        isOpen={pendingCancelId !== null}
+        title="Cancel this ticket?"
+        message={
+          pendingBooking
+            ? `This cancels ${pendingBooking.tickets} ${pendingBooking.tickets === 1 ? 'ticket' : 'tickets'} for "${pendingBooking.event.name}". This cannot be undone.`
+            : 'This cancellation cannot be undone.'
+        }
+        confirmLabel="Cancel Ticket"
+        pendingLabel="Cancelling..."
+        isPending={cancelMutation.isPending}
+        errorMessage={cancelMutation.error?.message}
+        onConfirm={handleConfirmCancel}
+        onClose={handleCloseConfirm}
       />
     </div>
   );

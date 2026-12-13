@@ -15,6 +15,7 @@ interface AddSeatsModalProps {
   isOpen: boolean;
   isSubmitting: boolean;
   errorMessage?: string | null;
+  defaultSeats?: number;
   onClose: () => void;
   onConfirm: (seats: number) => void;
 }
@@ -27,6 +28,7 @@ export function AddSeatsModal({
   isOpen,
   isSubmitting,
   errorMessage,
+  defaultSeats = 10,
   onClose,
   onConfirm,
 }: AddSeatsModalProps) {
@@ -39,15 +41,15 @@ export function AddSeatsModal({
     formState: { errors },
   } = useForm<AddSeatsFormValues>({
     resolver: zodResolver(addSeatsSchema),
-    defaultValues: { seats: 10 },
+    defaultValues: { seats: defaultSeats },
   });
 
   useEffect(() => {
     if (isOpen) {
-      reset({ seats: 10 });
+      reset({ seats: defaultSeats });
       seatsInputRef.current?.focus();
     }
-  }, [isOpen, event?.id, reset]);
+  }, [isOpen, event?.id, defaultSeats, reset]);
 
   useEffect(() => {
     if (!isOpen) {
