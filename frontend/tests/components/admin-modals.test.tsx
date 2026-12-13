@@ -209,6 +209,77 @@ describe('Admin Modals', () => {
       );
     });
 
+    it('cancels an in-flight upload when the modal session changes so a stale result cannot land in the next form', async () => {
+      const user = userEvent.setup();
+      let resolveUpload: () => void = () => {};
+      const uploadPromise = new Promise<Response>((resolve) => {
+        resolveUpload = () => {
+          resolve(
+            HttpResponse.json(
+              { imageUrl: '/uploads/events/stale-banner.png' },
+              { status: 201 },
+            ),
+          );
+        };
+      });
+
+      server.use(
+        http.post(`${API_BASE_URL}/uploads/events`, () => uploadPromise),
+      );
+
+      const { rerender } = render(
+        <AdminEventFormModal
+          event={null}
+          isOpen
+          isSubmitting={false}
+          errorMessage={null}
+          onClose={vi.fn()}
+          onSubmit={vi.fn()}
+        />,
+      );
+
+      await user.upload(
+        screen.getByLabelText(/event image/i),
+        new File(
+          [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])],
+          'banner.png',
+          { type: 'image/png' },
+        ),
+      );
+      expect(screen.getByText(/uploading image/i)).toBeInTheDocument();
+
+      rerender(
+        <AdminEventFormModal
+          event={null}
+          isOpen={false}
+          isSubmitting={false}
+          errorMessage={null}
+          onClose={vi.fn()}
+          onSubmit={vi.fn()}
+        />,
+      );
+      resolveUpload();
+
+      rerender(
+        <AdminEventFormModal
+          event={null}
+          isOpen
+          isSubmitting={false}
+          errorMessage={null}
+          onClose={vi.fn()}
+          onSubmit={vi.fn()}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByText(/uploading image/i)).not.toBeInTheDocument();
+      });
+      expect(
+        screen.queryByAltText(/event image preview/i),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
     it('uploads a valid PNG via file input, populates imageUrl, renders preview, and disables submit while uploading', async () => {
       const user = userEvent.setup();
       let resolveUpload: () => void = () => {};
