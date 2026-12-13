@@ -149,6 +149,9 @@ describe('MyBookingsPage', () => {
     const cancelButtons = screen.getAllByRole('button', { name: /^cancel$/i });
     expect(cancelButtons).toHaveLength(1);
 
+    expect(screen.queryByText(/^confirmed$/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^cancelled$/i)).not.toBeInTheDocument();
+
     const confirmedStamps = screen.getAllByRole('img', {
       name: /confirmed booking stamp/i,
     });

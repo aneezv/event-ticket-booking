@@ -50,11 +50,15 @@ describe('EventCard', () => {
 
     expect(screen.getByText('concert')).toBeInTheDocument();
     expect(screen.getByText('₹24.00')).toBeInTheDocument();
+    expect(image.parentElement?.textContent ?? '').not.toContain('₹24.00');
     expect(screen.getByText('14 seats left')).toBeInTheDocument();
     const formattedDate = formatEventDateTime(upcomingEvent.dateTime);
     const dateEl = screen.getByText(formattedDate);
     expect(dateEl).toBeInTheDocument();
-    expect(dateEl.closest('div')?.className ?? '').toContain('text-sm');
+    const dateContainer = dateEl.closest('p, div');
+    expect(dateContainer?.className ?? '').toContain('text-sm');
+    expect(dateContainer?.className ?? '').not.toContain('rounded-xl');
+    expect(dateContainer?.className ?? '').not.toContain('border-border');
 
     const venueEl = screen.getByText(upcomingEvent.venue);
     expect(venueEl).toBeInTheDocument();
@@ -100,14 +104,14 @@ describe('EventCard', () => {
     );
   });
 
-  it('shows Sold Out badge and stamp image overlay when seatsAvailable is 0 or negative', () => {
+  it('shows Sold Out stamp without Sold Out pill when seatsAvailable is 0 or negative', () => {
     const { rerender } = render(
       <MemoryRouter>
         <EventCard event={{ ...upcomingEvent, seatsAvailable: 0 }} />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Sold Out')).toBeInTheDocument();
+    expect(screen.queryByText('Sold Out')).not.toBeInTheDocument();
     const stamp = screen.getByRole('img', { name: /sold out stamp/i });
     expect(stamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
     expect(stamp.className).toContain('sm:h-36');
@@ -127,7 +131,7 @@ describe('EventCard', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Sold Out')).toBeInTheDocument();
+    expect(screen.queryByText('Sold Out')).not.toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: /sold out stamp/i }),
     ).toHaveAttribute('src', '/images/sold-out-stamp.webp');
