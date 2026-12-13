@@ -209,6 +209,8 @@ describe('AppLayout', () => {
     renderAppLayout({ user: memberUser });
 
     const header = screen.getByRole('banner');
+    const topBarContentWrapper =
+      screen.getByRole('search').parentElement?.parentElement;
     const aside = document.querySelector('aside');
     const main = screen.getByRole('main');
     const outletProbe = screen.getByTestId('location-display');
@@ -217,8 +219,11 @@ describe('AppLayout', () => {
     expect(aside?.className).not.toContain('border-r');
     expect(aside?.className).not.toContain('border-b');
     expect(header.className).not.toContain('border-b');
+    expect(topBarContentWrapper?.className ?? '').toContain('md:mr-4');
+    expect(topBarContentWrapper?.className ?? '').toContain('md:px-6');
     expect(main.className).toContain('rounded-tl-3xl');
     expect(main.className).toContain('rounded-tr-3xl');
+    expect(main.className).toContain('md:mr-4');
     expect(main.className).toContain('border-x');
     expect(main.className).toContain('bg-canvas');
     expect(outletProbe.parentElement?.className ?? '').not.toContain(
