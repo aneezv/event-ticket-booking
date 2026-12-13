@@ -38,6 +38,16 @@ describe('Admin Modals', () => {
         />,
       );
 
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.className).toContain('max-w-2xl');
+      expect(dialog.className).toContain('flex-col');
+      expect(dialog.className).toContain('overflow-hidden');
+
+      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
+        'src',
+        '/images/categories/event-default.svg',
+      );
+
       expect(
         screen.getByRole('heading', { name: /create event/i }),
       ).toBeInTheDocument();
@@ -55,13 +65,17 @@ describe('Admin Modals', () => {
         screen.getByLabelText(/^category$/i),
         'conference',
       );
+      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
+        'src',
+        '/images/categories/conference.svg',
+      );
       expect(screen.queryByLabelText(/image url/i)).not.toBeInTheDocument();
 
       const modalFooter = screen
         .getByRole('button', { name: /^cancel$/i })
         .closest('div');
-      expect(modalFooter?.className ?? '').toContain('sticky');
-      expect(modalFooter?.className ?? '').toContain('bottom-0');
+      expect(modalFooter?.className ?? '').toContain('shrink-0');
+      expect(modalFooter?.className ?? '').not.toContain('-mx-6');
       fireEvent.change(screen.getByLabelText(/date & time/i), {
         target: { value: '2027-08-10T18:30' },
       });
