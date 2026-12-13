@@ -63,7 +63,7 @@ This project strictly follows **Test-Driven Development (TDD)**. Before consider
    - **Refactor:** Clean up the code while keeping all tests green.
 2. **Verify Quality:** Run the linter, typechecker, and full test suite to ensure zero errors or warnings.
 3. **Inspect Changes:** Run `git status` and `git diff` to ensure no debug logs (`console.log`), temporary files, or unintended edits remain.
-4. **Git Commit & AI Co-Authorship:** Commit frequently with descriptive messages reflecting the TDD journey. For every AI-assisted commit, append two blank lines followed by the co-author trailer: `Co-authored-by: <AI Tool Name> <AI@users.noreply.github.com>`
+4. **Git Commit & AI Co-Authorship:** Commit frequently with descriptive messages reflecting the TDD journey. For every AI-assisted commit, append two blank lines followed by the tool's vendor noreply co-author trailer (e.g., `Co-authored-by: Antigravity <noreply@google.com>`, `Co-authored-by: Gemini <noreply@google.com>`, or `Co-authored-by: Claude Code <noreply@anthropic.com>`).
 
 ## 6. Guardrails & Prohibitions
 - **Secrets & Environment:** NEVER read, print, commit, or modify `.env` files, API keys, JWT secrets, or credentials. Document required keys in `.env.example`.
