@@ -268,9 +268,14 @@ describe('AppLayout', () => {
     expect(header.className).toContain('sticky');
     expect(header.className).toContain('top-0');
     expect(aside?.className ?? '').toContain('shrink-0');
+    expect(aside?.className ?? '').toContain('fixed');
+    expect(aside?.className ?? '').toContain('bottom-0');
+    expect(aside?.className ?? '').toContain('lg:static');
     expect(aside?.className ?? '').toContain('md:overflow-y-auto');
     expect(bodyRow?.className ?? '').toContain('min-h-0');
     expect(main.className).toContain('min-h-0');
     expect(main.className).toContain('overflow-y-auto');
+    expect(main.className).toContain('pb-24');
+    expect(main.className).toContain('lg:pb-6');
   });
 });
