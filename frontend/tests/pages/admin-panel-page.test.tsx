@@ -85,6 +85,8 @@ describe('AdminPanelPage', () => {
     expect(adminHeading.closest('div.sticky')).toBeNull();
     const headerRow = adminHeading.parentElement?.parentElement;
     expect(headerRow?.className ?? '').not.toContain('backdrop-blur-xs');
+    expect(headerRow?.className ?? '').not.toContain('flex-col');
+    expect(headerRow?.className ?? '').toContain('justify-between');
     expect(
       headerRow?.contains(screen.getByRole('button', { name: /new event/i })),
     ).toBe(true);

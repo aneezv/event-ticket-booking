@@ -178,13 +178,22 @@ describe('AppLayout', () => {
     ).not.toBeInTheDocument();
 
     const trigger = screen.getByRole('button', { name: /alex harry/i });
+    const triggerTextWrapper = screen.getByText('Member account').parentElement;
+    expect(triggerTextWrapper?.className ?? '').toContain('hidden');
+    expect(triggerTextWrapper?.className ?? '').toContain('sm:block');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).not.toHaveAttribute('aria-haspopup');
     expect(screen.queryByText(memberUser.email)).not.toBeInTheDocument();
 
     await user.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(memberUser.email)).toBeInTheDocument();
+    const emailNode = screen.getByText(memberUser.email);
+    expect(emailNode).toBeInTheDocument();
+    expect(emailNode.parentElement).toHaveTextContent(memberUser.name);
+    expect(emailNode.parentElement).toHaveTextContent('Member account');
+    expect(
+      emailNode.previousElementSibling?.className ?? '',
+    ).toContain('sm:hidden');
     expect(
       screen.getByRole('button', { name: /sign out/i }),
     ).toBeInTheDocument();
@@ -267,6 +276,9 @@ describe('AppLayout', () => {
     expect(header.className).toContain('shrink-0');
     expect(header.className).toContain('sticky');
     expect(header.className).toContain('top-0');
+    expect(header.className).toContain('z-40');
+    expect(header.className).not.toContain('bg-surface/90');
+    expect(header.className).not.toContain('backdrop-blur-xs');
     expect(aside?.className ?? '').toContain('shrink-0');
     expect(aside?.className ?? '').toContain('fixed');
     expect(aside?.className ?? '').toContain('bottom-0');
