@@ -99,6 +99,26 @@ export function BookingDetailsModal({
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          <div className="rounded-2xl border border-border bg-card p-5 flex flex-col items-center text-center gap-3">
+            <TicketQrCode
+              value={qrPayload}
+              label={`Ticket QR code for ${booking.event.name}`}
+            />
+            <div className="space-y-1 max-w-full">
+              <p className="text-sm font-semibold text-ink">
+                Digital Entry QR Pass
+              </p>
+              <p className="text-xs text-muted">
+                {isConfirmed
+                  ? `Present this QR code at venue check-in (${ticketLabel}).`
+                  : 'This reservation has been cancelled and is no longer valid for entry.'}
+              </p>
+              <p className="text-[11px] font-mono text-muted truncate">
+                ID: {booking.id}
+              </p>
+            </div>
+          </div>
+
           <div className="relative h-40 w-full rounded-2xl bg-surface">
             <div className="relative h-full w-full overflow-hidden rounded-2xl border border-border">
               <img
@@ -175,26 +195,6 @@ export function BookingDetailsModal({
               <p className="text-xs font-medium text-muted">Booked On</p>
               <p className="mt-0.5 font-medium text-ink">
                 {formatEventDateTime(booking.bookedAt)}
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4 flex flex-col sm:flex-row items-center gap-4">
-            <TicketQrCode
-              value={qrPayload}
-              label={`Ticket QR code for ${booking.event.name}`}
-            />
-            <div className="space-y-1 text-center sm:text-left min-w-0">
-              <p className="text-sm font-semibold text-ink">
-                Digital Entry QR Pass
-              </p>
-              <p className="text-xs text-muted">
-                {isConfirmed
-                  ? `Present this QR code at venue check-in (${ticketLabel}).`
-                  : 'This reservation has been cancelled and is no longer valid for entry.'}
-              </p>
-              <p className="text-[11px] font-mono text-muted truncate">
-                ID: {booking.id}
               </p>
             </div>
           </div>
