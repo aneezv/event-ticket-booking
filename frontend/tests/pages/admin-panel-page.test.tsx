@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -93,6 +93,17 @@ describe('AdminPanelPage', () => {
     expect(eventCards[0].parentElement?.className ?? '').toContain(
       'lg:grid-cols-3',
     );
+    const cardButtons = within(eventCards[0]).getAllByRole('button');
+    expect(cardButtons.map((btn) => btn.textContent?.trim())).toEqual([
+      'Delete',
+      'Add Seats',
+      'Edit',
+    ]);
+    expect(
+      within(eventCards[0])
+        .getByRole('button', { name: /delete/i })
+        .closest('div.mt-auto')?.className ?? '',
+    ).toContain('justify-between');
 
     await user.click(screen.getByRole('button', { name: /new event/i }));
 

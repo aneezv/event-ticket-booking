@@ -43,10 +43,10 @@ describe('Admin Modals', () => {
       expect(dialog.className).toContain('flex-col');
       expect(dialog.className).toContain('overflow-hidden');
 
-      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
-        'src',
-        '/images/categories/event-default.svg',
-      );
+      expect(screen.getByText(/no image selected/i)).toBeInTheDocument();
+      expect(
+        screen.queryByAltText(/event image preview/i),
+      ).not.toBeInTheDocument();
 
       expect(
         screen.getByRole('heading', { name: /create event/i }),
@@ -65,10 +65,10 @@ describe('Admin Modals', () => {
         screen.getByLabelText(/^category$/i),
         'conference',
       );
-      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
-        'src',
-        '/images/categories/conference.svg',
-      );
+      expect(screen.getByText(/no image selected/i)).toBeInTheDocument();
+      expect(
+        screen.queryByAltText(/event image preview/i),
+      ).not.toBeInTheDocument();
       expect(screen.queryByLabelText(/image url/i)).not.toBeInTheDocument();
 
       const modalFooter = screen
@@ -192,10 +192,10 @@ describe('Admin Modals', () => {
       await user.clear(descriptionInput);
       await user.click(screen.getByRole('button', { name: /remove image/i }));
 
-      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
-        'src',
-        '/images/categories/concert.svg',
-      );
+      expect(screen.getByText(/no image selected/i)).toBeInTheDocument();
+      expect(
+        screen.queryByAltText(/event image preview/i),
+      ).not.toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /save changes/i }));
 
