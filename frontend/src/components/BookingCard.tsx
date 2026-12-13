@@ -84,7 +84,7 @@ export function BookingCard({ booking, onView }: BookingCardProps) {
         </div>
 
         <div className="mt-auto border-t border-border pt-2.5 sm:pt-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-          <div className="min-w-0">
+          <div className="hidden min-w-0 sm:block">
             <p className="text-sm sm:text-lg font-bold text-ink">
               {formatCurrency(booking.totalPrice)}
             </p>
@@ -97,7 +97,7 @@ export function BookingCard({ booking, onView }: BookingCardProps) {
             type="button"
             aria-label={`View booking for ${booking.event.name}`}
             onClick={() => onView(booking)}
-            className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-prestiva-cta px-2.5 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-white transition hover:opacity-95 cursor-pointer shrink-0"
+            className="inline-flex w-full items-center justify-center gap-1 sm:gap-1.5 rounded-full bg-prestiva-cta px-2.5 py-1.5 sm:w-auto sm:shrink-0 sm:px-4 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-white transition hover:opacity-95 cursor-pointer"
           >
             <Eye className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
             View

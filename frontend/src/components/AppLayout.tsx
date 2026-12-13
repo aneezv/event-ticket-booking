@@ -56,6 +56,14 @@ export function AppLayout() {
   const [prevPathname, setPrevPathname] = useState(location.pathname);
 
   const menuContainerRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Scroll container is <main>, not the window, so route changes must reset it.
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
 
   const currentSyncKey = `${location.pathname}|${urlNameQuery}`;
   if (currentSyncKey !== prevSyncKey) {
@@ -308,6 +316,7 @@ export function AppLayout() {
         )}
 
         <main
+          ref={mainRef}
           className={`order-1 lg:order-2 flex-1 min-h-0 ${
             isAdmin
               ? 'mx-2 md:mx-4 pb-5 sm:pb-6'
