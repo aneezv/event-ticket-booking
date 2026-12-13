@@ -4,6 +4,7 @@ import {
   canCancelBooking,
   formatCurrency,
   formatEventDateTime,
+  resolveEventImageUrl,
 } from '../utils/event-helpers';
 
 interface BookingCardProps {
@@ -14,7 +15,7 @@ interface BookingCardProps {
 }
 
 /**
- * Displays a user booking summary card with status badge and conditional Cancel action.
+ * Displays a user booking summary card with event artwork, status badge, and conditional Cancel action.
  */
 export function BookingCard({
   booking,
@@ -24,63 +25,73 @@ export function BookingCard({
 }: BookingCardProps) {
   const showCancel = canCancelBooking(booking);
   const isConfirmed = booking.status === 'confirmed';
+  const imageSrc = resolveEventImageUrl(null, booking.event.category);
 
   return (
-    <article className="rounded-3xl border border-border bg-prestiva-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-              isConfirmed
-                ? 'bg-pastel-sage/35 text-lime-950'
-                : 'bg-surface text-muted border border-border'
-            }`}
-          >
-            {booking.status}
-          </span>
-          <span className="text-xs font-mono text-muted">
-            {booking.event.eventCode}
-          </span>
-        </div>
-
-        <h2 className="text-lg font-semibold text-ink">{booking.event.name}</h2>
-
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-            {formatEventDateTime(booking.event.dateTime)}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            {booking.event.venue}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
-            {booking.tickets} ticket(s)
-          </span>
-        </div>
+    <article className="rounded-3xl border border-border bg-prestiva-card overflow-hidden flex flex-col justify-between shadow-xs">
+      <div className="relative h-36 w-full overflow-hidden bg-surface">
+        <img
+          src={imageSrc}
+          alt={booking.event.name}
+          className="h-full w-full object-cover"
+        />
+        <span
+          className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-medium capitalize shadow-xs ${
+            isConfirmed
+              ? 'bg-pastel-sage text-lime-950'
+              : 'bg-card text-muted border border-border'
+          }`}
+        >
+          {booking.status}
+        </span>
+        <span className="absolute right-3.5 top-3.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-mono text-ink shadow-xs">
+          {booking.event.eventCode}
+        </span>
       </div>
 
-      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
-        <div className="sm:text-right">
-          <p className="text-lg font-semibold text-ink">
-            {formatCurrency(booking.totalPrice)}
-          </p>
-          <p className="text-xs text-muted">
-            Booked {formatEventDateTime(booking.bookedAt)}
-          </p>
+      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div className="space-y-2.5">
+          <h2 className="text-lg font-semibold text-ink leading-snug">
+            {booking.event.name}
+          </h2>
+
+          <div className="space-y-1 text-xs text-muted">
+            <p className="flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{formatEventDateTime(booking.event.dateTime)}</span>
+            </p>
+            <p className="flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{booking.event.venue}</span>
+            </p>
+            <p className="flex items-center gap-1.5">
+              <Ticket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{booking.tickets} ticket(s)</span>
+            </p>
+          </div>
         </div>
 
-        {showCancel && (
-          <button
-            type="button"
-            disabled={isCancelling || isCancelDisabled}
-            onClick={() => onCancel(booking.id)}
-            className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
-          >
-            {isCancelling ? 'Cancelling...' : 'Cancel'}
-          </button>
-        )}
+        <div className="mt-auto border-t border-border pt-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-base font-semibold text-ink">
+              {formatCurrency(booking.totalPrice)}
+            </p>
+            <p className="text-[11px] text-muted">
+              Booked {formatEventDateTime(booking.bookedAt)}
+            </p>
+          </div>
+
+          {showCancel && (
+            <button
+              type="button"
+              disabled={isCancelling || isCancelDisabled}
+              onClick={() => onCancel(booking.id)}
+              className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer shrink-0"
+            >
+              {isCancelling ? 'Cancelling...' : 'Cancel'}
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

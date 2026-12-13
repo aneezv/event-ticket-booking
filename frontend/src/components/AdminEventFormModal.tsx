@@ -21,9 +21,13 @@ interface AdminEventFormModalProps {
   isOpen: boolean;
   isSubmitting: boolean;
   errorMessage?: string | null;
+  availableCategories?: string[];
   onClose: () => void;
   onSubmit: (payload: CreateEventInput) => void;
 }
+
+const DEFAULT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
+const CUSTOM_CATEGORY_VALUE = '__custom__';
 
 const EMPTY_DEFAULTS: AdminEventFormValues = {
   eventCode: '',
@@ -37,29 +41,59 @@ const EMPTY_DEFAULTS: AdminEventFormValues = {
   seatsAvailable: 0,
 };
 
+function buildCategoryOptions(extraCategories: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const raw of [...DEFAULT_CATEGORIES, ...extraCategories]) {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      continue;
+    }
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(trimmed);
+    }
+  }
+
+  return result;
+}
+
 /**
- * Accessible modal dialog for creating a new event or editing an existing event's metadata, media, price, and seats.
+ * Accessible modal dialog for creating or editing events with category select/custom input,
+ * image file upload, hidden imageUrl state, and sticky header/footer actions.
  */
 export function AdminEventFormModal({
   event,
   isOpen,
   isSubmitting,
   errorMessage,
+  availableCategories = [],
   onClose,
   onSubmit,
 }: AdminEventFormModalProps) {
   const isEditMode = event !== null;
   const eventCodeInputRef = useRef<HTMLInputElement | null>(null);
+  const categoryOptions = buildCategoryOptions(availableCategories);
   const sessionKey = isOpen ? (event?.id ?? 'create') : 'closed';
   const [prevSessionKey, setPrevSessionKey] = useState(sessionKey);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isCustomCategory, setIsCustomCategory] = useState(false);
   const isBusy = isSubmitting || isUploading;
 
   if (sessionKey !== prevSessionKey) {
     setPrevSessionKey(sessionKey);
     setIsUploading(false);
     setUploadError(null);
+    const hasCustomInitialCategory = Boolean(
+      event?.category &&
+      !categoryOptions.some(
+        (opt) => opt.toLowerCase() === event.category.trim().toLowerCase(),
+      ),
+    );
+    setIsCustomCategory(hasCustomInitialCategory);
   }
 
   const {
@@ -80,6 +114,14 @@ export function AdminEventFormModal({
     watchedImageUrl,
     watchedCategory || 'concert',
   );
+
+  const matchedCategoryOption =
+    categoryOptions.find(
+      (opt) => opt.toLowerCase() === watchedCategory.trim().toLowerCase(),
+    ) ?? '';
+  const selectValue = isCustomCategory
+    ? CUSTOM_CATEGORY_VALUE
+    : matchedCategoryOption;
 
   useEffect(() => {
     if (!isOpen) {
@@ -133,6 +175,20 @@ export function AdminEventFormModal({
     if (!isBusy) {
       onClose();
     }
+  };
+
+  const handleCategorySelectChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    const nextValue = e.target.value;
+    if (nextValue === CUSTOM_CATEGORY_VALUE) {
+      setIsCustomCategory(true);
+      setValue('category', '', { shouldValidate: false, shouldDirty: true });
+      return;
+    }
+    setIsCustomCategory(false);
+    setValue('category', nextValue, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
   };
 
   const handleImageUpload = async (
@@ -193,7 +249,7 @@ export function AdminEventFormModal({
         aria-labelledby="admin-event-modal-title"
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-prestiva-card p-6 shadow-lg space-y-5"
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="sticky top-0 z-10 bg-card border-b border-border -mx-6 px-6 pt-6 pb-4 -mt-6 rounded-t-3xl flex items-start justify-between gap-4">
           <div>
             <h2
               id="admin-event-modal-title"
@@ -223,6 +279,7 @@ export function AdminEventFormModal({
           noValidate
           className="space-y-4"
         >
+          <input type="hidden" {...register('imageUrl')} />
           <ErrorAlert message={errorMessage} />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -239,16 +296,64 @@ export function AdminEventFormModal({
                 eventCodeInputRef.current = element;
               }}
             />
+            <div className="space-y-1.5">
+              <label
+                htmlFor="admin-event-category"
+                className="block text-sm font-medium text-ink"
+              >
+                Category
+              </label>
+              <select
+                id="admin-event-category"
+                value={selectValue}
+                disabled={isBusy}
+                aria-invalid={
+                  !isCustomCategory && errors.category ? 'true' : 'false'
+                }
+                aria-describedby={
+                  !isCustomCategory && errors.category
+                    ? 'admin-event-category-error'
+                    : undefined
+                }
+                onChange={handleCategorySelectChange}
+                className={`w-full rounded-2xl border bg-surface px-4 py-2.5 text-sm text-ink capitalize focus:outline-none focus:ring-2 focus:ring-charcoal/15 transition ${
+                  !isCustomCategory && errors.category
+                    ? 'border-rose-400'
+                    : 'border-border focus:border-ink'
+                }`}
+              >
+                <option value="">Select category...</option>
+                {categoryOptions.map((cat) => (
+                  <option key={cat} value={cat} className="capitalize">
+                    {cat}
+                  </option>
+                ))}
+                <option value={CUSTOM_CATEGORY_VALUE}>
+                  Custom category...
+                </option>
+              </select>
+              {!isCustomCategory && errors.category && (
+                <p
+                  id="admin-event-category-error"
+                  className="text-xs text-rose-600"
+                >
+                  {errors.category.message}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {isCustomCategory && (
             <FormInput
-              id="admin-event-category"
-              label="Category"
+              id="admin-event-custom-category"
+              label="Custom Category"
               type="text"
-              placeholder="concert"
+              placeholder="e.g. workshop"
               disabled={isBusy}
               error={errors.category?.message}
               {...register('category')}
             />
-          </div>
+          )}
 
           <FormInput
             id="admin-event-name"
@@ -316,39 +421,30 @@ export function AdminEventFormModal({
                   onChange={handleImageUpload}
                   className="block w-full text-xs text-muted file:mr-3 file:rounded-full file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-canvas disabled:opacity-50 cursor-pointer"
                 />
-                <p className="text-[11px] text-muted">
-                  {isUploading
-                    ? 'Uploading image...'
-                    : 'PNG, JPEG, or WEBP up to 5 MB, or paste an image URL below.'}
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] text-muted">
+                    {isUploading
+                      ? 'Uploading image...'
+                      : 'PNG, JPEG, or WEBP up to 5 MB.'}
+                  </p>
+                  {watchedImageUrl.trim().length > 0 && (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={handleRemoveImage}
+                      className="shrink-0 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                    >
+                      Remove image
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
             <ErrorAlert message={uploadError} />
-
-            <div className="flex items-start gap-2">
-              <div className="flex-1">
-                <FormInput
-                  id="admin-event-image-url"
-                  label="Image URL"
-                  type="text"
-                  placeholder="https://example.com/poster.jpg or /uploads/events/..."
-                  disabled={isBusy}
-                  error={errors.imageUrl?.message}
-                  {...register('imageUrl')}
-                />
-              </div>
-              {watchedImageUrl.trim().length > 0 && (
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={handleRemoveImage}
-                  className="mt-[26px] shrink-0 rounded-full border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
-                >
-                  Remove image
-                </button>
-              )}
-            </div>
+            {errors.imageUrl && (
+              <p className="text-xs text-rose-600">{errors.imageUrl.message}</p>
+            )}
           </div>
 
           <FormInput
@@ -393,7 +489,7 @@ export function AdminEventFormModal({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="sticky bottom-0 z-10 bg-card border-t border-border -mx-6 px-6 py-4 -mb-6 rounded-b-3xl flex items-center justify-end gap-3">
             <button
               type="button"
               disabled={isBusy}

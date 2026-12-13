@@ -8,7 +8,7 @@ import {
 } from '../hooks/use-bookings';
 
 /**
- * Displays the authenticated user's bookings and allows cancelling confirmed upcoming reservations.
+ * Displays the authenticated user's bookings in a card grid and allows cancelling confirmed upcoming reservations.
  */
 export function MyBookingsPage() {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function MyBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="sticky top-0 z-10 bg-canvas/95 backdrop-blur-xs -mx-4 px-4 py-3 sm:-mx-6 sm:px-6 -mt-4 sm:-mt-6 border-b border-border/50">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">
           My Bookings
         </h1>
@@ -45,11 +45,11 @@ export function MyBookingsPage() {
       />
 
       {bookingsQuery.isLoading ? (
-        <div className="space-y-3">
-          {[1, 2].map((slot) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((slot) => (
             <div
               key={slot}
-              className="h-32 rounded-3xl border border-border bg-surface animate-pulse"
+              className="h-72 rounded-3xl border border-border bg-surface animate-pulse"
             />
           ))}
         </div>
@@ -64,7 +64,7 @@ export function MyBookingsPage() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {bookings.map((booking) => (
             <BookingCard
               key={booking.id}

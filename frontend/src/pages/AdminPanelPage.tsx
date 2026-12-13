@@ -146,7 +146,7 @@ export function AdminPanelPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-10 bg-canvas/95 backdrop-blur-xs -mx-4 px-4 py-3 sm:-mx-6 sm:px-6 -mt-4 sm:-mt-6 border-b border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">
             Admin Panel
@@ -185,90 +185,93 @@ export function AdminPanelPage() {
       />
 
       {eventsQuery.isLoading ? (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((slot) => (
             <div
               key={slot}
-              className="h-24 rounded-3xl border border-border bg-surface animate-pulse"
+              className="h-80 rounded-3xl border border-border bg-surface animate-pulse"
             />
           ))}
         </div>
       ) : eventsQuery.isError ? null : events.length === 0 ? (
-        <div className="rounded-3xl border border-border bg-surface p-10 text-center text-sm text-muted">
+        <div className="rounded-3xl border border-border bg-prestiva-card p-10 text-center text-sm text-muted shadow-xs">
           No events configured yet. Create your first event to get started.
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {events.map((event) => {
             const isDeletingThis =
               deleteMutation.isPending && deletingId === event.id;
             return (
               <article
                 key={event.id}
-                className="rounded-3xl border border-border bg-prestiva-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs"
+                className="rounded-3xl border border-border bg-prestiva-card overflow-hidden flex flex-col justify-between shadow-xs"
               >
-                <div className="flex items-start gap-4 min-w-0">
+                <div className="relative h-40 w-full overflow-hidden bg-surface">
                   <img
                     src={resolveEventImageUrl(event.imageUrl, event.category)}
                     alt={event.name}
-                    className="h-16 w-24 shrink-0 rounded-2xl border border-border bg-surface object-cover"
+                    className="h-full w-full object-cover"
                   />
+                  <span className="absolute left-3.5 top-3.5 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium capitalize text-ink shadow-xs">
+                    {event.category}
+                  </span>
+                  <span className="absolute right-3.5 top-3.5 rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-mono text-ink shadow-xs">
+                    {event.eventCode}
+                  </span>
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium capitalize text-ink">
-                        {event.category}
-                      </span>
-                      <span className="text-xs font-mono text-muted">
-                        {event.eventCode}
-                      </span>
-                    </div>
-                    <h2 className="text-lg font-semibold text-ink">
+                    <h2 className="text-lg font-semibold text-ink leading-snug">
                       {event.name}
                     </h2>
+                    <p className="text-xs text-muted truncate">
+                      {formatEventDateTime(event.dateTime)} · {event.venue}
+                    </p>
                     <p className="text-xs text-muted">
-                      {formatEventDateTime(event.dateTime)} · {event.venue} ·{' '}
-                      <span className="font-medium text-ink">
+                      <span className="font-semibold text-ink">
                         {formatCurrency(event.ticketPrice)}
                       </span>{' '}
                       ·{' '}
-                      <span className="font-medium text-ink">
+                      <span className="font-semibold text-ink">
                         {event.seatsAvailable} seats
                       </span>
                     </p>
                   </div>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    aria-label={`Add seats to ${event.name}`}
-                    disabled={deleteMutation.isPending}
-                    onClick={() => handleOpenAddSeats(event)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
-                  >
-                    <TicketPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Add Seats
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Edit ${event.name}`}
-                    disabled={deleteMutation.isPending}
-                    onClick={() => handleOpenEdit(event)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
-                  >
-                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${event.name}`}
-                    disabled={deleteMutation.isPending}
-                    onClick={() => handleDelete(event)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    {isDeletingThis ? 'Deleting...' : 'Delete'}
-                  </button>
+                  <div className="mt-auto border-t border-border pt-3.5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label={`Add seats to ${event.name}`}
+                      disabled={deleteMutation.isPending}
+                      onClick={() => handleOpenAddSeats(event)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                    >
+                      <TicketPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      Add Seats
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Edit ${event.name}`}
+                      disabled={deleteMutation.isPending}
+                      onClick={() => handleOpenEdit(event)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${event.name}`}
+                      disabled={deleteMutation.isPending}
+                      onClick={() => handleDelete(event)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      {isDeletingThis ? 'Deleting...' : 'Delete'}
+                    </button>
+                  </div>
                 </div>
               </article>
             );
@@ -281,6 +284,7 @@ export function AdminPanelPage() {
         isOpen={formTarget !== undefined}
         isSubmitting={isFormSubmitting}
         errorMessage={formErrorMessage}
+        availableCategories={events.map((e) => e.category)}
         onClose={handleCloseForm}
         onSubmit={handleFormSubmit}
       />

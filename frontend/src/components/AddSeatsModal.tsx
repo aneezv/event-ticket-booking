@@ -141,7 +141,7 @@ export function AddSeatsModal({
             }}
           />
 
-          <div className="flex items-center justify-end gap-3 pt-1">
+          <div className="sticky bottom-0 z-10 bg-card border-t border-border -mx-6 px-6 py-4 -mb-6 rounded-b-3xl flex items-center justify-end gap-3">
             <button
               type="button"
               disabled={isSubmitting}
