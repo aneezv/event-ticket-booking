@@ -146,10 +146,14 @@ describe('EventCard', () => {
 
     const startedLabel = screen.getByText('Event Started');
     expect(startedLabel).toBeInTheDocument();
+    expect(startedLabel.className).toContain('text-lg');
+    expect(startedLabel.className).toContain('sm:text-xl');
     expect(startedLabel.className).not.toContain('right-3.5');
     expect(startedLabel.className).not.toContain('rounded-full');
     expect(startedLabel.parentElement?.className ?? '').toContain('inset-0');
-    expect(startedLabel.parentElement?.className ?? '').toContain('items-center');
+    expect(startedLabel.parentElement?.className ?? '').toContain(
+      'items-center',
+    );
     expect(startedLabel.parentElement?.className ?? '').toContain(
       'justify-center',
     );
