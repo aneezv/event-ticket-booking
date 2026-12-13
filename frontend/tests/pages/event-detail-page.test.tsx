@@ -287,14 +287,32 @@ describe('EventDetailPage', () => {
     });
 
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
-    const soldOutStamp = screen.getByRole('img', { name: /sold out stamp/i });
-    expect(soldOutStamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
-    expect(soldOutStamp.className).toContain('lg:h-56');
-    const detailStampWrapperClass = soldOutStamp.parentElement?.className ?? '';
+    const soldOutStamps = screen.getAllByRole('img', {
+      name: /sold out stamp/i,
+    });
+    expect(soldOutStamps).toHaveLength(2);
+    const [mobileHeroStamp, desktopAsideStamp] = soldOutStamps;
+    expect(mobileHeroStamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    expect(mobileHeroStamp.parentElement?.className ?? '').toContain('lg:hidden');
+    expect(mobileHeroStamp.parentElement?.className ?? '').toContain('bottom-0');
+    expect(mobileHeroStamp.parentElement?.className ?? '').toContain(
+      'translate-y-[20%]',
+    );
+    expect(mobileHeroStamp.closest('aside')).toBeNull();
+
+    expect(desktopAsideStamp).toHaveAttribute(
+      'src',
+      '/images/sold-out-stamp.webp',
+    );
+    expect(desktopAsideStamp.className).toContain('lg:h-56');
+    const detailStampWrapperClass =
+      desktopAsideStamp.parentElement?.className ?? '';
+    expect(detailStampWrapperClass).toContain('hidden');
+    expect(detailStampWrapperClass).toContain('lg:block');
     expect(detailStampWrapperClass).toContain('top-0');
     expect(detailStampWrapperClass).toContain('-translate-y-2/3');
     expect(detailStampWrapperClass).toContain('right-3');
-    expect(soldOutStamp.closest('aside')).not.toBeNull();
+    expect(desktopAsideStamp.closest('aside')).not.toBeNull();
     expect(
       screen.getByRole('button', { name: /decrease tickets/i }),
     ).toBeDisabled();
@@ -323,9 +341,13 @@ describe('EventDetailPage', () => {
     });
 
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
-    expect(
-      screen.getByRole('img', { name: /sold out stamp/i }),
-    ).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    const negativeStamps = screen.getAllByRole('img', {
+      name: /sold out stamp/i,
+    });
+    expect(negativeStamps).toHaveLength(2);
+    negativeStamps.forEach((stamp) => {
+      expect(stamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    });
   });
 
   it('disables CTA as Event Started and disables stepper buttons for past events', async () => {
@@ -351,6 +373,20 @@ describe('EventDetailPage', () => {
     expect(
       screen.getByRole('button', { name: /event started/i }),
     ).toBeDisabled();
+    const startedStamps = screen.getAllByText('Event Started', {
+      selector: 'span',
+    });
+    expect(startedStamps).toHaveLength(2);
+    expect(startedStamps[0].parentElement?.className ?? '').toContain(
+      'lg:hidden',
+    );
+    expect(startedStamps[0].parentElement?.className ?? '').toContain(
+      'translate-y-[20%]',
+    );
+    expect(startedStamps[1].closest('aside')).not.toBeNull();
+    expect(startedStamps[1].parentElement?.className ?? '').toContain(
+      '-translate-y-2/3',
+    );
     expect(
       screen.getByRole('button', { name: /decrease tickets/i }),
     ).toBeDisabled();
