@@ -290,6 +290,7 @@ Raw, unedited exports of these sessions are in [`prompts/`](prompts/).
 3. **TDD with the agent.** I had the AI write failing tests first (the "red" commits are in the history, e.g. `test(frontend): add failing test asserting an in-flight event image upload is cancelled…`), then the minimal code to pass, then a refactor. I ran the test suites myself to check each step.
 4. **Review and steer.** I reviewed diffs, asked about folder structure and design choices, and pushed back when output drifted: wrong scroll behaviour after booking, missing admin filters, UX details.
 5. **Learning.** I used chat sessions to understand tools I was less familiar with (Vitest, Prisma 7 config, ESM setup).
+6. **Documentation.** I used claude and antigravity to write the documentation part and did the formatting.
 
 ### Transparency
 Every AI-assisted commit carries a `Co-authored-by:` trailer. Out of 161 commits, 152 credit Antigravity, 7 credit Claude Code and 1 credits Claude.
