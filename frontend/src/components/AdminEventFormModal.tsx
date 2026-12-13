@@ -75,10 +75,12 @@ export function AdminEventFormModal({
 }: AdminEventFormModalProps) {
   const isEditMode = event !== null;
   const eventCodeInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadAbortRef = useRef<AbortController | null>(null);
   const categoryOptions = buildCategoryOptions(availableCategories);
   const sessionKey = isOpen ? (event?.id ?? 'create') : 'closed';
   const [prevSessionKey, setPrevSessionKey] = useState(sessionKey);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadPercent, setUploadPercent] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isCustomCategory, setIsCustomCategory] = useState(false);
   const isBusy = isSubmitting || isUploading;
@@ -86,6 +88,7 @@ export function AdminEventFormModal({
   if (sessionKey !== prevSessionKey) {
     setPrevSessionKey(sessionKey);
     setIsUploading(false);
+    setUploadPercent(0);
     setUploadError(null);
     const hasCustomInitialCategory = Boolean(
       event?.category &&
@@ -147,6 +150,16 @@ export function AdminEventFormModal({
     eventCodeInputRef.current?.focus();
   }, [isOpen, event, reset]);
 
+  // Cancels an in-flight upload when the modal switches event, closes, or unmounts,
+  // so a late response cannot land in the next form session.
+  useEffect(
+    () => () => {
+      uploadAbortRef.current?.abort();
+      uploadAbortRef.current = null;
+    },
+    [sessionKey],
+  );
+
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -199,21 +212,40 @@ export function AdminEventFormModal({
       return;
     }
 
+    uploadAbortRef.current?.abort();
+    const controller = new AbortController();
+    uploadAbortRef.current = controller;
+
     setUploadError(null);
+    setUploadPercent(0);
     setIsUploading(true);
     try {
-      const uploadedUrl = await uploadEventImage(file);
+      const uploadedUrl = await uploadEventImage(
+        file,
+        (percent) => {
+          if (!controller.signal.aborted) {
+            setUploadPercent(percent);
+          }
+        },
+        controller.signal,
+      );
       setValue('imageUrl', uploadedUrl, {
         shouldValidate: true,
         shouldDirty: true,
       });
     } catch (err) {
+      if (controller.signal.aborted) {
+        return;
+      }
       setUploadError(
         err instanceof Error ? err.message : 'Failed to upload image',
       );
     } finally {
-      setIsUploading(false);
       eventInput.target.value = '';
+      if (uploadAbortRef.current === controller) {
+        uploadAbortRef.current = null;
+        setIsUploading(false);
+      }
     }
   };
 
@@ -435,7 +467,9 @@ export function AdminEventFormModal({
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[11px] text-muted">
                       {isUploading
-                        ? 'Uploading image...'
+                        ? uploadPercent < 100
+                          ? `Uploading image... ${uploadPercent}%`
+                          : 'Processing image on server...'
                         : 'PNG, JPEG, or WEBP up to 5 MB.'}
                     </p>
                     {watchedImageUrl.trim().length > 0 && (

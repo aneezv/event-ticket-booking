@@ -39,6 +39,9 @@ function isPublicAuthRequest(url?: string): boolean {
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL,
+  // ponytail: one global ceiling instead of per-call timeouts, so a stalled
+  // request surfaces as an error rather than an endless spinner.
+  timeout: 30_000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -57,10 +60,14 @@ apiClient.interceptors.response.use(
   (error: AxiosError<ApiErrorPayload>) => {
     const status = error.response?.status ?? 0;
     const serverMessage = error.response?.data?.error;
+    const isTimeout =
+      error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';
     const message =
       typeof serverMessage === 'string' && serverMessage.length > 0
         ? serverMessage
-        : 'An unexpected error occurred';
+        : isTimeout
+          ? 'Request timed out. Please try again.'
+          : 'An unexpected error occurred';
 
     // Public auth endpoints return 401 for bad credentials; avoid triggering session-expired logout loops.
     if (

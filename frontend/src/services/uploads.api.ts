@@ -8,7 +8,11 @@ interface UploadEventImageResponse {
 }
 
 /** Validates image MIME/size client-side and uploads raw image bytes to POST /api/uploads/events. */
-export async function uploadEventImage(file: File): Promise<string> {
+export async function uploadEventImage(
+  file: File,
+  onProgress?: (percent: number) => void,
+  signal?: AbortSignal,
+): Promise<string> {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new Error('Please choose a PNG, JPEG, or WEBP image');
   }
@@ -23,6 +27,20 @@ export async function uploadEventImage(file: File): Promise<string> {
       headers: {
         'Content-Type': file.type,
       },
+      signal,
+      onUploadProgress: onProgress
+        ? (progressEvent) => {
+            const total = progressEvent.total ?? file.size;
+            onProgress(
+              total > 0
+                ? Math.min(
+                    100,
+                    Math.round((progressEvent.loaded / total) * 100),
+                  )
+                : 0,
+            );
+          }
+        : undefined,
     },
   );
   return response.data.imageUrl;
