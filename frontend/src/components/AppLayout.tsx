@@ -160,7 +160,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-surface bg-prestiva-shell text-ink flex flex-col">
-      <header className="shrink-0 sticky top-0 z-20 bg-surface/90 backdrop-blur-xs md:bg-transparent md:backdrop-blur-none flex flex-wrap md:flex-nowrap items-center justify-between gap-3 px-4 py-3 md:px-0 md:py-4">
+      <header className="shrink-0 sticky top-0 z-20 bg-surface/90 backdrop-blur-xs md:bg-transparent md:backdrop-blur-none flex flex-wrap md:flex-nowrap items-center justify-between gap-3 px-4 py-2.5 md:px-0 md:py-2.5">
         <div className="md:w-64 shrink-0 md:px-5 flex items-center">
           <Link
             to="/events"
@@ -285,7 +285,7 @@ export function AppLayout() {
           </div>
         </aside>
 
-        <main className="flex-1 min-h-0 mx-2 md:mx-0 md:mr-4 bg-canvas bg-prestiva-canvas rounded-tl-3xl rounded-tr-3xl border-t border-x border-border/70 p-4 sm:p-6 overflow-y-auto">
+        <main className="flex-1 min-h-0 mx-2 md:mx-0 md:mr-4 bg-canvas bg-prestiva-canvas rounded-tl-3xl rounded-tr-3xl border-t border-x border-border/70 px-4 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-6 overflow-y-auto">
           <div className="w-full">
             <Outlet />
           </div>

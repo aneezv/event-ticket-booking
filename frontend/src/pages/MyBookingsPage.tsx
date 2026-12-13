@@ -31,7 +31,7 @@ export function MyBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-0 z-10 bg-canvas/95 backdrop-blur-xs -mx-4 px-4 py-3 sm:-mx-6 sm:px-6 -mt-4 sm:-mt-6 border-b border-border/50">
+      <div className="sticky top-0 z-10 bg-canvas/95 backdrop-blur-xs -mx-4 px-4 pt-3 pb-3 sm:-mx-6 sm:px-6 -mt-3 sm:-mt-4 border-b border-border/50">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">
           My Bookings
         </h1>

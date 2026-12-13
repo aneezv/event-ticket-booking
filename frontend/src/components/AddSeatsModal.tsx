@@ -93,9 +93,9 @@ export function AddSeatsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-seats-modal-title"
-        className="w-full max-w-md rounded-3xl border border-border bg-prestiva-card p-6 shadow-lg space-y-5"
+        className="w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border border-border bg-prestiva-card shadow-lg"
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="shrink-0 bg-card border-b border-border px-6 py-4 flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-mono text-muted">{event.eventCode}</p>
             <h2
@@ -122,26 +122,28 @@ export function AddSeatsModal({
         <form
           onSubmit={handleSubmit(submitForm)}
           noValidate
-          className="space-y-4"
+          className="flex flex-1 flex-col min-h-0 overflow-hidden"
         >
-          <ErrorAlert message={errorMessage} />
+          <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4">
+            <ErrorAlert message={errorMessage} />
 
-          <FormInput
-            id="add-seats-count"
-            label="Seats to Add"
-            type="number"
-            min="1"
-            step="1"
-            disabled={isSubmitting}
-            error={errors.seats?.message}
-            {...seatsFieldProps}
-            ref={(element) => {
-              registerSeatsRef(element);
-              seatsInputRef.current = element;
-            }}
-          />
+            <FormInput
+              id="add-seats-count"
+              label="Seats to Add"
+              type="number"
+              min="1"
+              step="1"
+              disabled={isSubmitting}
+              error={errors.seats?.message}
+              {...seatsFieldProps}
+              ref={(element) => {
+                registerSeatsRef(element);
+                seatsInputRef.current = element;
+              }}
+            />
+          </div>
 
-          <div className="sticky bottom-0 z-10 bg-card border-t border-border -mx-6 px-6 py-4 -mb-6 rounded-b-3xl flex items-center justify-end gap-3">
+          <div className="shrink-0 bg-card border-t border-border px-6 py-3.5 flex items-center justify-end gap-3">
             <button
               type="button"
               disabled={isSubmitting}

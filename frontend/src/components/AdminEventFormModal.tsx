@@ -110,10 +110,7 @@ export function AdminEventFormModal({
 
   const watchedImageUrl = useWatch({ control, name: 'imageUrl' }) ?? '';
   const watchedCategory = useWatch({ control, name: 'category' }) ?? '';
-  const previewSrc = resolveEventImageUrl(
-    watchedImageUrl,
-    watchedCategory || 'concert',
-  );
+  const previewSrc = resolveEventImageUrl(watchedImageUrl, watchedCategory);
 
   const matchedCategoryOption =
     categoryOptions.find(
@@ -247,9 +244,9 @@ export function AdminEventFormModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-event-modal-title"
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-prestiva-card p-6 shadow-lg space-y-5"
+        className="w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border border-border bg-prestiva-card shadow-lg"
       >
-        <div className="sticky top-0 z-10 bg-card border-b border-border -mx-6 px-6 pt-6 pb-4 -mt-6 rounded-t-3xl flex items-start justify-between gap-4">
+        <div className="shrink-0 bg-card border-b border-border px-6 py-4 flex items-center justify-between gap-4">
           <div>
             <h2
               id="admin-event-modal-title"
@@ -277,219 +274,225 @@ export function AdminEventFormModal({
         <form
           onSubmit={handleSubmit(submitForm)}
           noValidate
-          className="space-y-4"
+          className="flex flex-1 flex-col min-h-0 overflow-hidden"
         >
           <input type="hidden" {...register('imageUrl')} />
-          <ErrorAlert message={errorMessage} />
+          <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4">
+            <ErrorAlert message={errorMessage} />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormInput
-              id="admin-event-code"
-              label="Event Code"
-              type="text"
-              placeholder="EVT-2027-001"
-              disabled={isBusy}
-              error={errors.eventCode?.message}
-              {...eventCodeFieldProps}
-              ref={(element) => {
-                registerEventCodeRef(element);
-                eventCodeInputRef.current = element;
-              }}
-            />
-            <div className="space-y-1.5">
-              <label
-                htmlFor="admin-event-category"
-                className="block text-sm font-medium text-ink"
-              >
-                Category
-              </label>
-              <select
-                id="admin-event-category"
-                value={selectValue}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormInput
+                id="admin-event-code"
+                label="Event Code"
+                type="text"
+                placeholder="EVT-2027-001"
                 disabled={isBusy}
-                aria-invalid={
-                  !isCustomCategory && errors.category ? 'true' : 'false'
-                }
-                aria-describedby={
-                  !isCustomCategory && errors.category
-                    ? 'admin-event-category-error'
-                    : undefined
-                }
-                onChange={handleCategorySelectChange}
-                className={`w-full rounded-2xl border bg-surface px-4 py-2.5 text-sm text-ink capitalize focus:outline-none focus:ring-2 focus:ring-charcoal/15 transition ${
-                  !isCustomCategory && errors.category
-                    ? 'border-rose-400'
-                    : 'border-border focus:border-ink'
-                }`}
-              >
-                <option value="">Select category...</option>
-                {categoryOptions.map((cat) => (
-                  <option key={cat} value={cat} className="capitalize">
-                    {cat}
-                  </option>
-                ))}
-                <option value={CUSTOM_CATEGORY_VALUE}>
-                  Custom category...
-                </option>
-              </select>
-              {!isCustomCategory && errors.category && (
-                <p
-                  id="admin-event-category-error"
-                  className="text-xs text-rose-600"
-                >
-                  {errors.category.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {isCustomCategory && (
-            <FormInput
-              id="admin-event-custom-category"
-              label="Custom Category"
-              type="text"
-              placeholder="e.g. workshop"
-              disabled={isBusy}
-              error={errors.category?.message}
-              {...register('category')}
-            />
-          )}
-
-          <FormInput
-            id="admin-event-name"
-            label="Event Name"
-            type="text"
-            placeholder="Golden Hour Festival"
-            disabled={isBusy}
-            error={errors.name?.message}
-            {...register('name')}
-          />
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="admin-event-description"
-              className="block text-sm font-medium text-ink"
-            >
-              Description
-            </label>
-            <textarea
-              id="admin-event-description"
-              rows={3}
-              maxLength={1000}
-              placeholder="Describe what guests can expect at this event..."
-              disabled={isBusy}
-              aria-invalid={errors.description ? 'true' : 'false'}
-              aria-describedby={
-                errors.description ? 'admin-event-description-error' : undefined
-              }
-              className={`w-full rounded-2xl border bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-charcoal/15 transition ${
-                errors.description
-                  ? 'border-rose-400'
-                  : 'border-border focus:border-ink'
-              }`}
-              {...register('description')}
-            />
-            {errors.description && (
-              <p
-                id="admin-event-description-error"
-                className="text-xs text-rose-600"
-              >
-                {errors.description.message}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-3 rounded-2xl border border-border bg-surface/60 p-4">
-            <div className="flex items-start gap-3">
-              <img
-                src={previewSrc}
-                alt="Event image preview"
-                className="h-16 w-24 shrink-0 rounded-xl border border-border bg-card object-cover"
+                error={errors.eventCode?.message}
+                {...eventCodeFieldProps}
+                ref={(element) => {
+                  registerEventCodeRef(element);
+                  eventCodeInputRef.current = element;
+                }}
               />
-              <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="space-y-1.5">
                 <label
-                  htmlFor="admin-event-image-file"
+                  htmlFor="admin-event-category"
                   className="block text-sm font-medium text-ink"
                 >
-                  Event Image
+                  Category
                 </label>
-                <input
-                  id="admin-event-image-file"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
+                <select
+                  id="admin-event-category"
+                  value={selectValue}
                   disabled={isBusy}
-                  onChange={handleImageUpload}
-                  className="block w-full text-xs text-muted file:mr-3 file:rounded-full file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-canvas disabled:opacity-50 cursor-pointer"
-                />
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] text-muted">
-                    {isUploading
-                      ? 'Uploading image...'
-                      : 'PNG, JPEG, or WEBP up to 5 MB.'}
+                  aria-invalid={
+                    !isCustomCategory && errors.category ? 'true' : 'false'
+                  }
+                  aria-describedby={
+                    !isCustomCategory && errors.category
+                      ? 'admin-event-category-error'
+                      : undefined
+                  }
+                  onChange={handleCategorySelectChange}
+                  className={`w-full rounded-2xl border bg-surface px-4 py-2.5 text-sm text-ink capitalize focus:outline-none focus:ring-2 focus:ring-charcoal/15 transition ${
+                    !isCustomCategory && errors.category
+                      ? 'border-rose-400'
+                      : 'border-border focus:border-ink'
+                  }`}
+                >
+                  <option value="">Select category...</option>
+                  {categoryOptions.map((cat) => (
+                    <option key={cat} value={cat} className="capitalize">
+                      {cat}
+                    </option>
+                  ))}
+                  <option value={CUSTOM_CATEGORY_VALUE}>
+                    Custom category...
+                  </option>
+                </select>
+                {!isCustomCategory && errors.category && (
+                  <p
+                    id="admin-event-category-error"
+                    className="text-xs text-rose-600"
+                  >
+                    {errors.category.message}
                   </p>
-                  {watchedImageUrl.trim().length > 0 && (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={handleRemoveImage}
-                      className="shrink-0 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
-                    >
-                      Remove image
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
             </div>
 
-            <ErrorAlert message={uploadError} />
-            {errors.imageUrl && (
-              <p className="text-xs text-rose-600">{errors.imageUrl.message}</p>
+            {isCustomCategory && (
+              <FormInput
+                id="admin-event-custom-category"
+                label="Custom Category"
+                type="text"
+                placeholder="e.g. workshop"
+                disabled={isBusy}
+                error={errors.category?.message}
+                {...register('category')}
+              />
             )}
+
+            <FormInput
+              id="admin-event-name"
+              label="Event Name"
+              type="text"
+              placeholder="Golden Hour Festival"
+              disabled={isBusy}
+              error={errors.name?.message}
+              {...register('name')}
+            />
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="admin-event-description"
+                className="block text-sm font-medium text-ink"
+              >
+                Description
+              </label>
+              <textarea
+                id="admin-event-description"
+                rows={3}
+                maxLength={1000}
+                placeholder="Describe what guests can expect at this event..."
+                disabled={isBusy}
+                aria-invalid={errors.description ? 'true' : 'false'}
+                aria-describedby={
+                  errors.description
+                    ? 'admin-event-description-error'
+                    : undefined
+                }
+                className={`w-full rounded-2xl border bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-charcoal/15 transition ${
+                  errors.description
+                    ? 'border-rose-400'
+                    : 'border-border focus:border-ink'
+                }`}
+                {...register('description')}
+              />
+              {errors.description && (
+                <p
+                  id="admin-event-description-error"
+                  className="text-xs text-rose-600"
+                >
+                  {errors.description.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-3 rounded-2xl border border-border bg-surface/60 p-4">
+              <div className="flex items-start gap-3">
+                <img
+                  src={previewSrc}
+                  alt="Event image preview"
+                  className="h-16 w-24 shrink-0 rounded-xl border border-border bg-card object-cover"
+                />
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <label
+                    htmlFor="admin-event-image-file"
+                    className="block text-sm font-medium text-ink"
+                  >
+                    Event Image
+                  </label>
+                  <input
+                    id="admin-event-image-file"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    disabled={isBusy}
+                    onChange={handleImageUpload}
+                    className="block w-full text-xs text-muted file:mr-3 file:rounded-full file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-canvas disabled:opacity-50 cursor-pointer"
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] text-muted">
+                      {isUploading
+                        ? 'Uploading image...'
+                        : 'PNG, JPEG, or WEBP up to 5 MB.'}
+                    </p>
+                    {watchedImageUrl.trim().length > 0 && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={handleRemoveImage}
+                        className="shrink-0 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                      >
+                        Remove image
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <ErrorAlert message={uploadError} />
+              {errors.imageUrl && (
+                <p className="text-xs text-rose-600">
+                  {errors.imageUrl.message}
+                </p>
+              )}
+            </div>
+
+            <FormInput
+              id="admin-event-venue"
+              label="Venue"
+              type="text"
+              placeholder="Rooftop, New York"
+              disabled={isBusy}
+              error={errors.venue?.message}
+              {...register('venue')}
+            />
+
+            <FormInput
+              id="admin-event-datetime"
+              label="Date & Time"
+              type="datetime-local"
+              disabled={isBusy}
+              error={errors.dateTime?.message}
+              {...register('dateTime')}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormInput
+                id="admin-event-price"
+                label="Ticket Price ($)"
+                type="number"
+                min="0"
+                step="0.01"
+                disabled={isBusy}
+                error={errors.ticketPrice?.message}
+                {...register('ticketPrice', { valueAsNumber: true })}
+              />
+              <FormInput
+                id="admin-event-seats"
+                label="Seats Available"
+                type="number"
+                min="0"
+                step="1"
+                disabled={isBusy}
+                error={errors.seatsAvailable?.message}
+                {...register('seatsAvailable', { valueAsNumber: true })}
+              />
+            </div>
           </div>
 
-          <FormInput
-            id="admin-event-venue"
-            label="Venue"
-            type="text"
-            placeholder="Rooftop, New York"
-            disabled={isBusy}
-            error={errors.venue?.message}
-            {...register('venue')}
-          />
-
-          <FormInput
-            id="admin-event-datetime"
-            label="Date & Time"
-            type="datetime-local"
-            disabled={isBusy}
-            error={errors.dateTime?.message}
-            {...register('dateTime')}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormInput
-              id="admin-event-price"
-              label="Ticket Price ($)"
-              type="number"
-              min="0"
-              step="0.01"
-              disabled={isBusy}
-              error={errors.ticketPrice?.message}
-              {...register('ticketPrice', { valueAsNumber: true })}
-            />
-            <FormInput
-              id="admin-event-seats"
-              label="Seats Available"
-              type="number"
-              min="0"
-              step="1"
-              disabled={isBusy}
-              error={errors.seatsAvailable?.message}
-              {...register('seatsAvailable', { valueAsNumber: true })}
-            />
-          </div>
-
-          <div className="sticky bottom-0 z-10 bg-card border-t border-border -mx-6 px-6 py-4 -mb-6 rounded-b-3xl flex items-center justify-end gap-3">
+          <div className="shrink-0 bg-card border-t border-border px-6 py-3.5 flex items-center justify-end gap-3">
             <button
               type="button"
               disabled={isBusy}
