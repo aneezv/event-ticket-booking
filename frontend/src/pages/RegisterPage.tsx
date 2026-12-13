@@ -87,7 +87,7 @@ export function RegisterPage() {
         <button
           type="submit"
           disabled={registerMutation.isPending}
-          className="w-full rounded-full bg-charcoal px-5 py-2.5 text-sm font-medium text-white hover:bg-charcoal-hover disabled:opacity-60 transition cursor-pointer"
+          className="w-full rounded-full bg-prestiva-cta px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60 transition cursor-pointer"
         >
           {registerMutation.isPending
             ? 'Creating account...'

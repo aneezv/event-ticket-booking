@@ -143,10 +143,14 @@ export function EventDetailPage() {
           alt={event.name}
           className="h-full w-full object-cover"
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent"
+        />
         <Link
           to="/events"
           aria-label="Back to events"
-          className="absolute left-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-card/90 text-ink backdrop-blur-xs shadow-sm transition hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="absolute left-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-ink shadow-md transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
@@ -180,7 +184,7 @@ export function EventDetailPage() {
             {bentoTiles.map(({ label, value, emblemVariant }) => (
               <div
                 key={label}
-                className="rounded-2xl border border-border bg-surface p-4 space-y-3"
+                className="rounded-2xl border border-border bg-prestiva-card p-4 space-y-3 shadow-xs"
               >
                 <GeometricEmblem variant={emblemVariant} />
                 <div>
@@ -194,7 +198,7 @@ export function EventDetailPage() {
           </div>
         </div>
 
-        <aside className="lg:-mt-28 relative z-10 rounded-3xl border border-border bg-surface/95 backdrop-blur p-6 shadow-lg space-y-5">
+        <aside className="lg:-mt-28 relative z-10 rounded-3xl border border-border bg-card bg-prestiva-card p-6 shadow-lg space-y-5">
           <div>
             <p className="text-2xl font-semibold text-ink">
               {formatCurrency(event.ticketPrice)}{' '}
@@ -256,7 +260,7 @@ export function EventDetailPage() {
             type="button"
             disabled={!bookable || bookMutation.isPending}
             onClick={handleBook}
-            className="w-full rounded-full bg-charcoal px-5 py-3 text-sm font-semibold text-white transition hover:bg-charcoal-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full rounded-full bg-prestiva-cta px-5 py-3 text-sm font-semibold text-white transition disabled:bg-border disabled:text-muted disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
           >
             {ctaLabel}
           </button>

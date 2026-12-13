@@ -26,7 +26,7 @@ export function BookingCard({
   const isConfirmed = booking.status === 'confirmed';
 
   return (
-    <article className="rounded-3xl border border-border bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+    <article className="rounded-3xl border border-border bg-prestiva-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <span

@@ -60,7 +60,9 @@ describe('EventCard', () => {
     const cardLinks = screen.getAllByRole('link');
     expect(cardLinks).toHaveLength(1);
     expect(cardLinks[0]).toHaveAttribute('href', '/events/evt-1');
-    expect(cardLinks[0]).toHaveAccessibleName(/view details for golden hour festival/i);
+    expect(cardLinks[0]).toHaveAccessibleName(
+      /view details for golden hour festival/i,
+    );
 
     const article = screen.getByRole('article');
     expect(article.className).toContain('bg-prestiva-card');

@@ -16,3 +16,61 @@
   --color-pastel-rose: #d89aa2;
   --color-pastel-sage: #9bbf7d;
 }
+
+@layer utilities {
+  .bg-prestiva-shell {
+    background-image: linear-gradient(
+      165deg,
+      #fcfbf9 0%,
+      #f9f7f2 55%,
+      #f3f0e8 100%
+    );
+  }
+
+  .bg-prestiva-canvas {
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(
+        circle at 12% 8%,
+        rgba(155, 191, 125, 0.14) 0%,
+        transparent 42%
+      ),
+      radial-gradient(
+        circle at 88% 14%,
+        rgba(240, 100, 73, 0.1) 0%,
+        transparent 38%
+      ),
+      radial-gradient(
+        circle at 52% 96%,
+        rgba(181, 168, 213, 0.12) 0%,
+        transparent 46%
+      ),
+      linear-gradient(180deg, #f7f5f0 0%, #efede6 100%);
+  }
+
+  .bg-prestiva-card {
+    background-color: var(--color-card);
+    background-image: linear-gradient(180deg, #ffffff 0%, #faf9f6 100%);
+  }
+
+  .bg-prestiva-accent {
+    background-image: linear-gradient(135deg, #f48169 0%, #df543a 100%);
+  }
+
+  .bg-prestiva-cta {
+    background-color: var(--color-charcoal);
+    background-image: linear-gradient(180deg, #353533 0%, #191918 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 6px 14px rgba(25, 25, 24, 0.14);
+  }
+
+  .bg-prestiva-cta:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #424240 0%, #242422 100%);
+  }
+
+  .bg-prestiva-cta:disabled {
+    background-image: none;
+    box-shadow: none;
+  }
+}

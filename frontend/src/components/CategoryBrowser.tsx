@@ -79,8 +79,8 @@ export function CategoryBrowser({
               onClick={() => onSelectCategory(isSelected ? '' : key)}
               className={`rounded-2xl border p-4 text-left transition cursor-pointer ${
                 isSelected
-                  ? 'border-ink bg-card shadow-xs'
-                  : 'border-border bg-surface hover:bg-card'
+                  ? 'border-ink bg-prestiva-card shadow-xs'
+                  : 'border-border bg-prestiva-card hover:shadow-xs'
               }`}
             >
               <GeometricEmblem variant={emblemVariant} />

@@ -93,7 +93,7 @@ export function AddSeatsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-seats-modal-title"
-        className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-lg space-y-5"
+        className="w-full max-w-md rounded-3xl border border-border bg-prestiva-card p-6 shadow-lg space-y-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -153,7 +153,7 @@ export function AddSeatsModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-full bg-charcoal px-5 py-2 text-sm font-medium text-white hover:bg-charcoal-hover disabled:opacity-60 transition cursor-pointer"
+              className="rounded-full bg-prestiva-cta px-5 py-2 text-sm font-medium text-white disabled:opacity-60 transition cursor-pointer"
             >
               {isSubmitting ? 'Adding...' : 'Add Seats'}
             </button>

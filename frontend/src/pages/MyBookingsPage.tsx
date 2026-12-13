@@ -54,11 +54,11 @@ export function MyBookingsPage() {
           ))}
         </div>
       ) : bookingsQuery.isError ? null : bookings.length === 0 ? (
-        <div className="rounded-3xl border border-border bg-surface p-10 text-center space-y-3">
+        <div className="rounded-3xl border border-border bg-prestiva-card p-10 text-center space-y-3 shadow-xs">
           <p className="text-sm text-muted">You have no bookings yet.</p>
           <Link
             to="/events"
-            className="inline-flex items-center justify-center rounded-full bg-charcoal px-5 py-2 text-sm font-medium text-white hover:bg-charcoal-hover transition"
+            className="inline-flex items-center justify-center rounded-full bg-prestiva-cta px-5 py-2 text-sm font-medium text-white transition"
           >
             Browse Events
           </Link>

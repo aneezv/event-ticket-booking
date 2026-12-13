@@ -101,9 +101,13 @@ describe('EventDetailPage', () => {
 
     const bookCta = screen.getByRole('button', { name: /book now/i });
     expect(bookCta.className).toContain('bg-prestiva-cta');
-    expect(bookCta.closest('aside')?.className ?? '').toContain(
-      'bg-prestiva-card',
+    const asideClasses = (bookCta.closest('aside')?.className ?? '').split(
+      /\s+/,
     );
+    expect(asideClasses).toContain('bg-card');
+    expect(asideClasses).toContain('bg-prestiva-card');
+    expect(asideClasses).not.toContain('bg-prestiva-card/95');
+    expect(asideClasses).not.toContain('backdrop-blur');
   });
 
   it('renders fallback description copy and category artwork when description and imageUrl are null', async () => {
