@@ -25,11 +25,14 @@ export function BookingCard({
 }: BookingCardProps) {
   const showCancel = canCancelBooking(booking);
   const isConfirmed = booking.status === 'confirmed';
-  const imageSrc = resolveEventImageUrl(null, booking.event.category);
+  const imageSrc = resolveEventImageUrl(
+    booking.event.imageUrl,
+    booking.event.category,
+  );
 
   return (
     <article className="rounded-3xl border border-border bg-prestiva-card overflow-hidden flex flex-col justify-between shadow-xs">
-      <div className="relative h-36 w-full overflow-hidden bg-surface">
+      <div className="relative h-36 w-full shrink-0 overflow-hidden bg-surface">
         <img
           src={imageSrc}
           alt={booking.event.name}

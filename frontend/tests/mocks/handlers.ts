@@ -38,6 +38,7 @@ export const mockBookings: PublicBookingWithEvent[] = [
       category: mockEvents[0].category,
       dateTime: mockEvents[0].dateTime,
       ticketPrice: mockEvents[0].ticketPrice,
+      imageUrl: mockEvents[0].imageUrl,
     },
   },
 ];

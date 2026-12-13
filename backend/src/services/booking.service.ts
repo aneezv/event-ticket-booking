@@ -39,6 +39,7 @@ const toPublicBookingWithEvent = (
     category: record.event.category,
     dateTime: record.event.dateTime.toISOString(),
     ticketPrice: record.event.ticketPrice.toFixed(2),
+    imageUrl: record.event.imageUrl ?? null,
   },
 });
 
