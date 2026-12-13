@@ -285,7 +285,7 @@ export function AppLayout() {
           </div>
         </aside>
 
-        <main className="flex-1 min-h-0 bg-canvas rounded-t-3xl md:rounded-t-none md:rounded-tl-3xl border-t md:border-l border-border/70 p-4 sm:p-6 overflow-y-auto">
+        <main className="flex-1 min-h-0 bg-canvas rounded-tl-3xl rounded-tr-3xl border-t border-x border-border/70 p-4 sm:p-6 overflow-y-auto">
           <div className="w-full">
             <Outlet />
           </div>
