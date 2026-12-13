@@ -219,7 +219,32 @@ describe('AppLayout', () => {
     expect(header.className).not.toContain('border-b');
     expect(main.className).toContain('md:rounded-tl-3xl');
     expect(main.className).toContain('bg-canvas');
-    expect(outletProbe.parentElement?.className ?? '').not.toContain('rounded-3xl');
-    expect(outletProbe.parentElement?.className ?? '').not.toContain('border-border');
+    expect(outletProbe.parentElement?.className ?? '').not.toContain(
+      'rounded-3xl',
+    );
+    expect(outletProbe.parentElement?.className ?? '').not.toContain(
+      'border-border',
+    );
+  });
+
+  it('pins sidebar and topbar in a viewport shell so scrolling only affects main content', () => {
+    renderAppLayout({ user: memberUser });
+
+    const header = screen.getByRole('banner');
+    const shellRoot = header.parentElement;
+    const aside = document.querySelector('aside');
+    const main = screen.getByRole('main');
+    const bodyRow = main.parentElement;
+
+    expect(shellRoot?.className ?? '').toContain('md:h-screen');
+    expect(shellRoot?.className ?? '').toContain('md:overflow-hidden');
+    expect(header.className).toContain('shrink-0');
+    expect(header.className).toContain('sticky');
+    expect(header.className).toContain('top-0');
+    expect(aside?.className ?? '').toContain('shrink-0');
+    expect(aside?.className ?? '').toContain('md:overflow-y-auto');
+    expect(bodyRow?.className ?? '').toContain('min-h-0');
+    expect(main.className).toContain('min-h-0');
+    expect(main.className).toContain('overflow-y-auto');
   });
 });
