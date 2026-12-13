@@ -99,7 +99,7 @@ export async function seedDatabase(
   const adminEmail = (
     options.adminEmail ??
     process.env.SEED_ADMIN_EMAIL ??
-    'admin@prestiva.dev'
+    'admin@eventpass.dev'
   )
     .trim()
     .toLowerCase();
@@ -109,7 +109,7 @@ export async function seedDatabase(
   const userEmail = (
     options.userEmail ??
     process.env.SEED_USER_EMAIL ??
-    'alex@prestiva.dev'
+    'alex@eventpass.dev'
   )
     .trim()
     .toLowerCase();
