@@ -173,7 +173,9 @@ describe('LoginPage', () => {
 
     renderWithProviders(<App />, { initialEntries: ['/login'] });
 
-    expect(screen.getByAltText('EventPass').className).toContain('h-16');
+    const logo = screen.getByAltText('EventPass');
+    expect(logo.className).toContain('h-16');
+    expect(logo.parentElement?.className ?? '').toContain('justify-center');
 
     await user.type(screen.getByLabelText(/email/i), 'admin@example.com');
     await user.type(screen.getByLabelText(/^password$/i), 'Admin1234!');

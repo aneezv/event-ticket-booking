@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../../src/App';
 import { setStoredAuth } from '../../src/services/auth-storage';
 import type { PublicBookingWithEvent } from '../../src/types/booking.types';
+import { formatEventDateTime } from '../../src/utils/event-helpers';
 import { API_BASE_URL } from '../mocks/handlers';
 import { server } from '../mocks/server';
 import { renderWithProviders } from '../test-utils';
@@ -117,6 +118,13 @@ describe('MyBookingsPage', () => {
     expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
     expect(screen.getByText('Spring Design Summit')).toBeInTheDocument();
     expect(screen.getByText('Past Symphony Night')).toBeInTheDocument();
+
+    const upcomingDateNode = screen.getByText(
+      formatEventDateTime(sampleBookings[0].event.dateTime),
+    );
+    const dateContainer = upcomingDateNode.closest('p, div');
+    expect(dateContainer?.className ?? '').not.toContain('rounded-xl');
+    expect(dateContainer?.className ?? '').not.toContain('border-border');
 
     const bookingCards = screen.getAllByRole('article');
     expect(bookingCards).toHaveLength(3);

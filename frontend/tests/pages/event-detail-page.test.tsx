@@ -288,6 +288,9 @@ describe('EventDetailPage', () => {
 
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
     expect(
+      screen.getByRole('img', { name: /sold out stamp/i }),
+    ).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    expect(
       screen.getByRole('button', { name: /decrease tickets/i }),
     ).toBeDisabled();
     expect(
@@ -315,6 +318,9 @@ describe('EventDetailPage', () => {
     });
 
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
+    expect(
+      screen.getByRole('img', { name: /sold out stamp/i }),
+    ).toHaveAttribute('src', '/images/sold-out-stamp.webp');
   });
 
   it('disables CTA as Event Started and disables stepper buttons for past events', async () => {

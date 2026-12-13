@@ -73,6 +73,9 @@ describe('EventCard', () => {
 
     const article = screen.getByRole('article');
     expect(article.className).toContain('bg-prestiva-card');
+    expect(article.className).not.toContain('hover:-translate-y-0.5');
+    expect(image.className).not.toContain('group-hover:scale-[1.03]');
+    expect(article.querySelector('.bg-prestiva-card-hover')).not.toBeNull();
 
     expect(
       screen.queryByRole('button', { name: /book/i }),
@@ -107,6 +110,10 @@ describe('EventCard', () => {
     expect(screen.getByText('Sold Out')).toBeInTheDocument();
     const stamp = screen.getByRole('img', { name: /sold out stamp/i });
     expect(stamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    const stampContainerClass = stamp.parentElement?.className ?? '';
+    expect(stampContainerClass).toContain('bottom-0');
+    expect(stampContainerClass).toContain('translate-y-1/3');
+    expect(stampContainerClass).toContain('right-3');
     expect(
       screen.getByRole('link', {
         name: /view details for golden hour festival/i,
@@ -120,10 +127,9 @@ describe('EventCard', () => {
     );
 
     expect(screen.getByText('Sold Out')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /sold out stamp/i })).toHaveAttribute(
-      'src',
-      '/images/sold-out-stamp.webp',
-    );
+    expect(
+      screen.getByRole('img', { name: /sold out stamp/i }),
+    ).toHaveAttribute('src', '/images/sold-out-stamp.webp');
   });
 
   it('shows Event Started badge without Sold Out stamp when dateTime is in the past', () => {
