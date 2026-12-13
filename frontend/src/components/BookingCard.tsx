@@ -32,29 +32,45 @@ export function BookingCard({
 
   return (
     <article className="rounded-3xl border border-border bg-prestiva-card overflow-hidden flex flex-col justify-between shadow-xs">
-      <div className="relative h-36 w-full shrink-0 overflow-hidden bg-surface">
-        <img
-          src={imageSrc}
-          alt={booking.event.name}
-          className="h-full w-full object-cover"
-        />
-        <span
-          className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-medium capitalize shadow-xs ${
-            isConfirmed
-              ? 'bg-pastel-sage text-lime-950'
-              : 'bg-card text-muted border border-border'
-          }`}
-        >
-          {booking.status}
-        </span>
-        <span className="absolute right-3.5 top-3.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-mono text-ink shadow-xs">
-          {booking.event.eventCode}
-        </span>
+      <div className="relative h-36 w-full shrink-0 bg-surface">
+        <div className="relative h-full w-full overflow-hidden">
+          <img
+            src={imageSrc}
+            alt={booking.event.name}
+            className={`h-full w-full object-cover ${
+              !isConfirmed ? 'opacity-75 grayscale-[25%]' : ''
+            }`}
+          />
+          <span
+            className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-medium capitalize shadow-xs ${
+              isConfirmed
+                ? 'bg-pastel-sage text-lime-950'
+                : 'bg-card text-muted border border-border'
+            }`}
+          >
+            {booking.status}
+          </span>
+        </div>
+        <div className="pointer-events-none absolute bottom-0 right-3 sm:right-4 z-20 translate-y-1/3">
+          <img
+            src={
+              isConfirmed
+                ? '/images/confirmed-stamp.png'
+                : '/images/cancelled-stamp.png'
+            }
+            alt={
+              isConfirmed
+                ? 'Confirmed booking stamp'
+                : 'Cancelled booking stamp'
+            }
+            className="h-32 w-32 sm:h-36 sm:w-36 -rotate-12 object-contain drop-shadow-md select-none"
+          />
+        </div>
       </div>
 
       <div className="p-5 flex-1 flex flex-col justify-between gap-4">
         <div className="space-y-2.5">
-          <h2 className="text-lg font-bold text-ink leading-snug line-clamp-2">
+          <h2 className="text-lg font-bold text-ink leading-snug line-clamp-2 pr-28 sm:pr-32">
             {booking.event.name}
           </h2>
 

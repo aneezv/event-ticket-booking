@@ -78,7 +78,7 @@ export function EventCard({ event }: EventCardProps) {
               <img
                 src="/images/sold-out-stamp.webp"
                 alt="Sold out stamp"
-                className="h-24 w-24 sm:h-28 sm:w-28 -rotate-12 object-contain drop-shadow-md select-none"
+                className="h-32 w-32 sm:h-36 sm:w-36 -rotate-12 object-contain drop-shadow-md select-none"
               />
             </div>
           )}
@@ -88,7 +88,7 @@ export function EventCard({ event }: EventCardProps) {
           <div className="space-y-2.5">
             <h3
               className={`text-lg font-bold text-ink leading-snug line-clamp-2 group-hover:text-accent transition ${
-                isSoldOut ? 'pr-24 sm:pr-28' : ''
+                isSoldOut ? 'pr-28 sm:pr-32' : ''
               }`}
             >
               {event.name}

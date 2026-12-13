@@ -150,15 +150,6 @@ export function EventDetailPage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent"
         />
-        {isSoldOut && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center lg:pr-[380px] bg-ink/20 p-6">
-            <img
-              src="/images/sold-out-stamp.webp"
-              alt="Sold out stamp"
-              className="h-32 w-32 sm:h-40 sm:w-40 -rotate-12 object-contain drop-shadow-lg select-none"
-            />
-          </div>
-        )}
         <Link
           to="/events"
           aria-label="Back to events"
@@ -211,7 +202,16 @@ export function EventDetailPage() {
         </div>
 
         <aside className="lg:-mt-28 relative z-10 rounded-3xl border border-border bg-card bg-prestiva-card p-6 shadow-lg space-y-5">
-          <div>
+          {isSoldOut && (
+            <div className="pointer-events-none absolute top-0 right-3 sm:right-5 z-20 -translate-y-2/3">
+              <img
+                src="/images/sold-out-stamp.webp"
+                alt="Sold out stamp"
+                className="h-40 w-40 sm:h-48 sm:w-48 lg:h-56 lg:w-56 -rotate-12 object-contain drop-shadow-lg select-none"
+              />
+            </div>
+          )}
+          <div className={isSoldOut ? 'pr-28 sm:pr-32 lg:pr-36' : ''}>
             <p className="text-2xl font-semibold text-ink">
               {formatCurrency(event.ticketPrice)}{' '}
               <span className="text-sm font-normal text-muted">/ ticket</span>
