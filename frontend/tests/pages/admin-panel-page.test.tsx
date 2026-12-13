@@ -99,7 +99,10 @@ describe('AdminPanelPage', () => {
     await user.type(screen.getByLabelText(/event code/i), 'EVT-2027-001');
     await user.type(screen.getByLabelText(/event name/i), 'Design Summit');
     await user.type(screen.getByLabelText(/venue/i), 'Hall A');
-    await user.selectOptions(screen.getByLabelText(/^category$/i), 'conference');
+    await user.selectOptions(
+      screen.getByLabelText(/^category$/i),
+      'conference',
+    );
     fireEvent.change(screen.getByLabelText(/date & time/i), {
       target: { value: '2027-09-01T15:00' },
     });
@@ -393,7 +396,10 @@ describe('AdminPanelPage', () => {
     await user.type(screen.getByLabelText(/event code/i), 'EVT-2027-010');
     await user.type(screen.getByLabelText(/event name/i), 'Summit Live');
     await user.type(screen.getByLabelText(/venue/i), 'Main Stage');
-    await user.selectOptions(screen.getByLabelText(/^category$/i), 'conference');
+    await user.selectOptions(
+      screen.getByLabelText(/^category$/i),
+      'conference',
+    );
     fireEvent.change(screen.getByLabelText(/date & time/i), {
       target: { value: '2027-10-05T19:00' },
     });

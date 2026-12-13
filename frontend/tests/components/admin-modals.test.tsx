@@ -55,9 +55,7 @@ describe('Admin Modals', () => {
         screen.getByLabelText(/^category$/i),
         'conference',
       );
-      expect(
-        screen.queryByLabelText(/image url/i),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/image url/i)).not.toBeInTheDocument();
 
       const modalFooter = screen
         .getByRole('button', { name: /^cancel$/i })
