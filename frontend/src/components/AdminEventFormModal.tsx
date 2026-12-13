@@ -110,7 +110,10 @@ export function AdminEventFormModal({
 
   const watchedImageUrl = useWatch({ control, name: 'imageUrl' }) ?? '';
   const watchedCategory = useWatch({ control, name: 'category' }) ?? '';
-  const previewSrc = resolveEventImageUrl(watchedImageUrl, watchedCategory);
+  const hasSelectedImage = watchedImageUrl.trim().length > 0;
+  const previewSrc = hasSelectedImage
+    ? resolveEventImageUrl(watchedImageUrl, watchedCategory)
+    : null;
 
   const matchedCategoryOption =
     categoryOptions.find(
@@ -401,11 +404,19 @@ export function AdminEventFormModal({
 
             <div className="space-y-3 rounded-2xl border border-border bg-surface/60 p-4">
               <div className="flex items-start gap-3">
-                <img
-                  src={previewSrc}
-                  alt="Event image preview"
-                  className="h-16 w-24 shrink-0 rounded-xl border border-border bg-card object-cover"
-                />
+                {previewSrc ? (
+                  <img
+                    src={previewSrc}
+                    alt="Event image preview"
+                    className="h-16 w-24 shrink-0 rounded-xl border border-border bg-card object-cover"
+                  />
+                ) : (
+                  <div className="h-16 w-24 shrink-0 rounded-xl border border-dashed border-border bg-card flex items-center justify-center px-1.5 text-center">
+                    <span className="text-[11px] font-medium leading-tight text-muted">
+                      No image selected
+                    </span>
+                  </div>
+                )}
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <label
                     htmlFor="admin-event-image-file"

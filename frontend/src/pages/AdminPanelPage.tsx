@@ -240,27 +240,7 @@ export function AdminPanelPage() {
                     </p>
                   </div>
 
-                  <div className="mt-auto border-t border-border pt-3.5 flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label={`Add seats to ${event.name}`}
-                      disabled={deleteMutation.isPending}
-                      onClick={() => handleOpenAddSeats(event)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
-                    >
-                      <TicketPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                      Add Seats
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Edit ${event.name}`}
-                      disabled={deleteMutation.isPending}
-                      onClick={() => handleOpenEdit(event)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
-                    >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      Edit
-                    </button>
+                  <div className="mt-auto border-t border-border pt-3.5 flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       aria-label={`Delete ${event.name}`}
@@ -271,6 +251,32 @@ export function AdminPanelPage() {
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       {isDeletingThis ? 'Deleting...' : 'Delete'}
                     </button>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label={`Add seats to ${event.name}`}
+                        disabled={deleteMutation.isPending}
+                        onClick={() => handleOpenAddSeats(event)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                      >
+                        <TicketPlus
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                        Add Seats
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Edit ${event.name}`}
+                        disabled={deleteMutation.isPending}
+                        onClick={() => handleOpenEdit(event)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        Edit
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
