@@ -39,7 +39,11 @@ export function EventCard({ event }: EventCardProps) {
               src={imageSrc}
               alt={event.name}
               className={`h-full w-full object-cover ${
-                isSoldOut ? 'opacity-75 grayscale-[25%]' : ''
+                past
+                  ? 'opacity-65 grayscale-[35%]'
+                  : isSoldOut
+                    ? 'opacity-75 grayscale-[25%]'
+                    : ''
               }`}
             />
             <div
@@ -52,14 +56,16 @@ export function EventCard({ event }: EventCardProps) {
                 className="pointer-events-none absolute inset-0 bg-ink/15"
               />
             )}
-            <span className="absolute left-3.5 top-3.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink capitalize shadow-xs">
+            {past && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/35 backdrop-blur-[1px] p-4">
+                <span className="rounded-xl border border-white/25 bg-charcoal/85 px-5 py-2 text-lg sm:text-xl font-bold tracking-wide text-white shadow-md">
+                  Event Started
+                </span>
+              </div>
+            )}
+            <span className="absolute left-3.5 top-3.5 z-10 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink capitalize shadow-xs">
               {event.category}
             </span>
-            {past && (
-              <span className="absolute right-3.5 top-3.5 rounded-full bg-charcoal/90 px-3 py-1 text-xs font-semibold text-white shadow-xs">
-                Event Started
-              </span>
-            )}
           </div>
           {isSoldOut && (
             <div className="pointer-events-none absolute bottom-0 right-3 sm:right-4 z-20 translate-y-1/3">
