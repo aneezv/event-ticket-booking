@@ -73,10 +73,9 @@ describe('AppLayout', () => {
 
     const brandLink = screen.getByRole('link', { name: /eventpass/i });
     expect(brandLink).toHaveAttribute('href', '/events');
-    expect(screen.getByRole('img', { name: 'EventPass' })).toHaveAttribute(
-      'src',
-      '/images/eventpass-logo.png',
-    );
+    const logoImg = screen.getByRole('img', { name: 'EventPass' });
+    expect(logoImg).toHaveAttribute('src', '/images/eventpass-logo.png');
+    expect(logoImg.className).toContain('md:h-14');
     expect(screen.queryByText(/prestiva/i)).not.toBeInTheDocument();
 
     expect(
@@ -99,16 +98,16 @@ describe('AppLayout', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows Management navigation and Admin Panel link when user is admin', () => {
-    renderAppLayout({ user: adminUser });
+  it('omits sidebar and search bar when user is admin, links logo to /admin, and uses full-width margins', () => {
+    renderAppLayout({ user: adminUser, initialEntries: ['/admin'] });
 
-    expect(
-      screen.getByRole('navigation', { name: 'Management' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /admin panel/i })).toHaveAttribute(
-      'href',
-      '/admin',
-    );
+    expect(document.querySelector('aside')).toBeNull();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+
+    const brandLink = screen.getByRole('link', { name: /eventpass/i });
+    expect(brandLink).toHaveAttribute('href', '/admin');
+    expect(screen.getByRole('main').className).toContain('md:mx-4');
     expect(screen.getByText('Admin account')).toBeInTheDocument();
   });
 

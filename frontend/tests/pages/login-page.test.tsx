@@ -154,4 +154,36 @@ describe('LoginPage', () => {
       ).toBeInTheDocument();
     });
   });
+
+  it('redirects directly to /admin when an admin user signs in and scales the EventPass logo', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(`${API_BASE_URL}/auth/login`, () =>
+        HttpResponse.json({
+          token: 'admin-jwt',
+          user: {
+            id: 'a1',
+            name: 'Ada Admin',
+            email: 'admin@example.com',
+            role: 'admin',
+          },
+        }),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/login'] });
+
+    expect(screen.getByAltText('EventPass').className).toContain('h-16');
+
+    await user.type(screen.getByLabelText(/email/i), 'admin@example.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'Admin1234!');
+    await user.click(screen.getByRole('button', { name: /^sign in$/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /admin panel/i }),
+      ).toBeInTheDocument();
+    });
+    expect(document.querySelector('aside')).toBeNull();
+  });
 });

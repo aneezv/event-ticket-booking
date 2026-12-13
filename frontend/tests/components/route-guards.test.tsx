@@ -70,7 +70,7 @@ describe('Route guards & App shell', () => {
     ).toBeInTheDocument();
   });
 
-  it('allows admin users to see Admin Panel link and access /admin', () => {
+  it('restricts admin users exclusively to /admin with no sidebar and redirects all other routes to /admin', () => {
     setStoredAuth({
       token: 'admin-jwt',
       user: {
@@ -81,19 +81,26 @@ describe('Route guards & App shell', () => {
       },
     });
 
-    renderWithProviders(<App />, { initialEntries: ['/admin'] });
-    expect(
-      screen.getByRole('heading', { name: /admin panel/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: /admin panel/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('navigation', { name: 'Discover' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('navigation', { name: 'Management' }),
-    ).toBeInTheDocument();
+    for (const path of [
+      '/admin',
+      '/',
+      '/events',
+      '/events/11111111-1111-4111-8111-111111111111',
+      '/bookings',
+      '/login',
+      '/register',
+      '/unknown',
+    ]) {
+      const { unmount } = renderWithProviders(<App />, {
+        initialEntries: [path],
+      });
+      expect(
+        screen.getByRole('heading', { name: /admin panel/i }),
+      ).toBeInTheDocument();
+      expect(document.querySelector('aside')).toBeNull();
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+      unmount();
+    }
   });
 
   it('logs out via the user profile menu Sign Out button and redirects to /login', async () => {
