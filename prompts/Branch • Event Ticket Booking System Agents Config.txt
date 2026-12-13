@@ -1,0 +1,211 @@
+﻿Branch • Event Ticket Booking System Agents Config
+https://gemini.google.com/app/0e7a8c5754320963
+
+
+User prompt: CREATE ME THE AGENTS.md using the below manner. { context : "TDD Kata: Event Ticket Booking System Objective The goal of this kata is to design, build, and test a full-stack Event Ticket Booking System. This project will test your skills in API development, database management, frontend implementation, testing, and modern development workflows, including the use of AI tools. Core Requirements 1. Backend API (RESTful) You are to build a robust backend API that will serve as the brain of the application. - Technology: Choose one of the following: Node.js/TypeScript (with Express/NestJS), Python (with Django/FastAPI), or Ruby (with Rails). - Database: The application must connect to a database (e.g., PostgreSQL, MongoDB, SQLite). An in memory database is not sufficient. - User Authentication: - Users must be able to register and log in. - Implement token-based authentication (e.g., JWT) to secure certain API endpoints. • API Endpoints: - Auth: POST /api/auth/register, POST /api/auth/login - Events (Protected): - POST /api/events: Add a new event (Admin only). - GET /api/events: View a list of all upcoming events. - GET /api/events/search: Search for events by name, venue, category, date range, or price range. - PUT /api/events/:id: Update an event's details (Admin only). - DELETE /api/events/:id: Delete an event (Admin only). - Bookings (Protected): - POST /api/events/:id/book: Book tickets for an event. The request body carries the number of tickets, e.g. { "tickets": 2 }, and seats available decrease by that amount. • POST /api/events/:id/add-seats: Add seats to an event, e.g. { "seats": 50 } (Admin only). - GET /api/bookings/me: View the logged-in user's bookings. - POST /api/bookings/:id/cancel: Cancel a booking (only the user who made it). Each event must have a unique ID, event code, name, venue, category (e.g., concert, conference, sports, theatre), date and time, ticket price, and number of seats available. Business rules: - Unique event code: No two events may share an event code. Adding or updating an event with a code that already exists must be rejected with a clear error. - Ticket count: The number of tickets must be a whole number of at least 1 and must not exceed the seats available. Invalid requests must be rejected with a clear error, and seats available must not change. - No past events: An event whose date and time have already passed cannot be booked. • Booking record: Every successful booking must be stored with the user, the event, the number of tickets, the total price (ticket price at the time of booking multiplied by the number of tickets), the date and time of booking, and a status (confirmed or cancelled). - Cancellation: Only the user who made a booking can cancel it, and only before the event starts. Cancelling marks the booking as cancelled and returns its tickets to the seats available. A booking cannot be cancelled twice. 2. Frontend Application You must build a modern, single-page application (SPA) to interact with your backend API. - Technology: You must use HTML5, CSS3, Tailwind, and React. - Functionality: - User registration and login forms. - A dashboard or homepage to display all upcoming events. - Functionality to search and filter events. - A "Book" button on each event that lets the user choose how many tickets to book. The button should be disabled if the event is sold out or has already started. - A "My Bookings" page listing the logged-in user's bookings, with a "Cancel" button on bookings that can still be cancelled. - (For Admin Users) Forms/UI to add, update, and delete events, and to add seats. • Design: This is a chance to show your creativity. The application should be visually appealing, responsive, and provide a great user experience. Process & Technical Guidelines 1. Test-Driven Development (TDD) Write tests before implementing functionality. We expect to see a clear "Red-Green-Refactor" pattern in your commit history, especially for the backend logic. Aim for high test coverage with meaningful test cases. 2. Clean Coding Practices Write clean, readable, and maintainable code. Follow SOLID principles and other best practices in software design. Your code should be well-documented with meaningful comments and clear naming conventions. 3. Git & Version Control Use Git for version control. Commit your changes frequently with clear, descriptive messages that narrate your development journey. 4. AI Usage Policy (Important) We believe AI is a critical tool in the modern software development lifecycle. You are encouraged and expected to use AI tools. However, you must be transparent about it. - AI Co-authorship: For every commit where you used an AI tool (for generating boilerplate, writing tests, debugging, etc.), you must add the AI as a co-author. How to add a co-author: At the end of your commit message, add two empty lines, followed by the co author trailer. git commit -m "feat: Implement user registration endpoint Used an AI assistant to generate the initial boilerplate for the controller and service, then manually added validation logic. Co-authored-by: AI Tool Name <AI@users.noreply.github.com>" - README Documentation: Your README.md file must include a detailed section titled "My AI Usage". In this section, you must describe: - Which AI tools you used (e.g., GitHub Copilot, ChatGPT, Gemini, etc.). - How you used them (e.g., "I used Gemini to brainstorm API endpoint structures," or "I asked Copilot to generate unit tests for my service layer"). - Your reflection on how AI impacted your workflow. - Interview Discussion: Be prepared to discuss your AI usage in detail during the interview. We are interested in how you leverage these tools effectively and responsibly. Deliverables - A public Git repository link or Git bundle link (refer to "How to submit your assessment") • A comprehensive README.md file that includes: - A clear explanation of the project. - Detailed instructions on how to set up and run the project locally (both backend and frontend). • Screenshots of your final application in action. - The mandatory "My AI Usage" section. - A test report showing the results of your test suite. - Put your AI chat history in a prompts/ folder at the root of your repository, exactly as your tool exports or saves it (for example .md, .json, .jsonl or .txt files), or as public share links. Include every session you used on this assessment. Do not summarise, edit or convert it; summarised or edited history may lead to immediate rejection. You may redact credentials, personal information and local file paths. If a tool cannot export or store its history, paste a complete copy of each conversation into a file in prompts/ and name the tool. - (Optional, Brownie Points) A link to the deployed, live application on a platform like Vercel, Netlify, Heroku, or AWS. Fresh submission: Start a new repository for this kata. Its first commit must be dated after you received this assessment. Repositories reused or adapted from an earlier Incubyte assessment, for example the Sweet Shop or Car Dealership katas, will be rejected. Note: Plagiarism is strictly forbidden. While we encourage AI assistance, submitting code copied from other repositories or developers will result in immediate rejection. We want to see your work, augmented by modern tools. How to submit your assessment You can submit your work in one of two ways. Option 1: GitHub link Share the link to your public GitHub repository. Option 2: Git bundle (if you'd rather not make your repository public) A bundle is a single file containing your whole repository, so nobody else can see or copy your code. 1. Commit all your work. Anything not committed will not be included. 2. From the root of your project, run: git bundle create <your-full-name>.bundle --all 3. Check the file before uploading: git bundle verify <your-full-name>.bundle It should say the bundle is okay. 4. Upload the .bundle file at: [upload link]" } # AGENTS.md ## 1. Project Overview - **Project Name:** [Your Project Name] - **Tech Stack:** [e.g., Next.js 15, TypeScript, Tailwind CSS, Prisma, PostgreSQL] - **Architecture:** [e.g., Monorepo / Modular monolith / REST API + SPA] - **Core Purpose:** [1-2 sentences describing what the application does] ## 2. Environment & Commands Run these commands from the repository root to build, test, and verify your changes: - **Install dependencies:** `[e.g., npm install / pnpm install / composer install]` - **Start dev server:** `[e.g., npm run dev / php artisan serve]` - **Run test suite:** `[e.g., npm test / php artisan test / pytest]` - **Run single test file:** `[e.g., npx vitest run path/to/file.test.ts]` - **Lint & format:** `[e.g., npm run lint && npm run format]` - **Typecheck / Build:** `[e.g., npm run typecheck && npm run build]` - **Database migrations:** `[e.g., npx prisma migrate dev / php artisan migrate]` ## 3. Repository Structure - `src/` (or `app/`): Core application source code. - `src/components/`: Reusable UI components (keep business logic out of here). - `src/services/` (or `src/lib/`): Business logic, external API integrations, and helpers. - `tests/`: Unit and integration tests mirroring the source folder structure. - `docs/`: Architecture notes and API documentation. ## 4. Coding Standards & Conventions - **Strict Typing:** Always use explicit types/interfaces. Avoid `any`, `@ts-ignore`, or loose dynamic typing unless strictly necessary and documented. - **Separation of Concerns:** Keep controllers/routes thin; move database queries and business rules into dedicated service or repository modules. - **Error Handling:** Handle errors explicitly at boundaries (API routes, external calls). Return clear, structured error responses without leaking stack traces or secrets. - **Naming Conventions:** Use `camelCase` for variables/functions, `PascalCase` for classes/components/types, and `kebab-case` for file names (unless framework conventions dictate otherwise). - **Minimal Diffs:** Only modify files directly relevant to the task. Avoid unrelated formatting changes or refactoring surrounding code unless requested. ## 5. Testing & Verification Workflow Before considering any task complete, you MUST: 1. Write or update unit/integration tests covering any new functionality or bug fixes. 2. Run the linter and typechecker to ensure zero errors or warnings. 3. Run the relevant test suite and verify all tests pass. 4. Check `git status` and `git diff` to ensure no temporary files, debug logs (`console.log`, `dd()`), or unintended edits remain. ## 6. Guardrails & Prohibitions - **Secrets & Environment:** NEVER read, print, commit, or modify `.env` files, API keys, certificates, or credentials. Use `.env.example` when adding new environment variables. - **Dependencies:** Do NOT install new third-party packages without asking for confirmation first. Prefer built-in language features or existing dependencies. - **Destructive Actions:** Never run destructive database commands (`migrate:fresh`, `db:reset`, `DROP TABLE`), force-push git branches (`git push --force`), or delete existing migration files. - **Generated Files:** Do not manually edit lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `composer.lock`) or auto-generated build artifacts. GIVE ME FULL IN COPY BOX
+Response: # AGENTS.md
+
+## 1. Project Overview
+- **Project Name:** Event Ticket Booking System (TDD Kata)
+- **Tech Stack:**
+ - **Backend:** Node.js, TypeScript, Express, Prisma ORM, PostgreSQL (or SQLite — no in-memory DBs), JWT (`jsonwebtoken`), `bcrypt`, Jest / Vitest + Supertest
+ - **Frontend:** React, TypeScript, Vite, Tailwind CSS, HTML5, CSS3
+- **Architecture:** Monorepo containing a RESTful Backend API (`backend/`) and a Single-Page Application (`frontend/`).
+- **Core Purpose:** A full-stack event ticket booking platform allowing users to browse, search, book, and cancel event tickets, while enabling admins to manage events and seat inventory—built strictly using Test-Driven Development (TDD).
+
+## 2. Environment & Commands
+Run these commands from the repository root (or respective workspace `backend/` / `frontend/`) to build, test, and verify changes:
+- **Install dependencies:** `npm install` (or `cd backend && npm install` / `cd frontend && npm install`)
+- **Start dev servers:** `npm run dev` (Backend: `cd backend && npm run dev` | Frontend: `cd frontend && npm run dev`)
+- **Run full test suite:** `npm test`
+- **Run single test file:** `npx vitest run path/to/file.test.ts` (or `npx jest path/to/file.test.ts`)
+- **Lint & format:** `npm run lint && npm run format`
+- **Typecheck & build:** `npm run typecheck && npm run build`
+- **Database migrations:** `cd backend && npx prisma migrate dev`
+
+## 3. Repository Structure
+- `backend/`: RESTful API server.
+ - `backend/src/routes/`: Express route definitions (Auth, Events, Bookings).
+ - `backend/src/controllers/`: Thin request/response handlers and input validation.
+ - `backend/src/services/`: Core business logic and domain rules.
+ - `backend/src/repositories/`: Database access layer (Prisma queries).
+ - `backend/src/middleware/`: JWT authentication, role-based access control (Admin vs. User), and global error handling.
+ - `backend/tests/`: Unit and integration tests mirroring `src/`.
+- `frontend/`: React + Tailwind CSS SPA.
+ - `frontend/src/components/`: Reusable UI components (keep business logic out).
+ - `frontend/src/pages/`: Views (Login, Register, Events Dashboard, My Bookings, Admin Panel).
+ - `frontend/src/services/`: API client wrappers and auth token handling.
+ - `frontend/tests/`: Component and UI tests.
+- `prompts/`: Raw, unedited exports of all AI chat sessions used during development (mandatory deliverable).
+- `README.md`: Project overview, local setup, screenshots, test report, and mandatory **"My AI Usage"** section.
+
+## 4. Coding Standards & Conventions
+- **Strict Typing:** Always use explicit TypeScript types/interfaces. Avoid `any`, `@ts-ignore`, or loose dynamic typing.
+- **Separation of Concerns (SOLID):** Keep controllers thin; isolate database queries in repositories and enforce all domain rules in services.
+- **Error Handling:** Validate inputs at API boundaries and return clear, structured JSON error responses with appropriate HTTP status codes (`400`, `401`, `403`, `404`, `409`). Never leak stack traces or secrets.
+- **Naming Conventions:** `camelCase` for variables/functions, `PascalCase` for classes/components/types, and `kebab-case` for file names (except React components in `PascalCase`).
+- **Minimal Diffs:** Only modify files directly relevant to the current task. Avoid unrelated refactoring or formatting noise.
+
+### Domain & Business Rules (Strictly Enforce)
+- **Authentication & RBAC:**
+ - `POST /api/auth/register`, `POST /api/auth/login` (JWT-based).
+ - Admin-only endpoints: `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats`.
+ - Protected user endpoints: `GET /api/events`, `GET /api/events/search` (filter by name, venue, category, date range, price range), `POST /api/events/:id/book`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel`.
+- **Event Integrity:** Every event must have a unique ID, unique `eventCode`, `name`, `venue`, `category` (e.g., concert, conference, sports, theatre), `dateTime`, `ticketPrice`, and `seatsAvailable`. Adding or updating an event with a duplicate `eventCode` must be rejected with a clear error.
+- **Booking Rules:**
+ - Ticket count must be a whole integer  and  `seatsAvailable`. Invalid requests must be rejected without modifying `seatsAvailable`.
+ - Past events (where `dateTime` has already passed) cannot be booked.
+ - Successful bookings must deduct seats atomically and store: `userId`, `eventId`, `tickets`, `totalPrice` (`ticketPrice` at booking time  `tickets`), `bookedAt`, and `status` (`confirmed` | `cancelled`).
+- **Cancellation Rules:**
+ - Only the user who created the booking can cancel it, and only before the event's `dateTime`.
+ - Cancelling marks status as `cancelled` and returns the booked tickets to `seatsAvailable`.
+ - A booking cannot be cancelled twice.
+- **Frontend Rules:** Disable the "Book" button if an event is sold out (`seatsAvailable === 0`) or has already started. Show "Cancel" only on confirmed, upcoming bookings.
+
+## 5. Testing & Verification Workflow
+This project strictly follows **Test-Driven Development (TDD)**. Before considering any task complete, you MUST:
+1. **Follow Red-Green-Refactor:**
+  - **Red:** Write failing unit/integration tests for the requirement or bug first. Commit or verify the failure.
+  - **Green:** Write the minimal implementation required to make the tests pass.
+  - **Refactor:** Clean up the code while keeping all tests green.
+2. **Verify Quality:** Run the linter, typechecker, and full test suite to ensure zero errors or warnings.
+3. **Inspect Changes:** Run `git status` and `git diff` to ensure no debug logs (`console.log`), temporary files, or unintended edits remain.
+4. **Git Commit & AI Co-Authorship:** Commit frequently with descriptive messages reflecting the TDD journey. For every AI-assisted commit, append two blank lines followed by the co-author trailer:
+  ```text
+  Co-authored-by: <AI Name Tool> <AI@users.noreply.github.com>
+
+6. Guardrails & Prohibitions
+* Secrets & Environment: NEVER read, print, commit, or modify .env files, API keys, JWT secrets, or credentials. Document required keys in .env.example.
+* Database Constraints: NEVER use an in-memory database (e.g., SQLite :memory: or mock arrays) for the running application. Use a persistent database file or server.
+* Dependencies: Do NOT install new third-party packages without asking for confirmation first.
+* Destructive Actions: Never run destructive database commands (migrate:fresh, db:reset, DROP TABLE), force-push git branches (git push --force), or delete existing migration files.
+* Generated Files: Do not manually edit lockfiles (package-lock.json, pnpm-lock.yaml) or build artifacts (dist/, build/).
+* Assessment Integrity: Never summarize, edit, or alter raw AI chat history placed in prompts/ (except redacting credentials/PII/local paths). Never reuse code or commits from previous katas.
+
+
+________________
+
+
+User prompt: BRO FULL COOOOPY BOX
+Response: # AGENTS.md
+
+## 1. Project Overview
+- **Project Name:** Event Ticket Booking System (TDD Kata)
+- **Tech Stack:**
+ - **Backend:** Node.js, TypeScript, Express, Prisma ORM, PostgreSQL (or SQLite — no in-memory DBs), JWT (`jsonwebtoken`), `bcrypt`, Jest / Vitest + Supertest
+ - **Frontend:** React, TypeScript, Vite, Tailwind CSS, HTML5, CSS3
+- **Architecture:** Monorepo containing a RESTful Backend API (`backend/`) and a Single-Page Application (`frontend/`).
+- **Core Purpose:** A full-stack event ticket booking platform allowing users to browse, search, book, and cancel event tickets, while enabling admins to manage events and seat inventory—built strictly using Test-Driven Development (TDD).
+
+## 2. Environment & Commands
+Run these commands from the repository root (or respective workspace `backend/` / `frontend/`) to build, test, and verify changes:
+- **Install dependencies:** `npm install` (or `cd backend && npm install` / `cd frontend && npm install`)
+- **Start dev servers:** `npm run dev` (Backend: `cd backend && npm run dev` | Frontend: `cd frontend && npm run dev`)
+- **Run full test suite:** `npm test`
+- **Run single test file:** `npx vitest run path/to/file.test.ts` (or `npx jest path/to/file.test.ts`)
+- **Lint & format:** `npm run lint && npm run format`
+- **Typecheck & build:** `npm run typecheck && npm run build`
+- **Database migrations:** `cd backend && npx prisma migrate dev`
+
+## 3. Repository Structure
+- `backend/`: RESTful API server.
+ - `backend/src/routes/`: Express route definitions (Auth, Events, Bookings).
+ - `backend/src/controllers/`: Thin request/response handlers and input validation.
+ - `backend/src/services/`: Core business logic and domain rules.
+ - `backend/src/repositories/`: Database access layer (Prisma queries).
+ - `backend/src/middleware/`: JWT authentication, role-based access control (Admin vs. User), and global error handling.
+ - `backend/tests/`: Unit and integration tests mirroring `src/`.
+- `frontend/`: React + Tailwind CSS SPA.
+ - `frontend/src/components/`: Reusable UI components (keep business logic out).
+ - `frontend/src/pages/`: Views (Login, Register, Events Dashboard, My Bookings, Admin Panel).
+ - `frontend/src/services/`: API client wrappers and auth token handling.
+ - `frontend/tests/`: Component and UI tests.
+- `prompts/`: Raw, unedited exports of all AI chat sessions used during development (mandatory deliverable).
+- `README.md`: Project overview, local setup, screenshots, test report, and mandatory **"My AI Usage"** section.
+
+## 4. Coding Standards & Conventions
+- **Strict Typing:** Always use explicit TypeScript types/interfaces. Avoid `any`, `@ts-ignore`, or loose dynamic typing.
+- **Separation of Concerns (SOLID):** Keep controllers thin; isolate database queries in repositories and enforce all domain rules in services.
+- **Error Handling:** Validate inputs at API boundaries and return clear, structured JSON error responses with appropriate HTTP status codes (`400`, `401`, `403`, `404`, `409`). Never leak stack traces or secrets.
+- **Naming Conventions:** `camelCase` for variables/functions, `PascalCase` for classes/components/types, and `kebab-case` for file names (except React components in `PascalCase`).
+- **Minimal Diffs:** Only modify files directly relevant to the current task. Avoid unrelated refactoring or formatting noise.
+
+### Domain & Business Rules (Strictly Enforce)
+- **Authentication & RBAC:**
+ - `POST /api/auth/register`, `POST /api/auth/login` (JWT-based).
+ - Admin-only endpoints: `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats`.
+ - Protected user endpoints: `GET /api/events`, `GET /api/events/search` (filter by name, venue, category, date range, price range), `POST /api/events/:id/book`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel`.
+- **Event Integrity:** Every event must have a unique ID, unique `eventCode`, `name`, `venue`, `category` (e.g., concert, conference, sports, theatre), `dateTime`, `ticketPrice`, and `seatsAvailable`. Adding or updating an event with a duplicate `eventCode` must be rejected with a clear error.
+- **Booking Rules:**
+ - Ticket count must be a whole integer >= 1 and <= `seatsAvailable`. Invalid requests must be rejected without modifying `seatsAvailable`.
+ - Past events (where `dateTime` has already passed) cannot be booked.
+ - Successful bookings must deduct seats atomically and store: `userId`, `eventId`, `tickets`, `totalPrice` (`ticketPrice` at booking time * `tickets`), `bookedAt`, and `status` (`confirmed` | `cancelled`).
+- **Cancellation Rules:**
+ - Only the user who created the booking can cancel it, and only before the event's `dateTime`.
+ - Cancelling marks status as `cancelled` and returns the booked tickets to `seatsAvailable`.
+ - A booking cannot be cancelled twice.
+- **Frontend Rules:** Disable the "Book" button if an event is sold out (`seatsAvailable === 0`) or has already started. Show "Cancel" only on confirmed, upcoming bookings.
+
+## 5. Testing & Verification Workflow
+This project strictly follows **Test-Driven Development (TDD)**. Before considering any task complete, you MUST:
+1. **Follow Red-Green-Refactor:**
+  - **Red:** Write failing unit/integration tests for the requirement or bug first. Commit or verify the failure.
+  - **Green:** Write the minimal implementation required to make the tests pass.
+  - **Refactor:** Clean up the code while keeping all tests green.
+2. **Verify Quality:** Run the linter, typechecker, and full test suite to ensure zero errors or warnings.
+3. **Inspect Changes:** Run `git status` and `git diff` to ensure no debug logs (`console.log`), temporary files, or unintended edits remain.
+4. **Git Commit & AI Co-Authorship:** Commit frequently with descriptive messages reflecting the TDD journey. For every AI-assisted commit, append two blank lines followed by the co-author trailer: `Co-authored-by: <AI Tool Name> <AI@users.noreply.github.com>`
+
+## 6. Guardrails & Prohibitions
+- **Secrets & Environment:** NEVER read, print, commit, or modify `.env` files, API keys, JWT secrets, or credentials. Document required keys in `.env.example`.
+- **Database Constraints:** NEVER use an in-memory database (e.g., SQLite `:memory:` or mock arrays) for the running application. Use a persistent database file or server.
+- **Dependencies:** Do NOT install new third-party packages without asking for confirmation first.
+- **Destructive Actions:** Never run destructive database commands (`migrate:fresh`, `db:reset`, `DROP TABLE`), force-push git branches (`git push --force`), or delete existing migration files.
+- **Generated Files:** Do not manually edit lockfiles (`package-lock.json`, `pnpm-lock.yaml`) or build artifacts (`dist/`, `build/`).
+- **Assessment Integrity:** Never summarize, edit, or alter raw AI chat history placed in `prompts/` (except redacting credentials/PII/local paths). Never reuse code or commits from previous katas.
+
+________________
+
+
+User prompt: give me the commit messag for the AGENTS.md as mentioned in it
+Response: git commit -m "docs: Add AGENTS.md with project guidelines and TDD workflow
+
+Used Gemini to draft AGENTS.md covering project architecture, domain business rules, TDD verification workflow, and development guardrails.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+________________
+
+
+User prompt: Now lets plan the database scheme for the Events, Users, Bookings etc for the event booking app ○ Thought for 4.8s (The brainstorming skill is mandatory before initiating any creative work, component buildi...) ● Explored 1 file (SKILL.md) ● Ran (Get-ChildItem -Path . -Depth 2 | Where-Object { $_.FullName -notmatch 'node_module...) (ctrl+o to expand) ▸ Thought for 8s This looks like an architectural task (a new database schema that every backend repository, service, and migration will depend on). I'll clarify a few key schema decisions with you one at a time, propose options, walk through the design for your approval, and write a spec before touching prisma/schema.prisma or migrations. From AGENTS.md, we already have the core domain requirements: - Users & Auth: register/login, plus USER and ADMIN roles - Events: unique id, unique eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable - Bookings: userId, eventId, tickets, totalPrice (ticketPrice at booking time × tickets), bookedAt, status (confirmed | cancelled) First question: How should we handle DELETE /api/events/:id when an event already has bookings? 1. Block deletion if any bookings exist (onDelete: Restrict — return 409 Conflict if bookings reference the event) 2. Soft-delete events (add a deletedAt / isArchived flag so historical bookings remain intact while hiding the event from listings) 3. Cascade delete (deleting an event permanently deletes all its bookings too)
+Response: Go with Option 1 (onDelete: Restrict returning 409 Conflict).
+Here is why it's the best fit for this kata:
+* Data integrity without extra complexity: It protects booking records from disappearing (which interviewers will look for) without forcing you to add WHERE deletedAt IS NULL to every single event query, search filter, and booking check.
+* Avoids the eventCode trap: With soft deletes (Option 2), a deleted event's unique eventCode stays locked in the database unless you add partial unique indexes—extra friction that isn't required by the spec.
+* Great TDD test case: It gives you a clean, predictable Red-Green-Refactor test (DELETE /api/events/:id returns 200/204 when unbooked, and 409 Conflict when bookings exist).
+* Why not Option 3 (Cascade)? Silently wiping out a user's paid booking history is a red flag in real-world ticketing systems and will likely come up in the interview.
+You can reply to your agent with:
+Go with Option 1 (onDelete: Restrict and return 409 Conflict if any bookings exist). It preserves booking integrity, avoids soft-delete query/unique-index overhead, and gives us a clean edge case to test with TDD.
+________________
+
+
+User prompt: One more question on fields and types: How should we model Event.category and optional metadata (description, totalSeats)? 1. Keep Event lean (fields in AGENTS.md) with category as String (Recommended): Matches the exact spec (eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable), and lets Zod/services validate allowed categories without requiring a DB migration whenever a new category is added. 2. Keep Event lean with category as a Prisma enum (CONCERT, CONFERENCE, SPORTS, THEATRE, OTHER): Enforces a fixed category list at the database level. 3. Include extra fields like description and/or totalSeats: Adds richer event details and capacity tracking (seatsAvailable out of totalSeats) beyond the baseline spec.
+Response: Go with Option 1 (Keep Event lean with category as String).
+Here is why it's the smartest choice for this kata:
+* Matches the spec's wording: The prompt says category (e.g., concert, conference, sports, theatre)—"e.g." means it's an example list, not a closed set. A strict DB enum (Option 2) risks breaking if a test or reviewer submits "workshop" or lowercase "concert".
+* Faster, cleaner TDD: Skipping description and totalSeats (Option 3) keeps test fixtures small and avoids extra state-sync logic (like having to increment both totalSeats and seatsAvailable on add-seats).
+* Easy validation: You can still normalize/validate category (e.g., non-empty trimmed string) in Zod at the API boundary without locking yourself into DB migrations.
+You can reply to your agent with:
+Go with Option 1: keep Event lean matching the exact spec, and model category as a String (validated/normalized in Zod). Also, let's make sure ticketPrice and totalPrice use Decimal (or integer cents) instead of Float to avoid floating-point precision issues.
+________________
+
+
+User prompt: go for the option 1 as the category list is a open list, and need db migration to add more categories otherwise ▸ Thought for 6s With those decisions locked in, here are three schema design approaches for backend/prisma/schema.prisma: Approach 1 (Recommended): Lean 3-Model Schema + DB Check Constraints + Atomic Conditional Updates - Models: User, Event, Booking with enums Role (USER, ADMIN) and BookingStatus (CONFIRMED, CANCELLED). - Integrity: Unique indexes on User.email and Event.eventCode; onDelete: Restrict on Booking relations; PostgreSQL CHECK constraints (added in the migration SQL) enforcing seatsAvailable >= 0, ticketPrice >= 0, tickets >= 1, and totalPrice >= 0. - Concurrency: Booking and cancellation run inside prisma.$transaction, using an atomic conditional seat update (seatsAvailable >= tickets) so concurrent bookings can never oversell. - Trade-offs: Simple, matches AGENTS.md with zero extra columns or retry loops; assumes general-admission seat counts rather than individual numbered seats. Approach 2: 3-Model Schema + Optimistic Concurrency version Column - Same User, Event, Booking models, plus a version Int @default(0) field on Event checked on every seat mutation. - Trade-offs: Detects concurrent edits across multiple read-modify-write steps, but forces retry logic in services and isn't needed when PostgreSQL can enforce seatsAvailable >= tickets atomically in a single conditional update. Approach 3: 4-Model Schema with Individual Seat Records - Replaces seatsAvailable with a Seat table (one row per seat per event). - Trade-offs: Supports seat-map selection later, but violates YAGNI and adds heavy join/insert overhead for add-seats and book when the spec only asks for seatsAvailable and tickets. I recommend Approach 1. Should we proceed with Approach 1 so I can walk through the exact models, fields, relations, and indexes?
+Response: Go with Approach 1.
+* Handles concurrency cleanly: An atomic conditional update (seatsAvailable >= tickets) inside prisma.$transaction prevents overselling under concurrent requests without the retry-loop boilerplate of Approach 2.
+* Defense-in-depth: PostgreSQL CHECK constraints (seatsAvailable >= 0, tickets >= 1, etc.) protect your data even if a bug slips past the service layer—a great talking point in an interview.
+* Avoids over-engineering: Approach 3 (individual Seat rows) adds heavy join and insert overhead for a feature (seat-map selection) the spec doesn't ask for.
+You can reply to your agent with:
+Proceed with Approach 1. Walk me through the exact models, field types (let's make sure ticketPrice and totalPrice use Decimal), relations, and indexes.
+________________

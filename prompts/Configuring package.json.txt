@@ -1,0 +1,1693 @@
+﻿Configuring package.json
+https://gemini.google.com/app/414d8403f7886bf8
+
+
+User prompt: what vitest?
+Response: Vitest is a fast, modern unit and integration testing framework for JavaScript and TypeScript, built on top of Vite.
+Key Features
+* Built for Vite: Shares the exact same vite.config.js / vite.config.ts configuration, plugins, and module resolution as your application—meaning zero duplicate setup for TypeScript, JSX, or path aliases.
+* Jest-Compatible API: Uses familiar syntax (describe, test/it, expect, vi.fn(), vi.mock()), making migration from Jest straightforward.
+* Out-of-the-Box TypeScript & ESM: Supports ES modules, TypeScript, and JSX natively without extra Babel or ts-jest boilerplate.
+* Smart Watch Mode: Re-runs only the tests affected by the files you just edited, making feedback near-instant during development.
+* In-Source Testing & Browser Mode: Supports running tests directly inside source files (import.meta.vitest) as well as running component tests in real browsers.
+Quick Example
+A basic Vitest file (math.test.js) looks like this:
+import { expect, test } from 'vitest';
+
+function add(a, b) {
+ return a + b;
+}
+
+test('adds two numbers', () => {
+ expect(add(2, 3)).toBe(5);
+});
+
+Common Commands
+* npx vitest (or vitest): Starts interactive watch mode for local development.
+* npx vitest run (or vitest run): Runs all tests once and exits—the command you configured in package.json for CI pipelines or one-off checks.
+________________
+
+
+User prompt: can be made on react?
+Response: Yes—Vitest works great with React. It is one of the most common ways to test React components and hooks, especially in Vite-based React projects.
+What You Need for React Component Tests
+Vitest runs tests fast, and pairing it with React Testing Library and a DOM environment lets you render components and simulate user interactions:
+* vitest: Test runner.
+* DOM environment (jsdom or happy-dom): Simulates browser APIs like document and window in Node.js (configured via test.environment in your Vite config).
+* @testing-library/react & @testing-library/jest-dom: Renders React components and provides DOM assertions like toBeInTheDocument() or toHaveTextContent().
+Example: Testing a React Component
+import { render, screen, fireEvent } from '@testing-library/react';
+import { expect, test } from 'vitest';
+
+function Counter() {
+ const [count, setCount] = React.useState(0);
+ return <button onClick={() => setCount((c) => c + 1)}>Count: {count}</button>;
+}
+
+test('increments count when clicked', () => {
+ render(<Counter />);
+ const button = screen.getByRole('button', { name: /count: 0/i });
+
+ fireEvent.click(button);
+
+ expect(button).toHaveTextContent('Count: 1');
+});
+
+Why It Fits React Well
+* Shared Vite JSX/TS config: If your React app uses Vite (@vitejs/plugin-react), Vitest automatically reuses that setup.
+* Fast feedback: Watch mode only re-runs tests tied to the component or utility files you changed.
+* Component & browser support: Works for standard unit/component tests in jsdom or happy-dom, and also supports Vitest Browser Mode if you want real browser rendering.
+________________
+
+
+User prompt: give me the basics for the experss in one response
+Response: Express.js is a minimal, fast web framework for Node.js used to build REST APIs and web servers.
+1. Setup & Installation
+Initialize a project and install Express (with "type": "module" in package.json for modern import syntax):
+npm init -y
+npm pkg set type=module
+npm install express
+
+2. Minimal Server (index.js)
+import express from 'express';
+
+const app = express();
+const PORT = 3000;
+
+// Built-in middleware to parse incoming JSON request bodies
+app.use(express.json());
+
+// Basic GET route
+app.get('/', (req, res) => {
+ res.send('Hello from Express!');
+});
+
+app.listen(PORT, () => {
+ console.log(`Server running at http://localhost:${PORT}`);
+});
+
+Run it with node index.js (or node --watch index.js for auto-restart on file changes).
+3. Routing (HTTP Methods & Parameters)
+Express maps HTTP methods (get, post, put, patch, delete) to URL paths:
+// Route parameter (:id) -> req.params.id
+app.get('/users/:id', (req, res) => {
+ res.json({ userId: req.params.id });
+});
+
+// Query string (?role=admin) -> req.query.role
+app.get('/search', (req, res) => {
+ res.json({ role: req.query.role });
+});
+
+// POST with JSON body -> req.body (requires app.use(express.json()))
+app.post('/users', (req, res) => {
+ const { name } = req.body;
+ res.status(201).json({ created: name });
+});
+
+4. Request & Response Cheat Sheet
+
+
+Object
+	Common Properties / Methods
+	Purpose
+	req
+	req.params, req.query, req.body, req.headers
+	Read URL params, query strings, JSON payloads, and headers
+	res
+	res.status(code), res.json(obj), res.send(data)
+	Set HTTP status code and send JSON or text responses
+	5. Middleware
+Middleware functions run between receiving a request and sending a response. They have access to (req, res, next) and must either end the response or call next() to pass control forward:
+// Custom logger middleware (runs on every request)
+app.use((req, res, next) => {
+ console.log(`${req.method} ${req.url}`);
+ next();
+});
+
+6. Modular Routers (express.Router)
+Split routes into separate files as your app grows:
+// routes/posts.js
+import { Router } from 'express';
+const router = Router();
+
+router.get('/', (req, res) => res.json([{ id: 1, title: 'First Post' }]));
+
+export default router;
+
+// index.js
+import postsRouter from './routes/posts.js';
+app.use('/posts', postsRouter); // Mounts at /posts
+
+7. Error-Handling Middleware
+Define error handlers last with four parameters (err, req, res, next):
+app.use((err, req, res, next) => {
+ console.error(err.stack);
+ res.status(500).json({ error: 'Something went wrong' });
+});
+
+________________
+
+
+User prompt: folder structuer and how to start the coding for the expess
+Response: A clean, scalable Express.js project separates your server entry point, application setup, routes, controllers (request handling), and services/models (business logic & data).
+1. Recommended Folder Structure
+my-express-app/
+├── src/
+│   ├── config/          # Environment variables & database connections
+│   │   └── env.js
+│   ├── controllers/     # Handle req/res and call services
+│   │   └── user.controller.js
+│   ├── middlewares/     # Auth, logging, validation, error handling
+│   │   └── error.middleware.js
+│   ├── routes/          # URL endpoints mapped to controllers
+│   │   ├── index.js
+│   │   └── user.routes.js
+│   ├── services/        # Core business logic & data access
+│   │   └── user.service.js
+│   ├── app.js           # Express app setup (middleware & routes)
+│   └── server.js        # Starts HTTP server (app.listen)
+├── tests/               # Vitest unit/API tests
+├── .env                 # Secrets & PORT (add to .gitignore)
+├── .gitignore
+└── package.json
+
+Splitting app.js and server.js makes testing with Vitest and Supertest easy because you can import app without binding to a network port.
+2. Step-by-Step Setup to Start Coding
+Step 1: Initialize the Project
+Create your project folder, set ES modules (type=module), and install Express:
+mkdir my-express-app && cd my-express-app
+npm init -y
+npm pkg set type=module
+npm install express
+
+Create the folder structure:
+mkdir -p src/{config,controllers,middlewares,routes,services} tests
+
+Step 2: Create a Service (src/services/user.service.js)
+Keep data and business logic separate from Express req/res objects:
+const users = [
+ { id: '1', name: 'Aarav' },
+ { id: '2', name: 'Maya' }
+];
+
+export const getAllUsers = () => users;
+
+export const createUser = (name) => {
+ const newUser = { id: String(users.length + 1), name };
+ users.push(newUser);
+ return newUser;
+};
+
+Step 3: Create a Controller (src/controllers/user.controller.js)
+Handle incoming HTTP requests, validate input, and send JSON responses:
+import * as userService from '../services/user.service.js';
+
+export const listUsers = (req, res) => {
+ const users = userService.getAllUsers();
+ res.json(users);
+};
+
+export const addUser = (req, res) => {
+ const { name } = req.body;
+ if (!name) {
+   return res.status(400).json({ error: 'Name is required' });
+ }
+ const user = userService.createUser(name);
+ res.status(201).json(user);
+};
+
+Step 4: Define Routes (src/routes/user.routes.js & src/routes/index.js)
+// src/routes/user.routes.js
+import { Router } from 'express';
+import { listUsers, addUser } from '../controllers/user.controller.js';
+
+const router = Router();
+
+router.get('/', listUsers);
+router.post('/', addUser);
+
+export default router;
+
+// src/routes/index.js
+import { Router } from 'express';
+import userRoutes from './user.routes.js';
+
+const router = Router();
+
+router.use('/users', userRoutes);
+
+export default router;
+
+Step 5: Add Global Error Middleware (src/middlewares/error.middleware.js)
+export const errorHandler = (err, req, res, next) => {
+ console.error(err.stack);
+ res.status(err.status || 500).json({
+   error: err.message || 'Internal Server Error'
+ });
+};
+
+Step 6: Configure the App (src/app.js) and Start Server (src/server.js)
+// src/app.js
+import express from 'express';
+import routes from './routes/index.js';
+import { errorHandler } from './middlewares/error.middleware.js';
+
+const app = express();
+
+app.use(express.json());
+
+app.get('/health', (req, res) => {
+ res.json({ status: 'ok' });
+});
+
+app.use('/api', routes);
+app.use(errorHandler);
+
+export default app;
+
+// src/server.js
+import app from './app.js';
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+ console.log(`Server running at http://localhost:${PORT}`);
+});
+
+Step 7: Add Scripts & Run
+Add start and dev scripts (Node 20+ includes built-in --watch and --env-file flags):
+npm pkg set scripts.start="node src/server.js" scripts.dev="node --watch src/server.js"
+npm run dev
+
+Test your endpoints in a second terminal:
+curl http://localhost:3000/api/users
+curl -X POST http://localhost:3000/api/users -H "Content-Type: application/json" -d '{"name":"Rohan"}'
+
+________________
+
+
+User prompt: explain import request from 'supertest'; import { describe, expect, it } from 'vitest'; import { createApp } from '../src/app.js'; describe('error handling', () => { it('returns a JSON 404 for an unknown route', async () => { const response = await request(createApp()).get('/api/missing'); expect(response.status).toBe(404); expect(response.body.error).toContain('Route not found'); }); it('returns 400 for malformed JSON', async () => { const response = await request(createApp()) .post('/api/health') .set('Content-Type', 'application/json') .send('{bad'); expect(response.status).toBe(400); }); });
+Response: This test suite uses Vitest and Supertest to verify that your Express application handles two common failure cases cleanly: missing routes (404) and invalid JSON bodies (400).
+Imports & Setup
+import request from 'supertest';
+import { describe, expect, it } from 'vitest';
+import { createApp } from '../src/app.js';
+
+* supertest (request): Sends fake HTTP requests directly to an Express app instance without starting a live TCP server on a port.
+* vitest (describe, it, expect): Structures the test suite (describe), defines individual test cases (it), and asserts results (expect).
+* createApp (../src/app.js): A factory function that returns a fresh Express app instance per test so state or middleware from one test does not leak into another.
+Test 1: Unknown Route (404)
+it('returns a JSON 404 for an unknown route', async () => {
+ const response = await request(createApp()).get('/api/missing');
+
+ expect(response.status).toBe(404);
+ expect(response.body.error).toContain('Route not found');
+});
+
+* Sends a GET request to /api/missing, which does not match any registered route.
+* Checks that the HTTP status code is 404.
+* Checks that the parsed JSON response body has an .error property containing the text 'Route not found' (confirming a JSON error response rather than Express's default HTML error page).
+Test 2: Malformed JSON (400)
+it('returns 400 for malformed JSON', async () => {
+ const response = await request(createApp())
+   .post('/api/health')
+   .set('Content-Type', 'application/json')
+   .send('{bad');
+
+ expect(response.status).toBe(400);
+});
+
+* Sends a POST request to /api/health with a Content-Type: application/json header and an invalid JSON string ('{bad').
+* When express.json() tries to parse '{bad', it throws a JSON syntax error, which Express's error-handling middleware should turn into a 400 Bad Request response.
+* Asserts that response.status is 400.
+What This Implies About src/app.js
+For both tests to pass, your app setup in src/app.js needs:
+1. app.use(express.json()) so malformed JSON triggers a parse error.
+2. A 404 catch-all handler after your routes that passes a 404 error (with 'Route not found' in its message) to the error handler.
+3. A 4-argument error middleware (err, req, res, next) that reads err.status / err.statusCode (which express.json() sets to 400 on syntax errors) and returns a JSON response.
+________________
+
+
+User prompt: should this be in th eproduction tset case?
+Response: Yes—keep tests like this in your automated test suite, as long as they test your actual application code (createApp()) and your test packages stay in devDependencies rather than production runtime dependencies.
+Why These belong in Your Test Suite
+* Regression protection: Both a JSON 404 for missing routes and a 400 for malformed JSON are core API contracts. Automated tests catch accidental changes to middleware order or error handlers before deployment.
+* No production runtime bloat: Install vitest and supertest with npm install -D vitest supertest (devDependencies). Your production server only runs node src/server.js and does not need the test runner installed at runtime.
+Two Practical Details to Check
+1. Test the real app factory: Import createApp from ../src/app.js rather than mocking your Express app, so you verify the real middleware chain and error handler.
+2. Check the HTTP method in the second test: The second test sends POST /api/health. If /api/health only defines app.get('/api/health', ...), a POST request may hit the 404 handler first instead of express.json(). Test malformed JSON against a route that accepts POST (such as POST /api/users) so express.json() actually parses the body.
+________________
+
+
+User prompt: help me with the express boiler plate minmal to start and to connect the database
+Response: Here is a minimal, production-friendly Express boilerplate wired up with a dedicated database connection module.
+1. Project Layout
+express-db-starter/
+├── src/
+│   ├── config/
+│   │   └── db.js        # Database connection setup
+│   ├── routes/
+│   │   └── health.js    # Sample route
+│   ├── app.js           # Express app & middleware
+│   └── server.js        # Connects DB & starts HTTP server
+├── .env                 # Environment variables (keep out of git)
+└── package.json
+
+2. Setup & Dependencies
+Initialize the project and install Express plus dotenv (for reading .env; Node 20.6+ also supports node --env-file=.env natively):
+mkdir express-db-starter && cd express-db-starter
+npm init -y
+npm pkg set type=module
+npm install express dotenv
+
+Install the driver/ODM for your chosen database—for example:
+* MongoDB (Mongoose): npm install mongoose
+* PostgreSQL (pg): npm install pg
+3. Core Boilerplate Files
+.env
+PORT=3000
+DATABASE_URL=mongodb://127.0.0.1:27017/express_starter
+
+src/config/db.js (Example with Mongoose; swap for your DB client)
+import mongoose from 'mongoose';
+
+export async function connectDB() {
+ const uri = process.env.DATABASE_URL;
+ if (!uri) {
+   throw new Error('DATABASE_URL is not defined in .env');
+ }
+
+ await mongoose.connect(uri);
+ console.log('Database connected');
+}
+
+src/routes/health.js
+import { Router } from 'express';
+
+const router = Router();
+
+router.get('/', (req, res) => {
+ res.json({ status: 'ok' });
+});
+
+export default router;
+
+src/app.js
+import express from 'express';
+import healthRouter from './routes/health.js';
+
+const app = express();
+
+app.use(express.json());
+app.use('/api/health', healthRouter);
+
+// Basic fallback error handler
+app.use((err, req, res, next) => {
+ console.error(err);
+ res.status(err.status || 500).json({ error: err.message || 'Server error' });
+});
+
+export default app;
+
+src/server.js
+Connect to the database before accepting traffic so the app does not serve requests against a disconnected database:
+import 'dotenv/config';
+import app from './app.js';
+import { connectDB } from './config/db.js';
+
+const PORT = process.env.PORT || 3000;
+
+async function startServer() {
+ try {
+   await connectDB();
+   app.listen(PORT, () => {
+     console.log(`Server listening on http://localhost:${PORT}`);
+   });
+ } catch (err) {
+   console.error('Failed to start server:', err);
+   process.exit(1);
+ }
+}
+
+startServer();
+
+4. Run It
+Add scripts and start in watch mode:
+npm pkg set scripts.start="node src/server.js" scripts.dev="node --watch src/server.js"
+npm run dev
+
+Which database are you planning to use (such as PostgreSQL, MongoDB, or MySQL), and do you prefer raw SQL/driver queries or an ORM/ODM?
+________________
+
+
+User prompt: bro can i use prisma? instead of this
+Response: Yes—Prisma is a great fit with Express, especially if you want type-safe database queries, schema migrations, and clean data modeling instead of raw SQL or Mongoose.
+Here is a minimal Express + Prisma starter (using PostgreSQL as the example; swap the adapter/provider if you use MySQL or SQLite).
+1. Project Layout
+express-prisma-starter/
+├── prisma/
+│   └── schema.prisma    # Database models & generator config
+├── src/
+│   ├── config/
+│   │   └── db.js        # PrismaClient instance + connect/disconnect helpers
+│   ├── routes/
+│   │   └── users.js     # Sample CRUD route using Prisma
+│   ├── app.js           # Express app & middleware
+│   └── server.js        # Connects DB & starts HTTP server
+├── prisma.config.ts     # Prisma CLI config (datasource URL)
+├── .env                 # DATABASE_URL & PORT
+└── package.json
+
+2. Install & Initialize
+Create the project, enable ES modules ("type": "module"), and install Express, Prisma Client, the PostgreSQL driver/adapter, and the Prisma CLI:
+mkdir express-prisma-starter && cd express-prisma-starter
+npm init -y
+npm pkg set type=module
+npm install express dotenv @prisma/client @prisma/adapter-pg pg
+npm install -D prisma
+npx prisma init
+
+3. Configure Prisma & Database
+.env
+PORT=3000
+DATABASE_URL="postgresql://user:password@localhost:5432/express_prisma?schema=public"
+
+prisma.config.ts
+In modern Prisma setups, the CLI reads your connection URL from prisma.config.ts:
+import 'dotenv/config';
+import { defineConfig, env } from 'prisma/config';
+
+export default defineConfig({
+ schema: 'prisma/schema.prisma',
+ datasource: {
+   url: env('DATABASE_URL'),
+ },
+});
+
+prisma/schema.prisma
+Define your provider, generated client output path, and a User model:
+generator client {
+ provider = "prisma-client-js"
+ output   = "../src/generated/prisma"
+}
+
+datasource db {
+ provider = "postgresql"
+}
+
+model User {
+ id    Int     @id @default(autoincrement())
+ email String  @unique
+ name  String?
+}
+
+Create the table in your database and generate the client:
+npx prisma migrate dev --name init
+npx prisma generate
+
+4. Express Boilerplate Files
+src/config/db.js
+Instantiate PrismaClient with a driver adapter and reuse a single instance across your app:
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/client.js';
+
+const adapter = new PrismaPg({
+ connectionString: process.env.DATABASE_URL,
+});
+
+export const prisma = new PrismaClient({ adapter });
+
+export async function connectDB() {
+ await prisma.$connect();
+ console.log('Database connected via Prisma');
+}
+
+src/routes/users.js
+import { Router } from 'express';
+import { prisma } from '../config/db.js';
+
+const router = Router();
+
+router.get('/', async (req, res, next) => {
+ try {
+   const users = await prisma.user.findMany();
+   res.json(users);
+ } catch (err) {
+   next(err);
+ }
+});
+
+router.post('/', async (req, res, next) => {
+ try {
+   const { email, name } = req.body;
+   const user = await prisma.user.create({
+     data: { email, name },
+   });
+   res.status(201).json(user);
+ } catch (err) {
+   next(err);
+ }
+});
+
+export default router;
+
+src/app.js
+import express from 'express';
+import usersRouter from './routes/users.js';
+
+const app = express();
+
+app.use(express.json());
+
+app.get('/api/health', (req, res) => {
+ res.json({ status: 'ok' });
+});
+
+app.use('/api/users', usersRouter);
+
+app.use((err, req, res, next) => {
+ console.error(err);
+ res.status(err.status || 500).json({ error: err.message || 'Server error' });
+});
+
+export default app;
+
+src/server.js
+import 'dotenv/config';
+import app from './app.js';
+import { connectDB } from './config/db.js';
+
+const PORT = process.env.PORT || 3000;
+
+async function startServer() {
+ try {
+   await connectDB();
+   app.listen(PORT, () => {
+     console.log(`Server running on http://localhost:${PORT}`);
+   });
+ } catch (err) {
+   console.error('Failed to start server:', err);
+   process.exit(1);
+ }
+}
+
+startServer();
+
+5. Run It
+npm pkg set scripts.start="node src/server.js" scripts.dev="node --watch src/server.js"
+npm run dev
+
+Which database are you using (PostgreSQL, MySQL, SQLite, or MongoDB), and are you writing plain JavaScript or TypeScript?
+Sources
+1. Prisma | NestJS - A progressive Node.js framework
+2. Introduction to Prisma Client (Prisma ORM v7) | Prisma Documentation
+3. How to Setup Prisma v7 with PostgreSQL in Node.js (2026) - Medium
+________________
+
+
+User prompt: give me the docker compose file for the postgrel , make changes to the code and give me, we are creating a event booking system
+Response: Here is a docker-compose.yml for PostgreSQL plus an updated Express + Prisma boilerplate tailored for an event booking system (Event and Booking models, ticket availability check, and atomic booking creation).
+1. Docker Compose (docker-compose.yml)
+services:
+ postgres:
+   image: postgres:17-alpine
+   container_name: event_booking_db
+   restart: unless-stopped
+   environment:
+     POSTGRES_USER: event_user
+     POSTGRES_PASSWORD: event_password
+     POSTGRES_DB: event_booking
+   ports:
+     - "5432:5432"
+   volumes:
+     - pgdata:/var/lib/postgresql/data
+   healthcheck:
+     test: ["CMD-SHELL", "pg_isready -U 
+
+{POSTGRES_DB}"]
+     interval: 5s
+     timeout: 5s
+     retries: 10
+     start_period: 10s
+
+volumes:
+ pgdata:
+
+Start PostgreSQL:
+docker compose up -d
+
+2. Project Layout
+event-booking-api/
+├── prisma/
+│   └── schema.prisma       # Event & Booking models
+├── src/
+│   ├── config/
+│   │   └── db.js           # PrismaClient + @prisma/adapter-pg
+│   ├── routes/
+│   │   ├── events.js       # List/create events
+│   │   └── bookings.js     # Create/list bookings safely
+│   ├── app.js              # Express app, JSON parser & error handler
+│   └── server.js           # DB connection check & HTTP server start
+├── docker-compose.yml
+├── prisma.config.ts
+├── .env
+└── package.json
+
+3. Setup & Prisma Configuration
+.env
+PORT=3000
+DATABASE_URL="postgresql://event_user:event_password@localhost:5432/event_booking?schema=public"
+
+Install Dependencies
+npm init -y
+npm pkg set type=module
+npm install express dotenv @prisma/client @prisma/adapter-pg pg
+npm install -D prisma
+
+prisma.config.ts
+import 'dotenv/config';
+import { defineConfig, env } from 'prisma/config';
+
+export default defineConfig({
+ schema: 'prisma/schema.prisma',
+ datasource: {
+   url: env('DATABASE_URL'),
+ },
+});
+
+prisma/schema.prisma
+generator client {
+ provider = "prisma-client-js"
+ output   = "../src/generated/prisma"
+}
+
+datasource db {
+ provider = "postgresql"
+}
+
+model Event {
+ id             Int       @id @default(autoincrement())
+ title          String
+ venue          String
+ startsAt       DateTime
+ totalSeats     Int
+ availableSeats Int
+ createdAt      DateTime  @default(now())
+ bookings       Booking[]
+}
+
+model Booking {
+ id            Int      @id @default(autoincrement())
+ eventId       Int
+ attendeeName  String
+ attendeeEmail String
+ seatsBooked   Int
+ createdAt     DateTime @default(now())
+ event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+Run the initial migration and generate Prisma Client:
+npx prisma migrate dev --name init
+npx prisma generate
+
+4. Application Code
+src/config/db.js
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/client.js';
+
+const adapter = new PrismaPg({
+ connectionString: process.env.DATABASE_URL,
+});
+
+export const prisma = new PrismaClient({ adapter });
+
+export async function connectDB() {
+ await prisma.$connect();
+ console.log('Connected to PostgreSQL via Prisma');
+}
+
+src/routes/events.js
+import { Router } from 'express';
+import { prisma } from '../config/db.js';
+
+const router = Router();
+
+// GET /api/events - List all events
+router.get('/', async (req, res, next) => {
+ try {
+   const events = await prisma.event.findMany({
+     orderBy: { startsAt: 'asc' },
+   });
+   res.json(events);
+ } catch (err) {
+   next(err);
+ }
+});
+
+// POST /api/events - Create a new event
+router.post('/', async (req, res, next) => {
+ try {
+   const { title, venue, startsAt, totalSeats } = req.body;
+   const seats = Number(totalSeats);
+
+   if (!title || !venue || !startsAt || !Number.isInteger(seats) || seats <= 0) {
+     return res.status(400).json({ error: 'Invalid event payload' });
+   }
+
+   const event = await prisma.event.create({
+     data: {
+       title,
+       venue,
+       startsAt: new Date(startsAt),
+       totalSeats: seats,
+       availableSeats: seats,
+     },
+   });
+
+   res.status(201).json(event);
+ } catch (err) {
+   next(err);
+ }
+});
+
+export default router;
+
+src/routes/bookings.js
+Uses a transaction + conditional seat decrement so two simultaneous requests cannot overbook the last seats:
+import { Router } from 'express';
+import { prisma } from '../config/db.js';
+
+const router = Router();
+
+// GET /api/bookings - List bookings with event details
+router.get('/', async (req, res, next) => {
+ try {
+   const bookings = await prisma.booking.findMany({
+     include: { event: true },
+     orderBy: { createdAt: 'desc' },
+   });
+   res.json(bookings);
+ } catch (err) {
+   next(err);
+ }
+});
+
+// POST /api/bookings - Book seats atomically
+router.post('/', async (req, res, next) => {
+ try {
+   const { eventId, attendeeName, attendeeEmail, seatsBooked } = req.body;
+   const seats = Number(seatsBooked);
+
+   if (!eventId || !attendeeName || !attendeeEmail || !Number.isInteger(seats) || seats <= 0) {
+     return res.status(400).json({ error: 'Invalid booking payload' });
+   }
+
+   const booking = await prisma.$transaction(async (tx) => {
+     const updated = await tx.event.updateMany({
+       where: {
+         id: Number(eventId),
+         availableSeats: { gte: seats },
+       },
+       data: {
+         availableSeats: { decrement: seats },
+       },
+     });
+
+     if (updated.count === 0) {
+       const error = new Error('Event not found or not enough seats available');
+       error.status = 409;
+       throw error;
+     }
+
+     return tx.booking.create({
+       data: {
+         eventId: Number(eventId),
+         attendeeName,
+         attendeeEmail,
+         seatsBooked: seats,
+       },
+     });
+   });
+
+   res.status(201).json(booking);
+ } catch (err) {
+   next(err);
+ }
+});
+
+export default router;
+
+src/app.js
+import express from 'express';
+import eventsRouter from './routes/events.js';
+import bookingsRouter from './routes/bookings.js';
+
+const app = express();
+
+app.use(express.json());
+
+app.get('/api/health', (req, res) => {
+ res.json({ status: 'ok' });
+});
+
+app.use('/api/events', eventsRouter);
+app.use('/api/bookings', bookingsRouter);
+
+// Handles malformed JSON (SyntaxError with status 400) and custom errors
+app.use((err, req, res, next) => {
+ const status = err.status || err.statusCode || (err instanceof SyntaxError ? 400 : 500);
+ if (status >= 500) {
+   console.error(err);
+ }
+ res.status(status).json({
+   error: err.message || 'Internal Server Error',
+ });
+});
+
+export default app;
+
+src/server.js
+import 'dotenv/config';
+import app from './app.js';
+import { connectDB } from './config/db.js';
+
+const PORT = process.env.PORT || 3000;
+
+async function startServer() {
+ try {
+   await connectDB();
+   app.listen(PORT, () => {
+     console.log(`Event booking server running at http://localhost:${PORT}`);
+   });
+ } catch (err) {
+   console.error('Failed to start server:', err);
+   process.exit(1);
+ }
+}
+
+startServer();
+
+5. Run & Quick Smoke Test
+npm pkg set scripts.start="node src/server.js" scripts.dev="node --watch src/server.js"
+npm run dev
+
+Create an event and book seats:
+curl -X POST http://localhost:3000/api/events \
+ -H "Content-Type: application/json" \
+ -d '{"title":"Tech Meetup","venue":"Kochi Hub","startsAt":"2026-12-20T18:00:00.000Z","totalSeats":50}'
+
+curl -X POST http://localhost:3000/api/bookings \
+ -H "Content-Type: application/json" \
+ -d '{"eventId":1,"attendeeName":"Ananya","attendeeEmail":"ananya@example.com","seatsBooked":2}'
+
+________________
+
+
+User prompt: bro i need standard boilerplate code which supports the actual folderstructure. btw i need the update prisma schema Every event must have a unique ID, event code, name, venue, category (e.g., concert, conference, sports, theatre), date and time, ticket price, and number of seats available. and these are the endpoints API Endpoints: - Auth: POST /api/auth/register, POST /api/auth/login - Events (Protected): - POST /api/events: Add a new event (Admin only). - GET /api/events: View a list of all upcoming events. - GET /api/events/search: Search for events by name, venue, category, date range, or price range. - PUT /api/events/:id: Update an event's details (Admin only). - DELETE /api/events/:id: Delete an event (Admin only). - Bookings (Protected): - POST /api/events/:id/book: Book tickets for an event. The request body carries the number of tickets, e.g. { "tickets": 2 }, and seats available decrease by that amount. - POST /api/events/:id/add-seats: Add seats to an event, e.g. { "seats": 50 } (Admin only). - GET /api/bookings/me: View the logged-in user's bookings. - POST /api/bookings/:id/cancel: Cancel a booking (only the user who made it).
+Response: Here is a clean, layered Express + Prisma + PostgreSQL boilerplate structured around a standard src/ layout (config, middlewares, routes, controllers, services) with JWT authentication, role-based access (USER vs. ADMIN), event search/CRUD, and atomic ticket booking/cancellation.
+1. Folder Structure
+event-booking-api/
+├── prisma/
+│   └── schema.prisma
+├── src/
+│   ├── config/
+│   │   ├── db.js
+│   │   └── env.js
+│   ├── middlewares/
+│   │   ├── auth.middleware.js
+│   │   └── error.middleware.js
+│   ├── routes/
+│   │   ├── index.js
+│   │   ├── auth.routes.js
+│   │   ├── event.routes.js
+│   │   └── booking.routes.js
+│   ├── controllers/
+│   │   ├── auth.controller.js
+│   │   ├── event.controller.js
+│   │   └── booking.controller.js
+│   ├── services/
+│   │   ├── auth.service.js
+│   │   ├── event.service.js
+│   │   └── booking.service.js
+│   ├── app.js
+│   └── server.js
+├── docker-compose.yml
+├── prisma.config.ts
+├── .env
+└── package.json
+
+2. Setup & Configuration
+Install Dependencies
+npm init -y
+npm pkg set type=module
+npm install express dotenv jsonwebtoken bcryptjs @prisma/client @prisma/adapter-pg pg
+npm install -D prisma
+
+.env
+PORT=3000
+NODE_ENV=development
+DATABASE_URL="postgresql://event_user:event_password@localhost:5432/event_booking?schema=public"
+JWT_SECRET="replace-with-a-strong-random-secret"
+JWT_EXPIRES_IN="7d"
+
+prisma.config.ts
+import 'dotenv/config';
+import { defineConfig, env } from 'prisma/config';
+
+export default defineConfig({
+ schema: 'prisma/schema.prisma',
+ datasource: {
+   url: env('DATABASE_URL'),
+ },
+});
+
+prisma/schema.prisma
+generator client {
+ provider = "prisma-client-js"
+ output   = "../src/generated/prisma"
+}
+
+datasource db {
+ provider = "postgresql"
+}
+
+enum Role {
+ USER
+ ADMIN
+}
+
+enum BookingStatus {
+ CONFIRMED
+ CANCELLED
+}
+
+model User {
+ id           Int       @id @default(autoincrement())
+ name         String
+ email        String    @unique
+ passwordHash String
+ role         Role      @default(USER)
+ createdAt    DateTime  @default(now())
+ updatedAt    DateTime  @updatedAt
+ bookings     Booking[]
+}
+
+model Event {
+ id             Int       @id @default(autoincrement())
+ eventCode      String    @unique
+ name           String
+ venue          String
+ category       String
+ dateTime       DateTime
+ ticketPrice    Decimal   @db.Decimal(10, 2)
+ seatsAvailable Int
+ createdAt      DateTime  @default(now())
+ updatedAt      DateTime  @updatedAt
+ bookings       Booking[]
+
+ @@index([dateTime])
+ @@index([category])
+ @@index([venue])
+}
+
+model Booking {
+ id         Int           @id @default(autoincrement())
+ userId     Int
+ eventId    Int
+ tickets    Int
+ totalPrice Decimal       @db.Decimal(10, 2)
+ status     BookingStatus @default(CONFIRMED)
+ createdAt  DateTime      @default(now())
+ updatedAt  DateTime      @updatedAt
+ user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+ event      Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+ @@index([userId])
+ @@index([eventId])
+}
+
+Push/migrate schema and generate Prisma Client (with docker compose up -d running):
+npx prisma migrate dev --name init
+npx prisma generate
+
+3. Config & Middlewares
+src/config/env.js
+import 'dotenv/config';
+
+export const env = {
+ port: Number(process.env.PORT) || 3000,
+ nodeEnv: process.env.NODE_ENV || 'development',
+ databaseUrl: process.env.DATABASE_URL,
+ jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-in-prod',
+ jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+};
+
+if (!env.databaseUrl) {
+ throw new Error('DATABASE_URL is required');
+}
+
+src/config/db.js
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/client.js';
+import { env } from './env.js';
+
+const adapter = new PrismaPg({
+ connectionString: env.databaseUrl,
+});
+
+export const prisma = new PrismaClient({ adapter });
+
+export async function connectDB() {
+ await prisma.$connect();
+ console.log('Connected to PostgreSQL via Prisma');
+}
+
+src/middlewares/auth.middleware.js
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env.js';
+import { prisma } from '../config/db.js';
+
+export async function authenticate(req, res, next) {
+ try {
+   const authHeader = req.headers.authorization;
+   if (!authHeader || !authHeader.startsWith('Bearer ')) {
+     return res.status(401).json({ error: 'Authentication token required' });
+   }
+
+   const token = authHeader.split(' ')[1];
+   const payload = jwt.verify(token, env.jwtSecret);
+
+   const user = await prisma.user.findUnique({
+     where: { id: Number(payload.sub) },
+     select: { id: true, name: true, email: true, role: true },
+   });
+
+   if (!user) {
+     return res.status(401).json({ error: 'Invalid or expired token' });
+   }
+
+   req.user = user;
+   next();
+ } catch (err) {
+   return res.status(401).json({ error: 'Invalid or expired token' });
+ }
+}
+
+export function authorizeAdmin(req, res, next) {
+ if (!req.user || req.user.role !== 'ADMIN') {
+   return res.status(403).json({ error: 'Admin access required' });
+ }
+ next();
+}
+
+src/middlewares/error.middleware.js
+export function notFoundHandler(req, res, next) {
+ const err = new Error(`Route not found: ${req.method} ${req.originalUrl}`);
+ err.status = 404;
+ next(err);
+}
+
+export function errorHandler(err, req, res, next) {
+ let status = err.status || err.statusCode || (err instanceof SyntaxError ? 400 : 500);
+ let message = err.message || 'Internal Server Error';
+
+ // Common Prisma error codes
+ if (err.code === 'P2002') {
+   status = 409;
+   message = 'A record with that unique value already exists';
+ } else if (err.code === 'P2025') {
+   status = 404;
+   message = 'Requested record not found';
+ }
+
+ if (status >= 500) {
+   console.error(err);
+ }
+
+ res.status(status).json({ error: message });
+}
+
+4. Services
+src/services/auth.service.js
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { prisma } from '../config/db.js';
+import { env } from '../config/env.js';
+
+function signToken(user) {
+ return jwt.sign({ role: user.role }, env.jwtSecret, {
+   subject: String(user.id),
+   expiresIn: env.jwtExpiresIn,
+ });
+}
+
+export async function registerUser({ name, email, password, role }) {
+ const existing = await prisma.user.findUnique({ where: { email } });
+ if (existing) {
+   const err = new Error('Email is already registered');
+   err.status = 409;
+   throw err;
+ }
+
+ const passwordHash = await bcrypt.hash(password, 10);
+ const user = await prisma.user.create({
+   data: {
+     name: name.trim(),
+     email: email.trim().toLowerCase(),
+     passwordHash,
+     role: role === 'ADMIN' ? 'ADMIN' : 'USER',
+   },
+   select: { id: true, name: true, email: true, role: true, createdAt: true },
+ });
+
+ const token = signToken(user);
+ return { user, token };
+}
+
+export async function loginUser({ email, password }) {
+ const user = await prisma.user.findUnique({
+   where: { email: email.trim().toLowerCase() },
+ });
+
+ if (!user) {
+   const err = new Error('Invalid email or password');
+   err.status = 401;
+   throw err;
+ }
+
+ const isValid = await bcrypt.compare(password, user.passwordHash);
+ if (!isValid) {
+   const err = new Error('Invalid email or password');
+   err.status = 401;
+   throw err;
+ }
+
+ const token = signToken(user);
+ return {
+   user: { id: user.id, name: user.name, email: user.email, role: user.role },
+   token,
+ };
+}
+
+src/services/event.service.js
+import { prisma } from '../config/db.js';
+
+export async function createEvent(data) {
+ const parsedDate = new Date(data.dateTime);
+ if (Number.isNaN(parsedDate.getTime())) {
+   const err = new Error('Invalid dateTime');
+   err.status = 400;
+   throw err;
+ }
+
+ return prisma.event.create({
+   data: {
+     eventCode: data.eventCode.trim().toUpperCase(),
+     name: data.name.trim(),
+     venue: data.venue.trim(),
+     category: data.category.trim().toLowerCase(),
+     dateTime: parsedDate,
+     ticketPrice: Number(data.ticketPrice),
+     seatsAvailable: Number(data.seatsAvailable),
+   },
+ });
+}
+
+export async function getUpcomingEvents() {
+ return prisma.event.findMany({
+   where: {
+     dateTime: { gte: new Date() },
+   },
+   orderBy: { dateTime: 'asc' },
+ });
+}
+
+export async function searchEvents(query) {
+ const where = {};
+
+ if (query.name) {
+   where.name = { contains: String(query.name).trim(), mode: 'insensitive' };
+ }
+ if (query.venue) {
+   where.venue = { contains: String(query.venue).trim(), mode: 'insensitive' };
+ }
+ if (query.category) {
+   where.category = { equals: String(query.category).trim().toLowerCase(), mode: 'insensitive' };
+ }
+
+ if (query.startDate || query.endDate) {
+   where.dateTime = {};
+   if (query.startDate) {
+     const start = new Date(query.startDate);
+     if (Number.isNaN(start.getTime())) {
+       const err = new Error('Invalid startDate');
+       err.status = 400;
+       throw err;
+     }
+     where.dateTime.gte = start;
+   }
+   if (query.endDate) {
+     const end = new Date(query.endDate);
+     if (Number.isNaN(end.getTime())) {
+       const err = new Error('Invalid endDate');
+       err.status = 400;
+       throw err;
+     }
+     where.dateTime.lte = end;
+   }
+ }
+
+ if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+   where.ticketPrice = {};
+   if (query.minPrice !== undefined) {
+     where.ticketPrice.gte = Number(query.minPrice);
+   }
+   if (query.maxPrice !== undefined) {
+     where.ticketPrice.lte = Number(query.maxPrice);
+   }
+ }
+
+ return prisma.event.findMany({
+   where,
+   orderBy: { dateTime: 'asc' },
+ });
+}
+
+export async function updateEvent(id, data) {
+ const updateData = {};
+
+ if (data.eventCode !== undefined) updateData.eventCode = data.eventCode.trim().toUpperCase();
+ if (data.name !== undefined) updateData.name = data.name.trim();
+ if (data.venue !== undefined) updateData.venue = data.venue.trim();
+ if (data.category !== undefined) updateData.category = data.category.trim().toLowerCase();
+ if (data.ticketPrice !== undefined) updateData.ticketPrice = Number(data.ticketPrice);
+ if (data.seatsAvailable !== undefined) updateData.seatsAvailable = Number(data.seatsAvailable);
+
+ if (data.dateTime !== undefined) {
+   const parsedDate = new Date(data.dateTime);
+   if (Number.isNaN(parsedDate.getTime())) {
+     const err = new Error('Invalid dateTime');
+     err.status = 400;
+     throw err;
+   }
+   updateData.dateTime = parsedDate;
+ }
+
+ return prisma.event.update({
+   where: { id: Number(id) },
+   data: updateData,
+ });
+}
+
+export async function deleteEvent(id) {
+ return prisma.event.delete({
+   where: { id: Number(id) },
+ });
+}
+
+export async function addEventSeats(id, seatsToAdd) {
+ return prisma.event.update({
+   where: { id: Number(id) },
+   data: {
+     seatsAvailable: { increment: Number(seatsToAdd) },
+   },
+ });
+}
+
+src/services/booking.service.js
+import { prisma } from '../config/db.js';
+
+export async function bookEventTickets({ userId, eventId, tickets }) {
+ return prisma.$transaction(async (tx) => {
+   const event = await tx.event.findUnique({
+     where: { id: Number(eventId) },
+   });
+
+   if (!event) {
+     const err = new Error('Event not found');
+     err.status = 404;
+     throw err;
+   }
+
+   const updated = await tx.event.updateMany({
+     where: {
+       id: Number(eventId),
+       seatsAvailable: { gte: Number(tickets) },
+     },
+     data: {
+       seatsAvailable: { decrement: Number(tickets) },
+     },
+   });
+
+   if (updated.count === 0) {
+     const err = new Error('Not enough seats available');
+     err.status = 409;
+     throw err;
+   }
+
+   const totalPrice = Number(event.ticketPrice) * Number(tickets);
+
+   return tx.booking.create({
+     data: {
+       userId: Number(userId),
+       eventId: Number(eventId),
+       tickets: Number(tickets),
+       totalPrice,
+       status: 'CONFIRMED',
+     },
+     include: {
+       event: {
+         select: {
+           id: true,
+           eventCode: true,
+           name: true,
+           venue: true,
+           dateTime: true,
+           ticketPrice: true,
+         },
+       },
+     },
+   });
+ });
+}
+
+export async function getUserBookings(userId) {
+ return prisma.booking.findMany({
+   where: { userId: Number(userId) },
+   include: {
+     event: {
+       select: {
+         id: true,
+         eventCode: true,
+         name: true,
+         venue: true,
+         category: true,
+         dateTime: true,
+         ticketPrice: true,
+       },
+     },
+   },
+   orderBy: { createdAt: 'desc' },
+ });
+}
+
+export async function cancelBooking({ bookingId, userId }) {
+ return prisma.$transaction(async (tx) => {
+   const booking = await tx.booking.findUnique({
+     where: { id: Number(bookingId) },
+   });
+
+   if (!booking) {
+     const err = new Error('Booking not found');
+     err.status = 404;
+     throw err;
+   }
+
+   if (booking.userId !== Number(userId)) {
+     const err = new Error('You can only cancel your own bookings');
+     err.status = 403;
+     throw err;
+   }
+
+   if (booking.status === 'CANCELLED') {
+     const err = new Error('Booking is already cancelled');
+     err.status = 409;
+     throw err;
+   }
+
+   const cancelled = await tx.booking.update({
+     where: { id: booking.id },
+     data: { status: 'CANCELLED' },
+   });
+
+   await tx.event.update({
+     where: { id: booking.eventId },
+     data: {
+       seatsAvailable: { increment: booking.tickets },
+     },
+   });
+
+   return cancelled;
+ });
+}
+
+5. Controllers & Routes
+src/controllers/auth.controller.js
+import * as authService from '../services/auth.service.js';
+
+export async function register(req, res, next) {
+ try {
+   const { name, email, password, role } = req.body;
+   if (!name || !email || !password) {
+     return res.status(400).json({ error: 'name, email, and password are required' });
+   }
+   const result = await authService.registerUser({ name, email, password, role });
+   res.status(201).json(result);
+ } catch (err) {
+   next(err);
+ }
+}
+
+export async function login(req, res, next) {
+ try {
+   const { email, password } = req.body;
+   if (!email || !password) {
+     return res.status(400).json({ error: 'email and password are required' });
+   }
+   const result = await authService.loginUser({ email, password });
+   res.json(result);
+ } catch (err) {
+   next(err);
+ }
+}
+
+src/controllers/event.controller.js
+import * as eventService from '../services/event.service.js';
+
+export async function create(req, res, next) {
+ try {
+   const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable } = req.body;
+   if (
+     !eventCode ||
+     !name ||
+     !venue ||
+     !category ||
+     !dateTime ||
+     ticketPrice === undefined ||
+     seatsAvailable === undefined
+   ) {
+     return res.status(400).json({
+       error: 'eventCode, name, venue, category, dateTime, ticketPrice, and seatsAvailable are required',
+     });
+   }
+
+   const event = await eventService.createEvent(req.body);
+   res.status(201).json(event);
+ } catch (err) {
+   next(err);
+ }
+}
+
+export async function listUpcoming(req, res, next) {
+ try {
+   const events = await eventService.getUpcomingEvents();
+   res.json(events);
+ } catch (err) {
+   next(err);
+ }
+}
+
+export async function search(req, res, next) {
+ try {
+   const events = await eventService.searchEvents(req.query);
+   res.json(events);
+ } catch (err) {
+   next(err);
+ }
+}
+
+export async function update(req, res, next) {
+ try {
+   const event = await eventService.updateEvent(req.params.id, req.body);
+   res.json(event);
+ } catch (err) {
+   next(err);
+ }
+}
+
+export async function remove(req, res, next) {
+ try {
+   await eventService.deleteEvent(req.params.id);
+   res.status(204).send();
+ } catch (err) {
+   next(err);
+ }
+}
+
+export async function addSeats(req, res, next) {
+ try {
+   const seats = Number(req.body.seats);
+   if (!Number.isInteger(seats) || seats <= 0) {
+     return res.status(400).json({ error: 'seats must be a positive integer' });
+   }
+
+   const event = await eventService.addEventSeats(req.params.id, seats);
+   res.json(event);
+ } catch (err) {
+   next(err);
+ }
+}
+
+src/controllers/booking.controller.js
+import * as bookingService from '../services/booking.service.js';
+
+export async function bookTickets(req, res, next) {
+ try {
+   const tickets = Number(req.body.tickets);
+   if (!Number.isInteger(tickets) || tickets <= 0) {
+     return res.status(400).json({ error: 'tickets must be a positive integer' });
+   }
+
+   const booking = await bookingService.bookEventTickets({
+     userId: req.user.id,
+     eventId: req.params.id,
+     tickets,
+   });
+
+   res.status(201).json(booking);
+ } catch (err) {
+   next(err);
+ }
+}
+
+export async function myBookings(req, res, next) {
+ try {
+   const bookings = await bookingService.getUserBookings(req.user.id);
+   res.json(bookings);
+ } catch (err) {
+   next(err);
+ }
+}
+
+export async function cancel(req, res, next) {
+ try {
+   const booking = await bookingService.cancelBooking({
+     bookingId: req.params.id,
+     userId: req.user.id,
+   });
+   res.json(booking);
+ } catch (err) {
+   next(err);
+ }
+}
+
+src/routes/auth.routes.js
+import { Router } from 'express';
+import * as authController from '../controllers/auth.controller.js';
+
+const router = Router();
+
+router.post('/register', authController.register);
+router.post('/login', authController.login);
+
+export default router;
+
+src/routes/event.routes.js
+import { Router } from 'express';
+import * as eventController from '../controllers/event.controller.js';
+import * as bookingController from '../controllers/booking.controller.js';
+import { authenticate, authorizeAdmin } from '../middlewares/auth.middleware.js';
+
+const router = Router();
+
+// All event routes protected per specification
+router.use(authenticate);
+
+router.get('/search', eventController.search);
+router.get('/', eventController.listUpcoming);
+router.post('/', authorizeAdmin, eventController.create);
+router.put('/:id', authorizeAdmin, eventController.update);
+router.delete('/:id', authorizeAdmin, eventController.remove);
+router.post('/:id/add-seats', authorizeAdmin, eventController.addSeats);
+router.post('/:id/book', bookingController.bookTickets);
+
+export default router;
+
+src/routes/booking.routes.js
+import { Router } from 'express';
+import * as bookingController from '../controllers/booking.controller.js';
+import { authenticate } from '../middlewares/auth.middleware.js';
+
+const router = Router();
+
+router.use(authenticate);
+
+router.get('/me', bookingController.myBookings);
+router.post('/:id/cancel', bookingController.cancel);
+
+export default router;
+
+src/routes/index.js
+import { Router } from 'express';
+import authRoutes from './auth.routes.js';
+import eventRoutes from './event.routes.js';
+import bookingRoutes from './booking.routes.js';
+
+const router = Router();
+
+router.use('/auth', authRoutes);
+router.use('/events', eventRoutes);
+router.use('/bookings', bookingRoutes);
+
+export default router;
+
+6. App & Server Entrypoints
+src/app.js
+import express from 'express';
+import routes from './routes/index.js';
+import { notFoundHandler, errorHandler } from './middlewares/error.middleware.js';
+
+export function createApp() {
+ const app = express();
+
+ app.use(express.json());
+
+ app.get('/api/health', (req, res) => {
+   res.json({ status: 'ok' });
+ });
+
+ app.use('/api', routes);
+ app.use(notFoundHandler);
+ app.use(errorHandler);
+
+ return app;
+}
+
+export default createApp();
+
+src/server.js
+import { env } from './config/env.js';
+import { connectDB } from './config/db.js';
+import { createApp } from './app.js';
+
+async function startServer() {
+ try {
+   await connectDB();
+   const app = createApp();
+   app.listen(env.port, () => {
+     console.log(`Event booking server listening on http://localhost:${env.port}`);
+   });
+ } catch (err) {
+   console.error('Failed to start server:', err);
+   process.exit(1);
+ }
+}
+
+startServer();
+
+Add scripts and start:
+npm pkg set scripts.start="node src/server.js" scripts.dev="node --watch src/server.js"
+npm run dev
+
+________________
