@@ -82,9 +82,12 @@ describe('AdminPanelPage', () => {
 
     const adminHeading = screen.getByRole('heading', { name: /admin panel/i });
     expect(adminHeading).toBeInTheDocument();
-    expect(adminHeading.closest('div.sticky')?.className ?? '').toContain(
-      'top-0',
-    );
+    expect(adminHeading.closest('div.sticky')).toBeNull();
+    const headerRow = adminHeading.parentElement?.parentElement;
+    expect(headerRow?.className ?? '').not.toContain('backdrop-blur-xs');
+    expect(
+      headerRow?.contains(screen.getByRole('button', { name: /new event/i })),
+    ).toBe(true);
     expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
 
     const eventCards = screen.getAllByRole('article');
