@@ -217,7 +217,9 @@ describe('AppLayout', () => {
     expect(aside?.className).not.toContain('border-r');
     expect(aside?.className).not.toContain('border-b');
     expect(header.className).not.toContain('border-b');
-    expect(main.className).toContain('md:rounded-tl-3xl');
+    expect(main.className).toContain('rounded-tl-3xl');
+    expect(main.className).toContain('rounded-tr-3xl');
+    expect(main.className).toContain('border-x');
     expect(main.className).toContain('bg-canvas');
     expect(outletProbe.parentElement?.className ?? '').not.toContain(
       'rounded-3xl',
