@@ -1,13 +1,18 @@
 import type { PublicBookingWithEvent } from '../types/booking.types';
 import type { EventSearchFilters, PublicEvent } from '../types/event.types';
 
-/** Formats a string or numeric price into USD currency text (e.g., "$24.00"). */
+/** Formats a string or numeric price into Indian Rupee currency text (e.g., "₹24.00"). */
 export function formatCurrency(amount: string | number): string {
   const numeric = typeof amount === 'number' ? amount : Number(amount);
   if (!Number.isFinite(numeric)) {
-    return '$0.00';
+    return '₹0.00';
   }
-  return `$${numeric.toFixed(2)}`;
+  const sign = numeric < 0 ? '-' : '';
+  const formatted = Math.abs(numeric).toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `${sign}₹${formatted}`;
 }
 
 /** Formats an ISO date-time string into a readable local date and time, returning raw input if invalid. */

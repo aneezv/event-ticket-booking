@@ -482,7 +482,7 @@ export function AdminEventFormModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormInput
                 id="admin-event-price"
-                label="Ticket Price ($)"
+                label="Ticket Price (₹)"
                 type="number"
                 min="0"
                 step="0.01"

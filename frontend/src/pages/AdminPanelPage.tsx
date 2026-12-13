@@ -1,4 +1,12 @@
-import { CheckCircle2, Pencil, Plus, TicketPlus, Trash2 } from 'lucide-react';
+import {
+  Calendar,
+  CheckCircle2,
+  MapPin,
+  Pencil,
+  Plus,
+  TicketPlus,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { AddSeatsModal } from '../components/AddSeatsModal';
 import { AdminEventFormModal } from '../components/AdminEventFormModal';
@@ -222,15 +230,30 @@ export function AdminPanelPage() {
                 </div>
 
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5 min-w-0">
-                    <h2 className="text-lg font-semibold text-ink leading-snug">
+                  <div className="space-y-2.5 min-w-0">
+                    <h2 className="text-lg font-bold text-ink leading-snug line-clamp-2">
                       {event.name}
                     </h2>
-                    <p className="text-xs text-muted truncate">
-                      {formatEventDateTime(event.dateTime)} · {event.venue}
-                    </p>
-                    <p className="text-xs text-muted">
-                      <span className="font-semibold text-ink">
+                    <div className="space-y-1.5">
+                      <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink">
+                        <Calendar
+                          className="h-4 w-4 shrink-0 text-accent"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">
+                          {formatEventDateTime(event.dateTime)}
+                        </span>
+                      </div>
+                      <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
+                        <MapPin
+                          className="h-4 w-4 shrink-0 text-muted"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{event.venue}</span>
+                      </p>
+                    </div>
+                    <p className="text-sm text-muted">
+                      <span className="font-bold text-ink">
                         {formatCurrency(event.ticketPrice)}
                       </span>{' '}
                       ·{' '}

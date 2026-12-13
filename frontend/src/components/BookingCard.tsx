@@ -54,21 +54,32 @@ export function BookingCard({
 
       <div className="p-5 flex-1 flex flex-col justify-between gap-4">
         <div className="space-y-2.5">
-          <h2 className="text-lg font-semibold text-ink leading-snug">
+          <h2 className="text-lg font-bold text-ink leading-snug line-clamp-2">
             {booking.event.name}
           </h2>
 
-          <div className="space-y-1 text-xs text-muted">
-            <p className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{formatEventDateTime(booking.event.dateTime)}</span>
-            </p>
-            <p className="flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <div className="space-y-1.5">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink">
+              <Calendar
+                className="h-4 w-4 shrink-0 text-accent"
+                aria-hidden="true"
+              />
+              <span className="truncate">
+                {formatEventDateTime(booking.event.dateTime)}
+              </span>
+            </div>
+            <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
+              <MapPin
+                className="h-4 w-4 shrink-0 text-muted"
+                aria-hidden="true"
+              />
               <span className="truncate">{booking.event.venue}</span>
             </p>
-            <p className="flex items-center gap-1.5">
-              <Ticket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
+              <Ticket
+                className="h-4 w-4 shrink-0 text-muted"
+                aria-hidden="true"
+              />
               <span>{booking.tickets} ticket(s)</span>
             </p>
           </div>
@@ -76,10 +87,10 @@ export function BookingCard({
 
         <div className="mt-auto border-t border-border pt-3.5 flex items-center justify-between gap-3">
           <div>
-            <p className="text-base font-semibold text-ink">
+            <p className="text-lg font-bold text-ink">
               {formatCurrency(booking.totalPrice)}
             </p>
-            <p className="text-[11px] text-muted">
+            <p className="text-xs font-medium text-muted">
               Booked {formatEventDateTime(booking.bookedAt)}
             </p>
           </div>
