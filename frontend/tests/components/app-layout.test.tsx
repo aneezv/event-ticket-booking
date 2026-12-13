@@ -271,6 +271,10 @@ describe('AppLayout', () => {
     const main = screen.getByRole('main');
     const bodyRow = main.parentElement;
 
+    expect(shellRoot?.className ?? '').toContain('h-dvh');
+    expect(shellRoot?.className ?? '').toMatch(
+      /(?:^|\s)overflow-hidden(?:\s|$)/,
+    );
     expect(shellRoot?.className ?? '').toContain('md:h-screen');
     expect(shellRoot?.className ?? '').toContain('md:overflow-hidden');
     expect(header.className).toContain('shrink-0');
