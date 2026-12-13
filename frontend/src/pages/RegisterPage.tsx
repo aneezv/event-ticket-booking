@@ -31,8 +31,10 @@ export function RegisterPage() {
   const onSubmit = (values: RegisterFormValues) => {
     if (registerMutation.isPending) return;
     registerMutation.mutate(values, {
-      onSuccess: () => {
-        navigate('/events', { replace: true });
+      onSuccess: (auth) => {
+        navigate(auth.user.role === 'admin' ? '/admin' : '/events', {
+          replace: true,
+        });
       },
     });
   };

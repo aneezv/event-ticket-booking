@@ -45,7 +45,7 @@ export function MyBookingsPage() {
       />
 
       {bookingsQuery.isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((slot) => (
             <div
               key={slot}
@@ -64,7 +64,7 @@ export function MyBookingsPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {bookings.map((booking) => (
             <BookingCard
               key={booking.id}

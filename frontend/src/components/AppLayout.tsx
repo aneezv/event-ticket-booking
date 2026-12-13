@@ -1,11 +1,4 @@
-import {
-  Calendar,
-  ChevronDown,
-  LogOut,
-  Search,
-  ShieldCheck,
-  Ticket,
-} from 'lucide-react';
+import { Calendar, ChevronDown, LogOut, Search, Ticket } from 'lucide-react';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -156,45 +149,75 @@ export function AppLayout() {
   };
 
   const roleSubtitle = isAdmin ? 'Admin account' : 'Member account';
+  const homePath = isAdmin ? '/admin' : '/events';
 
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-surface bg-prestiva-shell text-ink flex flex-col">
-      <header className="shrink-0 sticky top-0 z-20 bg-surface/90 backdrop-blur-xs md:bg-transparent md:backdrop-blur-none flex flex-wrap md:flex-nowrap items-center justify-between gap-3 px-4 py-2.5 md:px-0 md:py-2.5">
-        <div className="md:w-64 shrink-0 md:px-5 flex items-center">
+      <header
+        className={
+          isAdmin
+            ? 'shrink-0 sticky top-0 z-20 bg-surface/90 backdrop-blur-xs md:bg-transparent md:backdrop-blur-none flex items-center justify-between gap-3 px-4 py-2.5 md:px-6 md:mx-4'
+            : 'shrink-0 sticky top-0 z-20 bg-surface/90 backdrop-blur-xs md:bg-transparent md:backdrop-blur-none flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 px-4 py-2.5 md:px-0 md:py-2.5'
+        }
+      >
+        <div
+          className={
+            isAdmin
+              ? 'shrink-0 flex items-center'
+              : 'order-1 md:w-64 shrink-0 md:px-5 flex items-center'
+          }
+        >
           <Link
-            to="/events"
-            className="inline-flex items-center px-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            to={homePath}
+            className="inline-flex items-center px-1 sm:px-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <img
               src="/images/eventpass-logo.png"
               alt="EventPass"
-              className="h-9 w-auto object-contain"
+              className="h-11 sm:h-12 md:h-14 w-auto object-contain"
             />
           </Link>
         </div>
 
-        <div className="flex-1 min-w-0 px-2 md:px-6 md:mr-4 flex items-center justify-between gap-3">
-          <div className="w-full flex flex-wrap items-center justify-between gap-3">
-            <form
-              role="search"
-              onSubmit={handleSearchSubmit}
-              className="relative flex-1 min-w-[200px] max-w-md"
-            >
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              />
-              <input
-                type="search"
-                aria-label="Search events"
-                value={searchInput}
-                onChange={handleSearchChange}
-                placeholder="Search events..."
-                className="w-full rounded-full border border-border bg-card py-2 pl-10 pr-4 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-            </form>
+        <div
+          className={
+            isAdmin
+              ? 'flex items-center justify-end gap-3'
+              : 'contents md:flex md:order-2 md:flex-1 md:min-w-0 md:px-6 md:mr-4 md:items-center md:justify-between md:gap-3'
+          }
+        >
+          <div
+            className={
+              isAdmin
+                ? 'flex items-center justify-end gap-3'
+                : 'contents md:flex md:w-full md:items-center md:justify-between md:gap-3'
+            }
+          >
+            {!isAdmin && (
+              <form
+                role="search"
+                onSubmit={handleSearchSubmit}
+                className="relative order-3 md:order-none w-full md:flex-1 md:min-w-[200px] md:max-w-md"
+              >
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                />
+                <input
+                  type="search"
+                  aria-label="Search events"
+                  value={searchInput}
+                  onChange={handleSearchChange}
+                  placeholder="Search events..."
+                  className="w-full rounded-full border border-border bg-card py-2 pl-10 pr-4 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                />
+              </form>
+            )}
 
-            <div ref={menuContainerRef} className="relative shrink-0">
+            <div
+              ref={menuContainerRef}
+              className="order-2 md:order-none relative shrink-0 ml-auto"
+            >
               <button
                 type="button"
                 aria-expanded={isUserMenuOpen}
@@ -208,7 +231,7 @@ export function AppLayout() {
                   {getUserInitials(user?.name)}
                 </span>
                 <span className="text-left leading-tight">
-                  <span className="block text-sm font-semibold text-ink max-w-[140px] truncate">
+                  <span className="block text-sm font-semibold text-ink max-w-[110px] sm:max-w-[140px] truncate">
                     {user?.name}
                   </span>{' '}
                   <span className="block text-[11px] text-muted">
@@ -246,41 +269,36 @@ export function AppLayout() {
       </header>
 
       <div className="flex-1 flex flex-col md:flex-row min-h-0">
-        <aside className="w-full md:w-64 shrink-0 md:overflow-y-auto px-5 pb-5 pt-2 flex flex-col gap-6">
-          <div className="space-y-4">
-            <div>
-              <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                Discover
-              </p>
-              <nav aria-label="Discover" className="space-y-1">
-                <NavLink to="/events" className={navLinkClassName}>
-                  <Calendar className="h-4 w-4" aria-hidden="true" />
-                  Events
-                </NavLink>
-                <NavLink to="/bookings" className={navLinkClassName}>
-                  <Ticket className="h-4 w-4" aria-hidden="true" />
-                  My Bookings
-                </NavLink>
-              </nav>
-            </div>
-
-            {isAdmin && (
+        {!isAdmin && (
+          <aside className="w-full md:w-64 shrink-0 md:overflow-y-auto px-4 pb-3 pt-1 md:px-5 md:pb-5 md:pt-2 flex flex-col gap-3 md:gap-6">
+            <div className="space-y-4">
               <div>
-                <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  Management
+                <p className="hidden md:block px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Discover
                 </p>
-                <nav aria-label="Management" className="space-y-1">
-                  <NavLink to="/admin" className={navLinkClassName}>
-                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    Admin Panel
+                <nav
+                  aria-label="Discover"
+                  className="flex flex-wrap gap-2 md:block md:space-y-1"
+                >
+                  <NavLink to="/events" className={navLinkClassName}>
+                    <Calendar className="h-4 w-4" aria-hidden="true" />
+                    Events
+                  </NavLink>
+                  <NavLink to="/bookings" className={navLinkClassName}>
+                    <Ticket className="h-4 w-4" aria-hidden="true" />
+                    My Bookings
                   </NavLink>
                 </nav>
               </div>
-            )}
-          </div>
-        </aside>
+            </div>
+          </aside>
+        )}
 
-        <main className="flex-1 min-h-0 mx-2 md:mx-0 md:mr-4 bg-canvas bg-prestiva-canvas rounded-tl-3xl rounded-tr-3xl border-t border-x border-border/70 px-4 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-6 overflow-y-auto">
+        <main
+          className={`flex-1 min-h-0 ${
+            isAdmin ? 'mx-2 md:mx-4' : 'mx-2 md:mx-0 md:mr-4'
+          } bg-canvas bg-prestiva-canvas rounded-tl-3xl rounded-tr-3xl border-t border-x border-border/70 px-4 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-6 overflow-y-auto`}
+        >
           <div className="w-full">
             <Outlet />
           </div>

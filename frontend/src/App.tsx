@@ -11,8 +11,24 @@ import { MyBookingsPage } from './pages/MyBookingsPage';
 import { RegisterPage } from './pages/RegisterPage';
 
 function PublicOnlyRoute() {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <Navigate to="/events" replace /> : <Outlet />;
+  const { isAuthenticated, isAdmin } = useAuth();
+  if (!isAuthenticated) {
+    return <Outlet />;
+  }
+  return <Navigate to={isAdmin ? '/admin' : '/events'} replace />;
+}
+
+function UserOnlyRoute() {
+  const { isAdmin } = useAuth();
+  return isAdmin ? <Navigate to="/admin" replace /> : <Outlet />;
+}
+
+function RoleHomeRedirect() {
+  const { isAuthenticated, isAdmin } = useAuth();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  return <Navigate to={isAdmin ? '/admin' : '/events'} replace />;
 }
 
 export function AppRoutes() {
@@ -25,17 +41,19 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<Navigate to="/events" replace />} />
-          <Route path="/events" element={<EventsDashboardPage />} />
-          <Route path="/events/:id" element={<EventDetailPage />} />
-          <Route path="/bookings" element={<MyBookingsPage />} />
+          <Route path="/" element={<RoleHomeRedirect />} />
+          <Route element={<UserOnlyRoute />}>
+            <Route path="/events" element={<EventsDashboardPage />} />
+            <Route path="/events/:id" element={<EventDetailPage />} />
+            <Route path="/bookings" element={<MyBookingsPage />} />
+          </Route>
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminPanelPage />} />
           </Route>
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/events" replace />} />
+      <Route path="*" element={<RoleHomeRedirect />} />
     </Routes>
   );
 }

@@ -53,8 +53,8 @@ export function EventDetailPage() {
   if (eventQuery.isLoading) {
     return (
       <div className="space-y-6">
-        <div className="h-64 sm:h-80 rounded-3xl border border-border bg-surface animate-pulse" />
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8">
+        <div className="h-56 sm:h-72 lg:h-80 rounded-3xl border border-border bg-surface animate-pulse" />
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 lg:gap-8">
           <div className="h-64 rounded-3xl border border-border bg-surface animate-pulse" />
           <div className="h-72 rounded-3xl border border-border bg-surface animate-pulse" />
         </div>
@@ -136,8 +136,8 @@ export function EventDetailPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="relative h-64 sm:h-80 -mx-4 -mt-3 sm:-mx-6 sm:-mt-4 rounded-none overflow-hidden bg-surface">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="relative h-56 sm:h-72 lg:h-80 -mx-4 -mt-3 sm:-mx-6 sm:-mt-4 rounded-none overflow-hidden bg-surface">
         <img
           src={resolveEventImageUrl(event.imageUrl, event.category)}
           alt={event.name}
@@ -156,7 +156,7 @@ export function EventDetailPage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 lg:gap-8 items-start">
         <div className="space-y-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">

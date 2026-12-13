@@ -30,8 +30,10 @@ export function LoginPage() {
   const onSubmit = (values: LoginFormValues) => {
     if (loginMutation.isPending) return;
     loginMutation.mutate(values, {
-      onSuccess: () => {
-        navigate('/events', { replace: true });
+      onSuccess: (auth) => {
+        navigate(auth.user.role === 'admin' ? '/admin' : '/events', {
+          replace: true,
+        });
       },
     });
   };
