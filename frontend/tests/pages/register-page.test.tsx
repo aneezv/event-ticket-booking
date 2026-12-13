@@ -22,6 +22,11 @@ describe('RegisterPage', () => {
     renderWithProviders(<App />, { initialEntries: ['/register'] });
 
     expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.getByAltText('EventPass')).toHaveAttribute(
+      'src',
+      '/images/eventpass-logo.png',
+    );
+    expect(screen.getByText(/join eventpass/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/email/i), 'bad-email');
     await user.type(screen.getByLabelText(/^password$/i), 'short');

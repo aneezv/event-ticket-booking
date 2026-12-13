@@ -68,11 +68,16 @@ function renderAppLayout({
 }
 
 describe('AppLayout', () => {
-  it('renders Prestiva brand link to /events, Discover links, and hides Admin Panel for non-admin users', () => {
+  it('renders EventPass brand logo link to /events, Discover links, and hides Admin Panel for non-admin users', () => {
     renderAppLayout({ user: memberUser });
 
-    const brandLink = screen.getByRole('link', { name: /prestiva/i });
+    const brandLink = screen.getByRole('link', { name: /eventpass/i });
     expect(brandLink).toHaveAttribute('href', '/events');
+    expect(screen.getByRole('img', { name: 'EventPass' })).toHaveAttribute(
+      'src',
+      '/images/eventpass-logo.png',
+    );
+    expect(screen.queryByText(/prestiva/i)).not.toBeInTheDocument();
 
     expect(
       screen.getByRole('navigation', { name: 'Discover' }),
@@ -230,9 +235,11 @@ describe('AppLayout', () => {
     expect(header.parentElement?.className ?? '').toContain(
       'bg-prestiva-shell',
     );
-    const brandLink = screen.getByRole('link', { name: /prestiva/i });
-    expect(brandLink.firstElementChild?.className ?? '').toContain(
-      'bg-prestiva-accent',
+    const brandLink = screen.getByRole('link', { name: /eventpass/i });
+    expect(brandLink).toHaveAttribute('href', '/events');
+    expect(screen.getByRole('img', { name: 'EventPass' })).toHaveAttribute(
+      'src',
+      '/images/eventpass-logo.png',
     );
     expect(outletProbe.parentElement?.className ?? '').not.toContain(
       'rounded-3xl',
