@@ -180,7 +180,10 @@ describe('BookingService', () => {
           findByUserIdWithEvent: vi
             .fn()
             .mockResolvedValue([
-              buildBookingWithEvent({ status: BookingStatus.CANCELLED }),
+              buildBookingWithEvent({
+                status: BookingStatus.CANCELLED,
+                event: buildEvent({ imageUrl: '/uploads/events/symphony.png' }),
+              }),
             ]),
         },
       );
@@ -206,6 +209,7 @@ describe('BookingService', () => {
             category: 'concert',
             dateTime: '2028-05-01T18:00:00.000Z',
             ticketPrice: '19.99',
+            imageUrl: '/uploads/events/symphony.png',
           },
         },
       ]);

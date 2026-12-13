@@ -26,6 +26,7 @@ const sampleBookings: PublicBookingWithEvent[] = [
       category: 'concert',
       dateTime: '2027-05-16T21:00:00.000Z',
       ticketPrice: '24.00',
+      imageUrl: '/uploads/events/golden-hour.png',
     },
   },
   {
@@ -44,6 +45,7 @@ const sampleBookings: PublicBookingWithEvent[] = [
       category: 'conference',
       dateTime: '2027-07-01T14:00:00.000Z',
       ticketPrice: '30.00',
+      imageUrl: null,
     },
   },
   {
@@ -62,6 +64,7 @@ const sampleBookings: PublicBookingWithEvent[] = [
       category: 'theatre',
       dateTime: '2020-01-01T19:00:00.000Z',
       ticketPrice: '30.00',
+      imageUrl: null,
     },
   },
 ];
@@ -124,7 +127,13 @@ describe('MyBookingsPage', () => {
     );
     expect(
       screen.getByRole('img', { name: 'Golden Hour Festival' }),
-    ).toHaveAttribute('src', '/images/categories/concert.svg');
+    ).toHaveAttribute(
+      'src',
+      'http://localhost:3000/uploads/events/golden-hour.png',
+    );
+    expect(
+      screen.getByRole('img', { name: 'Spring Design Summit' }),
+    ).toHaveAttribute('src', '/images/categories/conference.svg');
 
     const cancelButtons = screen.getAllByRole('button', { name: /^cancel$/i });
     expect(cancelButtons).toHaveLength(1);

@@ -39,6 +39,7 @@ describe('Bookings API integration (/api/events/:id/book & /api/bookings)', () =
     dateTime?: Date;
     ticketPrice?: string;
     seatsAvailable?: number;
+    imageUrl?: string | null;
   } = {}) => {
     const suffix = uniqueSuffix();
     const event = await prisma.event.create({
@@ -47,6 +48,7 @@ describe('Bookings API integration (/api/events/:id/book & /api/bookings)', () =
         name: `Booking Concert ${suffix}`,
         venue: 'City Arena',
         category: 'concert',
+        imageUrl: overrides.imageUrl ?? null,
         dateTime: overrides.dateTime ?? new Date(Date.now() + 86_400_000),
         ticketPrice: new Prisma.Decimal(overrides.ticketPrice ?? '29.99'),
         seatsAvailable: overrides.seatsAvailable ?? 10,
@@ -244,7 +246,11 @@ describe('Bookings API integration (/api/events/:id/book & /api/bookings)', () =
       const owner = await createTestUser();
       const other = await createTestUser();
       const eventA = await createTestEvent({ ticketPrice: '15.00', seatsAvailable: 10 });
-      const eventB = await createTestEvent({ ticketPrice: '25.00', seatsAvailable: 10 });
+      const eventB = await createTestEvent({
+        ticketPrice: '25.00',
+        seatsAvailable: 10,
+        imageUrl: '/uploads/events/booked-poster.png',
+      });
 
       const firstRes = await request(app)
         .post(`/api/events/${eventA.id}/book`)
@@ -280,7 +286,9 @@ describe('Bookings API integration (/api/events/:id/book & /api/bookings)', () =
         eventCode: eventB.eventCode,
         name: eventB.name,
         ticketPrice: '25.00',
+        imageUrl: '/uploads/events/booked-poster.png',
       });
+      expect(meRes.body.bookings[1].event.imageUrl).toBeNull();
     });
   });
 
