@@ -164,7 +164,7 @@ export function AppLayout() {
           className={
             isAdmin
               ? 'shrink-0 flex items-center'
-              : 'order-1 md:w-64 shrink-0 md:px-5 flex items-center'
+              : 'order-1 lg:w-64 shrink-0 md:pl-4 lg:px-5 flex items-center'
           }
         >
           <Link
@@ -268,17 +268,17 @@ export function AppLayout() {
         </div>
       </header>
 
-      <div className="flex-1 flex flex-col md:flex-row min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
         {!isAdmin && (
-          <aside className="w-full md:w-64 shrink-0 md:overflow-y-auto px-4 pb-3 pt-1 md:px-5 md:pb-5 md:pt-2 flex flex-col gap-3 md:gap-6">
+          <aside className="order-2 lg:order-1 fixed bottom-0 inset-x-0 z-30 lg:static w-full lg:w-64 shrink-0 md:overflow-y-auto bg-surface/95 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none border-t border-t-border lg:border-t-0 px-4 py-2 lg:px-5 lg:pb-5 lg:pt-2 flex flex-col justify-center lg:justify-start gap-3 lg:gap-6">
             <div className="space-y-4">
               <div>
-                <p className="hidden md:block px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                <p className="hidden lg:block px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
                   Discover
                 </p>
                 <nav
                   aria-label="Discover"
-                  className="flex flex-wrap gap-2 md:block md:space-y-1"
+                  className="flex items-center justify-around sm:justify-center gap-2 lg:block lg:space-y-1"
                 >
                   <NavLink to="/events" className={navLinkClassName}>
                     <Calendar className="h-4 w-4" aria-hidden="true" />
@@ -296,8 +296,10 @@ export function AppLayout() {
 
         <main
           className={`flex-1 min-h-0 ${
-            isAdmin ? 'mx-2 md:mx-4' : 'mx-2 md:mx-0 md:mr-4'
-          } bg-canvas bg-prestiva-canvas rounded-tl-3xl rounded-tr-3xl border-t border-x border-border/70 px-4 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-6 overflow-y-auto`}
+            isAdmin
+              ? 'mx-2 md:mx-4 pb-5 sm:pb-6'
+              : 'mx-2 md:mx-4 lg:ml-0 md:mr-4 pb-24 lg:pb-6'
+          } bg-canvas bg-prestiva-canvas rounded-tl-3xl rounded-tr-3xl border-t border-x border-border/70 px-4 pt-3 sm:px-6 sm:pt-4 overflow-y-auto`}
         >
           <div className="w-full">
             <Outlet />
