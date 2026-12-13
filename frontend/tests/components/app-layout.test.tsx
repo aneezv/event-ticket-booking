@@ -225,6 +225,11 @@ describe('AppLayout', () => {
     expect(outletProbe.parentElement?.className ?? '').not.toContain(
       'border-border',
     );
+    expect(outletProbe.parentElement?.className ?? '').toContain('w-full');
+    expect(outletProbe.parentElement?.className ?? '').not.toContain(
+      'max-w-6xl',
+    );
+    expect(outletProbe.parentElement?.className ?? '').not.toContain('mx-auto');
   });
 
   it('pins sidebar and topbar in a viewport shell so scrolling only affects main content', () => {

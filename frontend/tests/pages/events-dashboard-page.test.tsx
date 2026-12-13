@@ -88,17 +88,24 @@ describe('EventsDashboardPage', () => {
       screen.queryByRole('button', { name: /reset filters/i }),
     ).not.toBeInTheDocument();
 
-    expect(
-      screen.getByRole('heading', { name: /browse categories/i }),
-    ).toBeInTheDocument();
+    const browseHeading = screen.getByRole('heading', {
+      name: /browse categories/i,
+    });
+    expect(browseHeading).toBeInTheDocument();
+    expect(browseHeading.className).toContain('text-xl');
+    expect(browseHeading.className).not.toContain('text-base');
 
     expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
     expect(screen.getByText('Sold Out Tech Expo')).toBeInTheDocument();
     expect(screen.getByText('Yesterday Theatre')).toBeInTheDocument();
 
-    expect(
-      screen.getByRole('heading', { level: 2, name: /all events/i }),
-    ).toBeInTheDocument();
+    const allEventsHeading = screen.getByRole('heading', {
+      level: 2,
+      name: /all events/i,
+    });
+    expect(allEventsHeading).toBeInTheDocument();
+    expect(allEventsHeading.className).toContain('text-xl');
+    expect(allEventsHeading.className).not.toContain('text-base');
     expect(screen.getByText('14 seats left')).toBeInTheDocument();
     expect(screen.getByText('Sold Out')).toBeInTheDocument();
     expect(screen.getByText('Event Started')).toBeInTheDocument();

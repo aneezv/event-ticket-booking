@@ -72,6 +72,10 @@ describe('EventDetailPage', () => {
       'src',
       'http://localhost:3000/uploads/events/golden-hour.png',
     );
+    expect(heroImg.className).not.toContain('rounded-');
+    expect(heroImg.parentElement?.className ?? '').toContain('rounded-none');
+    expect(heroImg.parentElement?.className ?? '').not.toContain('rounded-3xl');
+    expect(heroImg.parentElement?.className ?? '').toContain('-mx-4');
 
     expect(
       screen.getByRole('link', { name: /back to events/i }),
