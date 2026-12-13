@@ -159,8 +159,8 @@ export function AppLayout() {
   const roleSubtitle = isAdmin ? 'Admin account' : 'Member account';
 
   return (
-    <div className="min-h-screen bg-surface text-ink flex flex-col">
-      <header className="flex flex-wrap md:flex-nowrap items-center justify-between gap-3 px-4 py-3 md:px-0 md:py-4">
+    <div className="min-h-screen md:h-screen md:overflow-hidden bg-surface text-ink flex flex-col">
+      <header className="shrink-0 sticky top-0 z-20 bg-surface flex flex-wrap md:flex-nowrap items-center justify-between gap-3 px-4 py-3 md:px-0 md:py-4">
         <div className="md:w-64 shrink-0 md:px-5 flex items-center">
           <Link
             to="/events"
@@ -251,7 +251,7 @@ export function AppLayout() {
       </header>
 
       <div className="flex-1 flex flex-col md:flex-row min-h-0">
-        <aside className="w-full md:w-64 shrink-0 bg-surface px-5 pb-5 pt-2 flex flex-col gap-6">
+        <aside className="w-full md:w-64 shrink-0 bg-surface md:overflow-y-auto px-5 pb-5 pt-2 flex flex-col gap-6">
           <div className="space-y-4">
             <div>
               <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
@@ -285,7 +285,7 @@ export function AppLayout() {
           </div>
         </aside>
 
-        <main className="flex-1 bg-canvas rounded-t-3xl md:rounded-t-none md:rounded-tl-3xl border-t md:border-l border-border/70 p-5 md:p-8 overflow-y-auto">
+        <main className="flex-1 min-h-0 bg-canvas rounded-t-3xl md:rounded-t-none md:rounded-tl-3xl border-t md:border-l border-border/70 p-5 md:p-8 overflow-y-auto">
           <div className="mx-auto max-w-6xl">
             <Outlet />
           </div>
