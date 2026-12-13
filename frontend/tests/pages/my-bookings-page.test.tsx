@@ -155,6 +155,12 @@ describe('MyBookingsPage', () => {
 
     const viewButtons = screen.getAllByRole('button', { name: /^view/i });
     expect(viewButtons).toHaveLength(3);
+    expect(viewButtons[0].className).toContain('w-full');
+    expect(viewButtons[0].className).toContain('sm:w-auto');
+    expect(viewButtons[0].className).toContain('justify-center');
+    const cardFooterMeta = viewButtons[0].previousElementSibling;
+    expect(cardFooterMeta?.className ?? '').toContain('hidden');
+    expect(cardFooterMeta?.className ?? '').toContain('sm:block');
 
     expect(screen.queryByText(/^confirmed$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/^cancelled$/i)).not.toBeInTheDocument();
