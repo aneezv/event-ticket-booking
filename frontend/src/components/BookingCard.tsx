@@ -1,7 +1,6 @@
-import { Calendar, MapPin, Ticket } from 'lucide-react';
+import { Calendar, Eye, MapPin, Ticket } from 'lucide-react';
 import type { PublicBookingWithEvent } from '../types/booking.types';
 import {
-  canCancelBooking,
   formatCurrency,
   formatEventDateTime,
   resolveEventImageUrl,
@@ -9,21 +8,13 @@ import {
 
 interface BookingCardProps {
   booking: PublicBookingWithEvent;
-  isCancelling: boolean;
-  isCancelDisabled?: boolean;
-  onCancel: (bookingId: string) => void;
+  onView: (booking: PublicBookingWithEvent) => void;
 }
 
 /**
- * Displays a user booking summary card with event artwork, status badge, and conditional Cancel action.
+ * Displays a user booking summary card with event artwork, status stamp, and View details action.
  */
-export function BookingCard({
-  booking,
-  isCancelling,
-  isCancelDisabled = false,
-  onCancel,
-}: BookingCardProps) {
-  const showCancel = canCancelBooking(booking);
+export function BookingCard({ booking, onView }: BookingCardProps) {
   const isConfirmed = booking.status === 'confirmed';
   const imageSrc = resolveEventImageUrl(
     booking.event.imageUrl,
@@ -102,16 +93,15 @@ export function BookingCard({
             </p>
           </div>
 
-          {showCancel && (
-            <button
-              type="button"
-              disabled={isCancelling || isCancelDisabled}
-              onClick={() => onCancel(booking.id)}
-              className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer shrink-0"
-            >
-              {isCancelling ? 'Cancelling...' : 'Cancel'}
-            </button>
-          )}
+          <button
+            type="button"
+            aria-label={`View booking for ${booking.event.name}`}
+            onClick={() => onView(booking)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-prestiva-cta px-4 py-1.5 text-xs font-semibold text-white transition hover:opacity-95 cursor-pointer shrink-0"
+          >
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+            View
+          </button>
         </div>
       </div>
     </article>

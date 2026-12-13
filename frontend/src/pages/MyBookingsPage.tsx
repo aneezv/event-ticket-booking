@@ -1,19 +1,41 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookingCard } from '../components/BookingCard';
+import { BookingDetailsModal } from '../components/BookingDetailsModal';
 import { ErrorAlert } from '../components/ErrorAlert';
 import {
   useCancelBookingMutation,
   useMyBookingsQuery,
 } from '../hooks/use-bookings';
+import type { PublicBookingWithEvent } from '../types/booking.types';
 
 /**
- * Displays the authenticated user's bookings in a card grid and allows cancelling confirmed upcoming reservations.
+ * Displays the authenticated user's bookings in a card grid and opens ticket pass details in a modal.
  */
 export function MyBookingsPage() {
+  const [selectedBookingId, setSelectedBookingId] = useState<string | null>(
+    null,
+  );
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const bookingsQuery = useMyBookingsQuery();
   const cancelMutation = useCancelBookingMutation();
+
+  const bookings = bookingsQuery.data ?? [];
+  const selectedBooking: PublicBookingWithEvent | null =
+    bookings.find((item) => item.id === selectedBookingId) ?? null;
+
+  const handleViewBooking = (booking: PublicBookingWithEvent) => {
+    cancelMutation.reset();
+    setSelectedBookingId(booking.id);
+  };
+
+  const handleCloseModal = () => {
+    if (cancelMutation.isPending) {
+      return;
+    }
+    cancelMutation.reset();
+    setSelectedBookingId(null);
+  };
 
   const handleCancel = (bookingId: string) => {
     if (cancelMutation.isPending) {
@@ -21,13 +43,14 @@ export function MyBookingsPage() {
     }
     setCancellingId(bookingId);
     cancelMutation.mutate(bookingId, {
+      onSuccess: () => {
+        setSelectedBookingId(null);
+      },
       onSettled: () => {
         setCancellingId(null);
       },
     });
   };
-
-  const bookings = bookingsQuery.data ?? [];
 
   return (
     <div className="space-y-6">
@@ -40,9 +63,7 @@ export function MyBookingsPage() {
         </p>
       </div>
 
-      <ErrorAlert
-        message={bookingsQuery.error?.message ?? cancelMutation.error?.message}
-      />
+      <ErrorAlert message={bookingsQuery.error?.message} />
 
       {bookingsQuery.isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -69,15 +90,22 @@ export function MyBookingsPage() {
             <BookingCard
               key={booking.id}
               booking={booking}
-              isCancelling={
-                cancelMutation.isPending && cancellingId === booking.id
-              }
-              isCancelDisabled={cancelMutation.isPending}
-              onCancel={handleCancel}
+              onView={handleViewBooking}
             />
           ))}
         </div>
       )}
+
+      <BookingDetailsModal
+        booking={selectedBooking}
+        isOpen={selectedBooking !== null}
+        isCancelling={
+          cancelMutation.isPending && cancellingId === selectedBooking?.id
+        }
+        errorMessage={cancelMutation.error?.message}
+        onClose={handleCloseModal}
+        onCancel={handleCancel}
+      />
     </div>
   );
 }
