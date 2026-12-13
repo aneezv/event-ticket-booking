@@ -103,7 +103,7 @@ describe('MyBookingsPage', () => {
     ).toHaveAttribute('href', '/events');
   });
 
-  it('shows Cancel button only for confirmed upcoming bookings', async () => {
+  it('renders booking cards with View buttons, stamps, and no Cancel or event ID pills on cards', async () => {
     server.use(
       http.get(`${API_BASE_URL}/bookings/me`, () =>
         HttpResponse.json({ bookings: sampleBookings }),
@@ -146,8 +146,12 @@ describe('MyBookingsPage', () => {
     expect(screen.queryByText('EVT-CAN-2')).not.toBeInTheDocument();
     expect(screen.queryByText('EVT-PAST-3')).not.toBeInTheDocument();
 
-    const cancelButtons = screen.getAllByRole('button', { name: /^cancel$/i });
-    expect(cancelButtons).toHaveLength(1);
+    expect(
+      screen.queryByRole('button', { name: /^cancel$/i }),
+    ).not.toBeInTheDocument();
+
+    const viewButtons = screen.getAllByRole('button', { name: /^view/i });
+    expect(viewButtons).toHaveLength(3);
 
     expect(screen.queryByText(/^confirmed$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/^cancelled$/i)).not.toBeInTheDocument();
@@ -184,7 +188,57 @@ describe('MyBookingsPage', () => {
     );
   });
 
-  it('cancels a confirmed upcoming booking via POST /bookings/:id/cancel and refreshes the list', async () => {
+  it('opens booking details modal with event info, ticket count, QR code, and conditional Cancel button on View click', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${API_BASE_URL}/bookings/me`, () =>
+        HttpResponse.json({ bookings: sampleBookings }),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/bookings'] });
+    await screen.findByText('Golden Hour Festival');
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /view booking for golden hour festival/i,
+      }),
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('Golden Hour Festival');
+    expect(dialog).toHaveTextContent('EVT-UP-1');
+    expect(dialog).toHaveTextContent('Rooftop, New York');
+    expect(dialog).toHaveTextContent('2 Tickets');
+    expect(dialog).toHaveTextContent('₹48.00');
+    expect(
+      screen.getByRole('img', {
+        name: /ticket qr code for golden hour festival/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^cancel$/i })).toBeEnabled();
+
+    await user.click(
+      screen.getByRole('button', { name: /close booking details/i }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /view booking for spring design summit/i,
+      }),
+    );
+
+    const cancelledDialog = screen.getByRole('dialog');
+    expect(cancelledDialog).toHaveTextContent('Spring Design Summit');
+    expect(cancelledDialog).toHaveTextContent('1 Ticket');
+    expect(
+      screen.queryByRole('button', { name: /^cancel$/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('cancels a confirmed upcoming booking from modal via POST /bookings/:id/cancel and refreshes the list', async () => {
     const user = userEvent.setup();
     let currentBookings = [...sampleBookings];
 
@@ -205,16 +259,22 @@ describe('MyBookingsPage', () => {
     renderWithProviders(<App />, { initialEntries: ['/bookings'] });
 
     await screen.findByText('Golden Hour Festival');
+    await user.click(
+      screen.getByRole('button', {
+        name: /view booking for golden hour festival/i,
+      }),
+    );
     await user.click(screen.getByRole('button', { name: /^cancel$/i }));
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole('button', { name: /^cancel$/i }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+    expect(
+      screen.getAllByRole('img', { name: /cancelled booking stamp/i }),
+    ).toHaveLength(2);
   });
 
-  it('displays server error banner inline if cancellation fails', async () => {
+  it('displays server error banner inline inside modal if cancellation fails', async () => {
     const user = userEvent.setup();
 
     server.use(
@@ -232,6 +292,11 @@ describe('MyBookingsPage', () => {
     renderWithProviders(<App />, { initialEntries: ['/bookings'] });
 
     await screen.findByText('Golden Hour Festival');
+    await user.click(
+      screen.getByRole('button', {
+        name: /view booking for golden hour festival/i,
+      }),
+    );
     await user.click(screen.getByRole('button', { name: /^cancel$/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -259,7 +324,7 @@ describe('MyBookingsPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('disables all Cancel buttons while one cancellation is in flight and prevents duplicate requests', async () => {
+  it('disables Cancel and Close buttons while cancellation is in flight and prevents duplicate requests', async () => {
     const user = userEvent.setup();
     let releaseCancel!: () => void;
     const cancelGate = new Promise<void>((resolve) => {
@@ -267,30 +332,15 @@ describe('MyBookingsPage', () => {
     });
     let cancelCalls = 0;
 
-    const twoUpcomingBookings: PublicBookingWithEvent[] = [
-      sampleBookings[0],
-      {
-        ...sampleBookings[0],
-        id: 'b-upcoming-2',
-        eventId: 'e4',
-        event: {
-          ...sampleBookings[0].event,
-          id: 'e4',
-          eventCode: 'EVT-UP-4',
-          name: 'Midnight Jazz Session',
-        },
-      },
-    ];
-
     server.use(
       http.get(`${API_BASE_URL}/bookings/me`, () =>
-        HttpResponse.json({ bookings: twoUpcomingBookings }),
+        HttpResponse.json({ bookings: [sampleBookings[0]] }),
       ),
       http.post(`${API_BASE_URL}/bookings/:id/cancel`, async () => {
         cancelCalls += 1;
         await cancelGate;
         return HttpResponse.json({
-          booking: { ...twoUpcomingBookings[0], status: 'cancelled' },
+          booking: { ...sampleBookings[0], status: 'cancelled' },
         });
       }),
     );
@@ -298,24 +348,23 @@ describe('MyBookingsPage', () => {
     renderWithProviders(<App />, { initialEntries: ['/bookings'] });
 
     await screen.findByText('Golden Hour Festival');
-    await screen.findByText('Midnight Jazz Session');
+    await user.click(
+      screen.getByRole('button', {
+        name: /view booking for golden hour festival/i,
+      }),
+    );
 
-    const cancelButtons = screen.getAllByRole('button', { name: /^cancel$/i });
-    expect(cancelButtons).toHaveLength(2);
-
-    await user.click(cancelButtons[0]);
+    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
 
     const cancellingButton = await screen.findByRole('button', {
       name: /cancelling\.\.\./i,
     });
     expect(cancellingButton).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /close booking details/i }),
+    ).toBeDisabled();
 
-    const remainingCancelButton = screen.getByRole('button', {
-      name: /^cancel$/i,
-    });
-    expect(remainingCancelButton).toBeDisabled();
-
-    await user.click(remainingCancelButton);
+    await user.click(cancellingButton);
     expect(cancelCalls).toBe(1);
 
     releaseCancel();
