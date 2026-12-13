@@ -147,7 +147,7 @@ describe('MyBookingsPage', () => {
     expect(screen.queryByText('EVT-PAST-3')).not.toBeInTheDocument();
 
     expect(
-      screen.queryByRole('button', { name: /^cancel$/i }),
+      screen.queryByRole('button', { name: /^cancel ticket$/i }),
     ).not.toBeInTheDocument();
 
     const viewButtons = screen.getAllByRole('button', { name: /^view/i });
@@ -216,8 +216,14 @@ describe('MyBookingsPage', () => {
       name: /ticket qr code for golden hour festival/i,
     });
     expect(qrCode).toBeInTheDocument();
+    expect(qrCode.parentElement?.className ?? '').toContain('absolute');
+    expect(qrCode.parentElement?.className ?? '').toContain('inset-0');
     expect(qrCode.parentElement?.className ?? '').toContain('items-center');
-    expect(qrCode.parentElement?.className ?? '').toContain('text-center');
+    expect(qrCode.parentElement?.className ?? '').toContain('justify-center');
+    const modalPhoto = within(dialog).getByRole('img', {
+      name: 'Golden Hour Festival',
+    });
+    expect(qrCode.parentElement?.parentElement).toContainElement(modalPhoto);
     const modalEventTitle = within(dialog).getByRole('heading', {
       level: 3,
       name: 'Golden Hour Festival',
@@ -226,7 +232,16 @@ describe('MyBookingsPage', () => {
       qrCode.compareDocumentPosition(modalEventTitle) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^cancel$/i })).toBeEnabled();
+
+    const cancelTicketBtn = screen.getByRole('button', {
+      name: /^cancel ticket$/i,
+    });
+    expect(cancelTicketBtn).toBeEnabled();
+    const footer = cancelTicketBtn.parentElement;
+    expect(footer?.className ?? '').toContain('justify-between');
+    const footerButtons = footer ? within(footer).getAllByRole('button') : [];
+    expect(footerButtons[0]).toBe(cancelTicketBtn);
+    expect(footerButtons[1]).toHaveTextContent(/^close$/i);
 
     await user.click(
       screen.getByRole('button', { name: /close booking details/i }),
@@ -243,7 +258,7 @@ describe('MyBookingsPage', () => {
     expect(cancelledDialog).toHaveTextContent('Spring Design Summit');
     expect(cancelledDialog).toHaveTextContent('1 Ticket');
     expect(
-      screen.queryByRole('button', { name: /^cancel$/i }),
+      screen.queryByRole('button', { name: /^cancel ticket$/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -273,7 +288,9 @@ describe('MyBookingsPage', () => {
         name: /view booking for golden hour festival/i,
       }),
     );
-    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+    await user.click(
+      screen.getByRole('button', { name: /^cancel ticket$/i }),
+    );
 
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -306,7 +323,9 @@ describe('MyBookingsPage', () => {
         name: /view booking for golden hour festival/i,
       }),
     );
-    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+    await user.click(
+      screen.getByRole('button', { name: /^cancel ticket$/i }),
+    );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Cannot cancel past event',
@@ -363,7 +382,9 @@ describe('MyBookingsPage', () => {
       }),
     );
 
-    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+    await user.click(
+      screen.getByRole('button', { name: /^cancel ticket$/i }),
+    );
 
     const cancellingButton = await screen.findByRole('button', {
       name: /cancelling\.\.\./i,
