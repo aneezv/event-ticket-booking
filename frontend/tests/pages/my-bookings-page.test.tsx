@@ -288,9 +288,7 @@ describe('MyBookingsPage', () => {
         name: /view booking for golden hour festival/i,
       }),
     );
-    await user.click(
-      screen.getByRole('button', { name: /^cancel ticket$/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
 
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -323,9 +321,7 @@ describe('MyBookingsPage', () => {
         name: /view booking for golden hour festival/i,
       }),
     );
-    await user.click(
-      screen.getByRole('button', { name: /^cancel ticket$/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Cannot cancel past event',
@@ -382,9 +378,7 @@ describe('MyBookingsPage', () => {
       }),
     );
 
-    await user.click(
-      screen.getByRole('button', { name: /^cancel ticket$/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
 
     const cancellingButton = await screen.findByRole('button', {
       name: /cancelling\.\.\./i,
