@@ -65,7 +65,16 @@ describe('Database seed script (seedDatabase)', () => {
         (e) => typeof e.description === 'string' && e.description.length > 0,
       ),
     ).toBe(true);
-    expect(seededEvents.every((e) => e.imageUrl === null)).toBe(true);
+    expect(
+      seededEvents.every((e) => Number(e.ticketPrice) >= 500),
+    ).toBe(true);
+    expect(
+      seededEvents.every(
+        (e) =>
+          typeof e.imageUrl === 'string' && /^https?:\/\//.test(e.imageUrl),
+      ),
+    ).toBe(true);
+    expect(new Set(seededEvents.map((e) => e.imageUrl)).size).toBe(5);
 
     // Re-running seedDatabase should succeed idempotently without duplicating rows
     await seedDatabase(prisma, {

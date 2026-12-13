@@ -108,6 +108,10 @@ describe('EventsDashboardPage', () => {
     expect(allEventsHeading.className).not.toContain('text-base');
     expect(screen.getByText('14 seats left')).toBeInTheDocument();
     expect(screen.getByText('Sold Out')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /sold out stamp/i })).toHaveAttribute(
+      'src',
+      '/images/sold-out-stamp.webp',
+    );
     expect(screen.getByText('Event Started')).toBeInTheDocument();
 
     expect(

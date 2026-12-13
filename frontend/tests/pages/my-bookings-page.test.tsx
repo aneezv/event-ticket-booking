@@ -112,8 +112,7 @@ describe('MyBookingsPage', () => {
     renderWithProviders(<App />, { initialEntries: ['/bookings'] });
 
     const heading = screen.getByRole('heading', { name: /my bookings/i });
-    expect(heading.closest('div.sticky')).not.toBeNull();
-    expect(heading.closest('div.sticky')?.className ?? '').toContain('top-0');
+    expect(heading.closest('div.sticky')).toBeNull();
 
     expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
     expect(screen.getByText('Spring Design Summit')).toBeInTheDocument();

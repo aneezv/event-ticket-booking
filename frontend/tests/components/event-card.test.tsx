@@ -28,7 +28,7 @@ function renderEventCard(event: PublicEvent) {
 }
 
 describe('EventCard', () => {
-  it('renders photo header, category pill, price, seats left, date • venue, gradient card finish, and opens detail page when clicking anywhere on card', async () => {
+  it('renders photo header, category pill, price, seats left, clear date & venue rows, gradient card finish, and opens detail page when clicking anywhere on card', async () => {
     const user = userEvent.setup();
 
     function DetailStub() {
@@ -49,13 +49,20 @@ describe('EventCard', () => {
     expect(image).toHaveAttribute('src', '/images/categories/concert.svg');
 
     expect(screen.getByText('concert')).toBeInTheDocument();
-    expect(screen.getByText('$24.00')).toBeInTheDocument();
+    expect(screen.getByText('₹24.00')).toBeInTheDocument();
     expect(screen.getByText('14 seats left')).toBeInTheDocument();
+    const formattedDate = formatEventDateTime(upcomingEvent.dateTime);
+    const dateEl = screen.getByText(formattedDate);
+    expect(dateEl).toBeInTheDocument();
+    expect(dateEl.closest('div')?.className ?? '').toContain('text-sm');
+
+    const venueEl = screen.getByText(upcomingEvent.venue);
+    expect(venueEl).toBeInTheDocument();
+    expect(venueEl.parentElement?.className ?? '').toContain('text-sm');
+
     expect(
-      screen.getByText(
-        `${formatEventDateTime(upcomingEvent.dateTime)} • ${upcomingEvent.venue}`,
-      ),
-    ).toBeInTheDocument();
+      screen.queryByRole('img', { name: /sold out stamp/i }),
+    ).not.toBeInTheDocument();
 
     const cardLinks = screen.getAllByRole('link');
     expect(cardLinks).toHaveLength(1);
@@ -90,7 +97,7 @@ describe('EventCard', () => {
     );
   });
 
-  it('shows Sold Out badge when seatsAvailable is 0 or negative', () => {
+  it('shows Sold Out badge and stamp image overlay when seatsAvailable is 0 or negative', () => {
     const { rerender } = render(
       <MemoryRouter>
         <EventCard event={{ ...upcomingEvent, seatsAvailable: 0 }} />
@@ -98,6 +105,8 @@ describe('EventCard', () => {
     );
 
     expect(screen.getByText('Sold Out')).toBeInTheDocument();
+    const stamp = screen.getByRole('img', { name: /sold out stamp/i });
+    expect(stamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
     expect(
       screen.getByRole('link', {
         name: /view details for golden hour festival/i,
@@ -111,15 +120,23 @@ describe('EventCard', () => {
     );
 
     expect(screen.getByText('Sold Out')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /sold out stamp/i })).toHaveAttribute(
+      'src',
+      '/images/sold-out-stamp.webp',
+    );
   });
 
-  it('shows Event Started badge when dateTime is in the past', () => {
+  it('shows Event Started badge without Sold Out stamp when dateTime is in the past', () => {
     renderEventCard({
       ...upcomingEvent,
       dateTime: '2020-01-01T10:00:00.000Z',
+      seatsAvailable: 0,
     });
 
     expect(screen.getByText('Event Started')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('img', { name: /sold out stamp/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders singular "1 seat left" when seatsAvailable is 1', () => {

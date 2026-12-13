@@ -16,10 +16,11 @@ import {
 describe('event-helpers', () => {
   const referenceNow = new Date('2026-12-12T12:00:00.000Z');
 
-  it('formats numeric and string currency values cleanly', () => {
-    expect(formatCurrency('24.00')).toBe('$24.00');
-    expect(formatCurrency(48.5)).toBe('$48.50');
-    expect(formatCurrency('bad')).toBe('$0.00');
+  it('formats numeric and string currency values cleanly in Indian Rupees', () => {
+    expect(formatCurrency('24.00')).toBe('₹24.00');
+    expect(formatCurrency(48.5)).toBe('₹48.50');
+    expect(formatCurrency(1499)).toBe('₹1,499.00');
+    expect(formatCurrency('bad')).toBe('₹0.00');
   });
 
   it('formats valid ISO date strings and handles invalid input gracefully', () => {

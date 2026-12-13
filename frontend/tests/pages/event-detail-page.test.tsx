@@ -173,7 +173,7 @@ describe('EventDetailPage', () => {
     expect(increaseBtn).toBeEnabled();
     expect(screen.getByText('Ticket x 1')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Book Now - $24.00' }),
+      screen.getByRole('button', { name: 'Book Now - ₹24.00' }),
     ).toBeEnabled();
 
     await user.click(increaseBtn);
@@ -183,10 +183,10 @@ describe('EventDetailPage', () => {
     expect(increaseBtn).toBeDisabled();
     expect(screen.getByText('Ticket x 2')).toBeInTheDocument();
     expect(screen.getByTestId('booking-total-amount')).toHaveTextContent(
-      '$48.00',
+      '₹48.00',
     );
     expect(
-      screen.getByRole('button', { name: 'Book Now - $48.00' }),
+      screen.getByRole('button', { name: 'Book Now - ₹48.00' }),
     ).toBeEnabled();
 
     await user.click(decreaseBtn);
@@ -195,7 +195,7 @@ describe('EventDetailPage', () => {
     expect(decreaseBtn).toBeDisabled();
     expect(increaseBtn).toBeEnabled();
     expect(
-      screen.getByRole('button', { name: 'Book Now - $24.00' }),
+      screen.getByRole('button', { name: 'Book Now - ₹24.00' }),
     ).toBeEnabled();
   });
 
@@ -248,7 +248,7 @@ describe('EventDetailPage', () => {
 
     await user.click(screen.getByRole('button', { name: /increase tickets/i }));
 
-    const bookBtn = screen.getByRole('button', { name: 'Book Now - $48.00' });
+    const bookBtn = screen.getByRole('button', { name: 'Book Now - ₹48.00' });
     await user.click(bookBtn);
 
     await waitFor(() => expect(bookBtn).toBeDisabled());
@@ -387,13 +387,13 @@ describe('EventDetailPage', () => {
       name: 'Golden Hour Festival',
     });
 
-    await user.click(screen.getByRole('button', { name: 'Book Now - $24.00' }));
+    await user.click(screen.getByRole('button', { name: 'Book Now - ₹24.00' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Not enough seats available',
     );
     expect(
-      screen.getByRole('button', { name: 'Book Now - $24.00' }),
+      screen.getByRole('button', { name: 'Book Now - ₹24.00' }),
     ).toBeEnabled();
   });
 
@@ -436,7 +436,7 @@ describe('EventDetailPage', () => {
       name: 'Golden Hour Festival',
     });
 
-    await user.click(screen.getByRole('button', { name: 'Book Now - $24.00' }));
+    await user.click(screen.getByRole('button', { name: 'Book Now - ₹24.00' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Not enough seats available',
     );
