@@ -193,11 +193,11 @@ export function AdminPanelPage() {
       />
 
       {eventsQuery.isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {[1, 2, 3].map((slot) => (
             <div
               key={slot}
-              className="h-80 rounded-3xl border border-border bg-surface animate-pulse"
+              className="h-64 sm:h-80 rounded-2xl sm:rounded-3xl border border-border bg-surface animate-pulse"
             />
           ))}
         </div>
@@ -206,53 +206,53 @@ export function AdminPanelPage() {
           No events configured yet. Create your first event to get started.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {events.map((event) => {
             const isDeletingThis =
               deleteMutation.isPending && deletingId === event.id;
             return (
               <article
                 key={event.id}
-                className="rounded-3xl border border-border bg-prestiva-card overflow-hidden flex flex-col justify-between shadow-xs"
+                className="rounded-2xl sm:rounded-3xl border border-border bg-prestiva-card overflow-hidden flex flex-col justify-between shadow-xs"
               >
-                <div className="relative h-40 w-full overflow-hidden bg-surface">
+                <div className="relative h-28 sm:h-40 w-full overflow-hidden bg-surface">
                   <img
                     src={resolveEventImageUrl(event.imageUrl, event.category)}
                     alt={event.name}
                     className="h-full w-full object-cover"
                   />
-                  <span className="absolute left-3.5 top-3.5 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium capitalize text-ink shadow-xs">
+                  <span className="absolute left-2 top-2 sm:left-3.5 sm:top-3.5 rounded-full border border-border bg-card px-2 py-0.5 sm:px-2.5 text-[10px] sm:text-xs font-medium capitalize text-ink shadow-xs">
                     {event.category}
                   </span>
-                  <span className="absolute right-3.5 top-3.5 rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-mono text-ink shadow-xs">
+                  <span className="absolute right-2 top-2 sm:right-3.5 sm:top-3.5 rounded-full border border-border bg-card px-2 py-0.5 sm:px-2.5 text-[10px] sm:text-[11px] font-mono text-ink shadow-xs">
                     {event.eventCode}
                   </span>
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-2.5 min-w-0">
-                    <h2 className="text-lg font-bold text-ink leading-snug line-clamp-2">
+                <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
+                  <div className="space-y-1.5 sm:space-y-2.5 min-w-0">
+                    <h2 className="text-sm sm:text-lg font-bold text-ink leading-snug line-clamp-2">
                       {event.name}
                     </h2>
-                    <div className="space-y-1.5">
-                      <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    <div className="space-y-1 sm:space-y-1.5">
+                      <p className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-ink">
                         <Calendar
-                          className="h-4 w-4 shrink-0 text-accent"
+                          className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-accent"
                           aria-hidden="true"
                         />
                         <span className="truncate">
                           {formatEventDateTime(event.dateTime)}
                         </span>
                       </p>
-                      <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
+                      <p className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-ink/85">
                         <MapPin
-                          className="h-4 w-4 shrink-0 text-muted"
+                          className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted"
                           aria-hidden="true"
                         />
                         <span className="truncate">{event.venue}</span>
                       </p>
                     </div>
-                    <p className="text-sm text-muted">
+                    <p className="text-xs sm:text-sm text-muted">
                       <span className="font-bold text-ink">
                         {formatCurrency(event.ticketPrice)}
                       </span>{' '}
@@ -263,28 +263,31 @@ export function AdminPanelPage() {
                     </p>
                   </div>
 
-                  <div className="mt-auto border-t border-border pt-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-auto border-t border-border pt-2.5 sm:pt-3.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
                     <button
                       type="button"
                       aria-label={`Delete ${event.name}`}
                       disabled={deleteMutation.isPending}
                       onClick={() => handleDelete(event)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium text-rose-800 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer"
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Trash2
+                        className="h-3 w-3 sm:h-3.5 sm:w-3.5"
+                        aria-hidden="true"
+                      />
                       {isDeletingThis ? 'Deleting...' : 'Delete'}
                     </button>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <button
                         type="button"
                         aria-label={`Add seats to ${event.name}`}
                         disabled={deleteMutation.isPending}
                         onClick={() => handleOpenAddSeats(event)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                        className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-border bg-surface px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
                       >
                         <TicketPlus
-                          className="h-3.5 w-3.5"
+                          className="h-3 w-3 sm:h-3.5 sm:w-3.5"
                           aria-hidden="true"
                         />
                         Add Seats
@@ -294,9 +297,12 @@ export function AdminPanelPage() {
                         aria-label={`Edit ${event.name}`}
                         disabled={deleteMutation.isPending}
                         onClick={() => handleOpenEdit(event)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
+                        className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-border bg-surface px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50 transition cursor-pointer"
                       >
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Pencil
+                          className="h-3 w-3 sm:h-3.5 sm:w-3.5"
+                          aria-hidden="true"
+                        />
                         Edit
                       </button>
                     </div>

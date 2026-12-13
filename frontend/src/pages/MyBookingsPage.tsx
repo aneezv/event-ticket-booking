@@ -66,11 +66,11 @@ export function MyBookingsPage() {
       <ErrorAlert message={bookingsQuery.error?.message} />
 
       {bookingsQuery.isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {[1, 2, 3].map((slot) => (
             <div
               key={slot}
-              className="h-72 rounded-3xl border border-border bg-surface animate-pulse"
+              className="h-60 sm:h-72 rounded-2xl sm:rounded-3xl border border-border bg-surface animate-pulse"
             />
           ))}
         </div>
@@ -85,7 +85,7 @@ export function MyBookingsPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {bookings.map((booking) => (
             <BookingCard
               key={booking.id}

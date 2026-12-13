@@ -23,7 +23,7 @@ export function EventCard({ event }: EventCardProps) {
   const imageSrc = resolveEventImageUrl(event.imageUrl, event.category);
 
   return (
-    <article className="relative rounded-3xl border border-border bg-prestiva-card overflow-hidden shadow-xs transition-shadow duration-300 hover:shadow-md">
+    <article className="relative rounded-2xl sm:rounded-3xl border border-border bg-prestiva-card overflow-hidden shadow-xs transition-shadow duration-300 hover:shadow-md">
       <Link
         to={`/events/${event.id}`}
         aria-label={`View details for ${event.name}`}
@@ -33,7 +33,7 @@ export function EventCard({ event }: EventCardProps) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-prestiva-card-hover"
         />
-        <div className="relative z-10 h-48 w-full bg-surface">
+        <div className="relative z-10 h-28 sm:h-48 w-full bg-surface">
           <div className="relative h-full w-full overflow-hidden">
             <img
               src={imageSrc}
@@ -57,13 +57,13 @@ export function EventCard({ event }: EventCardProps) {
               />
             )}
             {past && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/35 backdrop-blur-[1px] p-4">
-                <span className="rounded-xl border border-white/25 bg-charcoal/85 px-5 py-2 text-lg sm:text-xl font-bold tracking-wide text-white shadow-md">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/35 backdrop-blur-[1px] p-2 sm:p-4">
+                <span className="rounded-xl border border-white/25 bg-charcoal/85 px-3 py-1 sm:px-5 sm:py-2 text-center text-lg sm:text-xl font-bold tracking-wide text-white shadow-md">
                   Event Started
                 </span>
               </div>
             )}
-            <span className="absolute left-3.5 top-3.5 z-10 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink capitalize shadow-xs">
+            <span className="absolute left-2 top-2 sm:left-3.5 sm:top-3.5 z-10 rounded-full border border-border bg-card px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-ink capitalize shadow-xs">
               {event.category}
             </span>
           </div>
@@ -72,42 +72,42 @@ export function EventCard({ event }: EventCardProps) {
               <img
                 src="/images/sold-out-stamp.webp"
                 alt="Sold out stamp"
-                className="h-32 w-32 sm:h-36 sm:w-36 -rotate-12 object-contain drop-shadow-md select-none"
+                className="h-20 w-20 sm:h-36 sm:w-36 -rotate-12 object-contain drop-shadow-md select-none"
               />
             </div>
           )}
         </div>
 
-        <div className="relative z-10 p-5 flex-1 flex flex-col justify-between gap-4">
-          <div className="space-y-2.5">
+        <div className="relative z-10 p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
+          <div className="space-y-1.5 sm:space-y-2.5">
             <h3
-              className={`text-lg font-bold text-ink leading-snug line-clamp-2 group-hover:text-accent transition ${
-                isSoldOut ? 'pr-28 sm:pr-32' : ''
+              className={`text-sm sm:text-lg font-bold text-ink leading-snug line-clamp-2 group-hover:text-accent transition ${
+                isSoldOut ? 'pr-16 sm:pr-32' : ''
               }`}
             >
               {event.name}
             </h3>
-            <div className="space-y-1.5">
-              <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <div className="space-y-1 sm:space-y-1.5">
+              <p className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-ink">
                 <Calendar
-                  className="h-4 w-4 shrink-0 text-accent"
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-accent"
                   aria-hidden="true"
                 />
                 <span className="truncate">
                   {formatEventDateTime(event.dateTime)}
                 </span>
               </p>
-              <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
+              <p className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-ink/85">
                 <MapPin
-                  className="h-4 w-4 shrink-0 text-muted"
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted"
                   aria-hidden="true"
                 />
                 <span className="truncate">{event.venue}</span>
               </p>
               {bookable && (
-                <p className="flex items-center gap-2 text-sm font-medium text-ink/85">
+                <p className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-ink/85">
                   <Users
-                    className="h-4 w-4 shrink-0 text-muted"
+                    className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-muted"
                     aria-hidden="true"
                   />
                   <span>
@@ -119,16 +119,19 @@ export function EventCard({ event }: EventCardProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-border pt-3.5">
-            <p className="text-lg font-bold text-ink">
+          <div className="flex items-center justify-between gap-2 sm:gap-3 border-t border-border pt-2.5 sm:pt-3.5">
+            <p className="text-sm sm:text-lg font-bold text-ink">
               {formatCurrency(event.ticketPrice)}
             </p>
 
             <span
               aria-hidden="true"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-prestiva-cta text-white transition group-hover:scale-105"
+              className="inline-flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-prestiva-cta text-white transition group-hover:scale-105"
             >
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                aria-hidden="true"
+              />
             </span>
           </div>
         </div>

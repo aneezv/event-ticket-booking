@@ -34,11 +34,11 @@ export function EventsDashboardPage() {
       <ErrorAlert message={eventsQuery.error?.message} />
 
       {eventsQuery.isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {[1, 2, 3].map((slot) => (
             <div
               key={slot}
-              className="h-80 rounded-3xl border border-border bg-surface animate-pulse"
+              className="h-64 sm:h-80 rounded-2xl sm:rounded-3xl border border-border bg-surface animate-pulse"
             />
           ))}
         </div>
@@ -51,7 +51,7 @@ export function EventsDashboardPage() {
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink">
             All Events
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
             {events.map((event) => (
               <EventCard key={event.id} event={event} />
             ))}
