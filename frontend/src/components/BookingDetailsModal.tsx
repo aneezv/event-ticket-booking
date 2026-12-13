@@ -99,27 +99,7 @@ export function BookingDetailsModal({
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-          <div className="rounded-2xl border border-border bg-card p-5 flex flex-col items-center text-center gap-3">
-            <TicketQrCode
-              value={qrPayload}
-              label={`Ticket QR code for ${booking.event.name}`}
-            />
-            <div className="space-y-1 max-w-full">
-              <p className="text-sm font-semibold text-ink">
-                Digital Entry QR Pass
-              </p>
-              <p className="text-xs text-muted">
-                {isConfirmed
-                  ? `Present this QR code at venue check-in (${ticketLabel}).`
-                  : 'This reservation has been cancelled and is no longer valid for entry.'}
-              </p>
-              <p className="text-[11px] font-mono text-muted truncate">
-                ID: {booking.id}
-              </p>
-            </div>
-          </div>
-
-          <div className="relative h-40 w-full rounded-2xl bg-surface">
+          <div className="relative h-52 sm:h-56 w-full rounded-2xl bg-surface">
             <div className="relative h-full w-full overflow-hidden rounded-2xl border border-border">
               <img
                 src={imageSrc}
@@ -128,6 +108,12 @@ export function BookingDetailsModal({
                   !isConfirmed ? 'opacity-75 grayscale-[25%]' : ''
                 }`}
               />
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-ink/30 backdrop-blur-[1px] p-4 text-center">
+                <TicketQrCode
+                  value={qrPayload}
+                  label={`Ticket QR code for ${booking.event.name}`}
+                />
+              </div>
             </div>
             <div className="pointer-events-none absolute bottom-0 right-3 z-20 translate-y-1/3">
               <img
@@ -197,12 +183,34 @@ export function BookingDetailsModal({
                 {formatEventDateTime(booking.bookedAt)}
               </p>
             </div>
+            <div className="col-span-2 border-t border-border pt-2.5 flex items-center justify-between gap-2">
+              <p className="text-xs text-muted">
+                {isConfirmed
+                  ? 'Present the QR code above at venue check-in.'
+                  : 'This reservation was cancelled and is no longer valid.'}
+              </p>
+              <p className="text-[11px] font-mono text-muted shrink-0">
+                ID: {booking.id.slice(0, 12)}
+              </p>
+            </div>
           </div>
 
           <ErrorAlert message={errorMessage} />
         </div>
 
-        <div className="shrink-0 bg-card border-t border-border px-6 py-4 flex items-center justify-end gap-3">
+        <div className="shrink-0 bg-card border-t border-border px-6 py-4 flex items-center justify-between gap-3">
+          {showCancel ? (
+            <button
+              type="button"
+              disabled={isCancelling}
+              onClick={() => onCancel(booking.id)}
+              className="rounded-full border border-rose-200 bg-rose-50 px-5 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer"
+            >
+              {isCancelling ? 'Cancelling...' : 'Cancel Ticket'}
+            </button>
+          ) : (
+            <span />
+          )}
           <button
             type="button"
             disabled={isCancelling}
@@ -211,16 +219,6 @@ export function BookingDetailsModal({
           >
             Close
           </button>
-          {showCancel && (
-            <button
-              type="button"
-              disabled={isCancelling}
-              onClick={() => onCancel(booking.id)}
-              className="rounded-full border border-rose-200 bg-rose-50 px-5 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 transition cursor-pointer"
-            >
-              {isCancelling ? 'Cancelling...' : 'Cancel'}
-            </button>
-          )}
         </div>
       </div>
     </div>
