@@ -95,6 +95,9 @@ describe('AdminPanelPage', () => {
     const eventCards = screen.getAllByRole('article');
     expect(eventCards).toHaveLength(1);
     expect(eventCards[0].parentElement?.className ?? '').toContain('grid');
+    expect(eventCards[0].parentElement?.className ?? '').toMatch(
+      /(?:^|\s)grid-cols-2(?:\s|$)/,
+    );
     expect(eventCards[0].parentElement?.className ?? '').toContain(
       'lg:grid-cols-3',
     );

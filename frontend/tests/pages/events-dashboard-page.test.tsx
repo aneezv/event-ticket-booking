@@ -113,6 +113,14 @@ describe('EventsDashboardPage', () => {
     ).toHaveAttribute('src', '/images/sold-out-stamp.webp');
     expect(screen.getByText('Event Started')).toBeInTheDocument();
 
+    const eventCards = screen.getAllByRole('article');
+    expect(eventCards[0].parentElement?.className ?? '').toMatch(
+      /(?:^|\s)grid-cols-2(?:\s|$)/,
+    );
+    expect(eventCards[0].parentElement?.className ?? '').toContain(
+      'lg:grid-cols-3',
+    );
+
     expect(
       screen.getByRole('img', { name: 'Golden Hour Festival' }),
     ).toHaveAttribute('src', '/images/categories/concert.svg');

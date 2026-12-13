@@ -47,6 +47,12 @@ describe('EventCard', () => {
 
     const image = screen.getByRole('img', { name: 'Golden Hour Festival' });
     expect(image).toHaveAttribute('src', '/images/categories/concert.svg');
+    expect(image.parentElement?.parentElement?.className ?? '').toContain(
+      'h-28',
+    );
+    expect(image.parentElement?.parentElement?.className ?? '').toContain(
+      'sm:h-48',
+    );
 
     expect(screen.getByText('concert')).toBeInTheDocument();
     expect(screen.getByText('₹24.00')).toBeInTheDocument();
@@ -114,6 +120,7 @@ describe('EventCard', () => {
     expect(screen.queryByText('Sold Out')).not.toBeInTheDocument();
     const stamp = screen.getByRole('img', { name: /sold out stamp/i });
     expect(stamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
+    expect(stamp.className).toContain('h-20');
     expect(stamp.className).toContain('sm:h-36');
     const stampContainerClass = stamp.parentElement?.className ?? '';
     expect(stampContainerClass).toContain('bottom-0');

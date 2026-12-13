@@ -129,6 +129,9 @@ describe('MyBookingsPage', () => {
     const bookingCards = screen.getAllByRole('article');
     expect(bookingCards).toHaveLength(3);
     expect(bookingCards[0].parentElement?.className ?? '').toContain('grid');
+    expect(bookingCards[0].parentElement?.className ?? '').toMatch(
+      /(?:^|\s)grid-cols-2(?:\s|$)/,
+    );
     expect(bookingCards[0].parentElement?.className ?? '').toContain(
       'lg:grid-cols-3',
     );
