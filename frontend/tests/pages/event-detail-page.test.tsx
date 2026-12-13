@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Link, Route, Routes } from 'react-router-dom';
@@ -199,7 +199,7 @@ describe('EventDetailPage', () => {
     ).toBeEnabled();
   });
 
-  it('submits POST /api/events/:id/book, disables CTA while submitting, shows confirmation banner with /bookings link, and refreshes seat count', async () => {
+  it('submits POST /api/events/:id/book, disables CTA while submitting, shows confirmation modal with ticket link, and refreshes seat count', async () => {
     const user = userEvent.setup();
     let currentSeats = 14;
     let postedTickets: number | undefined;
@@ -256,11 +256,18 @@ describe('EventDetailPage', () => {
 
     releaseBooking();
 
-    const viewBookingsLink = await screen.findByRole('link', {
-      name: /view my bookings/i,
-    });
-    expect(viewBookingsLink).toHaveAttribute('href', '/bookings');
-    expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument();
+    const confirmedDialog = await screen.findByRole('dialog');
+    expect(
+      within(confirmedDialog).getByRole('heading', {
+        name: /booking confirmed!/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(confirmedDialog).getByTestId('booking-confetti'),
+    ).toBeInTheDocument();
+    expect(
+      within(confirmedDialog).getByRole('link', { name: /view ticket/i }),
+    ).toHaveAttribute('href', '/bookings?booking=b-new-1');
 
     await waitFor(() => {
       expect(screen.getByText('12')).toBeInTheDocument();
@@ -292,9 +299,16 @@ describe('EventDetailPage', () => {
     });
     expect(soldOutStamps).toHaveLength(2);
     const [mobileHeroStamp, desktopAsideStamp] = soldOutStamps;
-    expect(mobileHeroStamp).toHaveAttribute('src', '/images/sold-out-stamp.webp');
-    expect(mobileHeroStamp.parentElement?.className ?? '').toContain('lg:hidden');
-    expect(mobileHeroStamp.parentElement?.className ?? '').toContain('bottom-0');
+    expect(mobileHeroStamp).toHaveAttribute(
+      'src',
+      '/images/sold-out-stamp.webp',
+    );
+    expect(mobileHeroStamp.parentElement?.className ?? '').toContain(
+      'lg:hidden',
+    );
+    expect(mobileHeroStamp.parentElement?.className ?? '').toContain(
+      'bottom-0',
+    );
     expect(mobileHeroStamp.parentElement?.className ?? '').toContain(
       'translate-y-[20%]',
     );

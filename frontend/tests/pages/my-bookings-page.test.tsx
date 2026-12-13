@@ -292,6 +292,10 @@ describe('MyBookingsPage', () => {
       }),
     );
     await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
+    expect(
+      await screen.findByRole('heading', { name: /cancel this ticket\?/i }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
 
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -324,6 +328,10 @@ describe('MyBookingsPage', () => {
         name: /view booking for golden hour festival/i,
       }),
     );
+    await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
+    expect(
+      await screen.findByRole('heading', { name: /cancel this ticket\?/i }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -382,14 +390,16 @@ describe('MyBookingsPage', () => {
     );
 
     await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
+    expect(
+      await screen.findByRole('heading', { name: /cancel this ticket\?/i }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^cancel ticket$/i }));
 
     const cancellingButton = await screen.findByRole('button', {
       name: /cancelling\.\.\./i,
     });
     expect(cancellingButton).toBeDisabled();
-    expect(
-      screen.getByRole('button', { name: /close booking details/i }),
-    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^keep$/i })).toBeDisabled();
 
     await user.click(cancellingButton);
     expect(cancelCalls).toBe(1);

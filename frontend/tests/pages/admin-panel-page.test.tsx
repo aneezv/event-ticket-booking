@@ -37,6 +37,42 @@ describe('AdminPanelPage', () => {
     });
   });
 
+  it('filters the event grid by event type and keeps the full list for "All types"', async () => {
+    const user = userEvent.setup();
+    const twoEvents: PublicEvent[] = [
+      initialEvents[0],
+      {
+        ...initialEvents[0],
+        id: '22222222-2222-4222-8222-222222222222',
+        eventCode: 'EVT-2027-002',
+        name: 'Dev Summit Keynote',
+        category: 'conference',
+      },
+    ];
+
+    server.use(
+      http.get(`${API_BASE_URL}/events`, () =>
+        HttpResponse.json({ events: twoEvents }),
+      ),
+    );
+
+    renderWithProviders(<App />, { initialEntries: ['/admin'] });
+    await screen.findByText('Golden Hour Festival');
+    expect(screen.getByText('Dev Summit Keynote')).toBeInTheDocument();
+
+    await user.selectOptions(
+      screen.getByLabelText(/event type/i),
+      'conference',
+    );
+
+    expect(screen.getByText('Dev Summit Keynote')).toBeInTheDocument();
+    expect(screen.queryByText('Golden Hour Festival')).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText(/event type/i), '');
+    expect(screen.getByText('Golden Hour Festival')).toBeInTheDocument();
+    expect(screen.getByText('Dev Summit Keynote')).toBeInTheDocument();
+  });
+
   it('lists events and creates a new event with duplicate eventCode 409 handling', async () => {
     const user = userEvent.setup();
     let eventsState = [...initialEvents];
@@ -201,6 +237,10 @@ describe('AdminPanelPage', () => {
     const seatsInput = screen.getByLabelText(/seats to add/i);
     fireEvent.change(seatsInput, { target: { value: '6' } });
     await user.click(screen.getByRole('button', { name: /^add seats$/i }));
+    expect(
+      await screen.findByRole('heading', { name: /add seats to this event?/i }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^add seats$/i }));
 
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -235,14 +275,13 @@ describe('AdminPanelPage', () => {
     await user.click(
       screen.getByRole('button', { name: /delete golden hour festival/i }),
     );
+    await user.click(screen.getByRole('button', { name: /^delete event$/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Cannot delete event with existing bookings',
     );
 
     rejectDelete = false;
-    await user.click(
-      screen.getByRole('button', { name: /delete golden hour festival/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /^delete event$/i }));
 
     await waitFor(() => {
       expect(
@@ -296,6 +335,7 @@ describe('AdminPanelPage', () => {
     await user.click(
       screen.getByRole('button', { name: /delete golden hour festival/i }),
     );
+    await user.click(screen.getByRole('button', { name: /^delete event$/i }));
 
     expect(
       await screen.findByRole('button', {
