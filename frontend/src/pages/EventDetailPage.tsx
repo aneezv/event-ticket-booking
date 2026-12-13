@@ -136,14 +136,39 @@ export function EventDetailPage() {
     );
   };
 
+  const hasStatusStamp = isSoldOut || past;
+  const renderStatusStamp = (sizeClassName: string) => {
+    if (isSoldOut) {
+      return (
+        <img
+          src="/images/sold-out-stamp.webp"
+          alt="Sold out stamp"
+          className={`${sizeClassName} -rotate-12 object-contain drop-shadow-lg select-none`}
+        />
+      );
+    }
+    if (past) {
+      return (
+        <span className="inline-block -rotate-12 rounded-2xl border-2 border-white/40 bg-charcoal/90 px-4 py-2 sm:px-5 sm:py-2.5 text-sm sm:text-base lg:text-lg font-bold uppercase tracking-wider text-white shadow-lg select-none">
+          Event Started
+        </span>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="relative h-56 sm:h-72 lg:h-80 -mx-4 -mt-3 sm:-mx-6 sm:-mt-4 rounded-none overflow-hidden bg-surface">
+      <div className="relative h-56 sm:h-72 lg:h-80 -mx-4 -mt-3 sm:-mx-6 sm:-mt-4 rounded-none bg-surface">
         <img
           src={resolveEventImageUrl(event.imageUrl, event.category)}
           alt={event.name}
           className={`h-full w-full object-cover ${
-            isSoldOut ? 'opacity-75 grayscale-[25%]' : ''
+            past
+              ? 'opacity-65 grayscale-[35%]'
+              : isSoldOut
+                ? 'opacity-75 grayscale-[25%]'
+                : ''
           }`}
         />
         <div
@@ -153,10 +178,15 @@ export function EventDetailPage() {
         <Link
           to="/events"
           aria-label="Back to events"
-          className="absolute left-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-ink shadow-md transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="absolute left-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-ink shadow-md transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
+        {hasStatusStamp && (
+          <div className="lg:hidden pointer-events-none absolute bottom-0 right-3 sm:right-5 z-20 translate-y-[20%]">
+            {renderStatusStamp('h-28 w-28 sm:h-36 sm:w-36')}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 lg:gap-8 items-start">
@@ -202,16 +232,12 @@ export function EventDetailPage() {
         </div>
 
         <aside className="lg:-mt-28 relative z-10 rounded-3xl border border-border bg-card bg-prestiva-card p-6 shadow-lg space-y-5">
-          {isSoldOut && (
-            <div className="pointer-events-none absolute top-0 right-3 sm:right-5 z-20 -translate-y-2/3">
-              <img
-                src="/images/sold-out-stamp.webp"
-                alt="Sold out stamp"
-                className="h-40 w-40 sm:h-48 sm:w-48 lg:h-56 lg:w-56 -rotate-12 object-contain drop-shadow-lg select-none"
-              />
+          {hasStatusStamp && (
+            <div className="hidden lg:block pointer-events-none absolute top-0 right-3 sm:right-5 z-20 -translate-y-2/3">
+              {renderStatusStamp('h-40 w-40 sm:h-48 sm:w-48 lg:h-56 lg:w-56')}
             </div>
           )}
-          <div className={isSoldOut ? 'pr-28 sm:pr-32 lg:pr-36' : ''}>
+          <div className={hasStatusStamp ? 'lg:pr-36' : ''}>
             <p className="text-2xl font-semibold text-ink">
               {formatCurrency(event.ticketPrice)}{' '}
               <span className="text-sm font-normal text-muted">/ ticket</span>

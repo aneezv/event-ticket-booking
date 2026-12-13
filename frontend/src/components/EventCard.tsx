@@ -58,7 +58,7 @@ export function EventCard({ event }: EventCardProps) {
             )}
             {past && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/35 backdrop-blur-[1px] p-2 sm:p-4">
-                <span className="rounded-xl border border-white/25 bg-charcoal/85 px-3 py-1 sm:px-5 sm:py-2 text-center text-lg sm:text-xl font-bold tracking-wide text-white shadow-md">
+                <span className="rounded-xl border border-white/25 bg-charcoal/85 px-3 py-1 sm:px-5 sm:py-2 text-center text-sm sm:text-xl font-bold tracking-wide text-white shadow-md">
                   Event Started
                 </span>
               </div>
