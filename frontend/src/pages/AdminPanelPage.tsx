@@ -154,8 +154,8 @@ export function AdminPanelPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight text-ink">
             Admin Panel
           </h1>
@@ -168,7 +168,7 @@ export function AdminPanelPage() {
           type="button"
           disabled={deleteMutation.isPending}
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-prestiva-cta px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 transition cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-prestiva-cta px-4 py-2 sm:px-5 sm:py-2.5 text-sm font-medium text-white disabled:opacity-50 transition cursor-pointer shrink-0 whitespace-nowrap"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           New Event

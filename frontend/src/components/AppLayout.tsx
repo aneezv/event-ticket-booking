@@ -156,8 +156,8 @@ export function AppLayout() {
       <header
         className={
           isAdmin
-            ? 'shrink-0 sticky top-0 z-20 bg-surface/90 backdrop-blur-xs md:bg-transparent md:backdrop-blur-none flex items-center justify-between gap-3 px-4 py-2.5 md:px-6 md:mx-4'
-            : 'shrink-0 sticky top-0 z-20 bg-surface/90 backdrop-blur-xs md:bg-transparent md:backdrop-blur-none flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 px-4 py-2.5 md:px-0 md:py-2.5'
+            ? 'shrink-0 sticky top-0 z-40 bg-surface md:bg-transparent flex items-center justify-between gap-3 px-4 py-2.5 md:px-6 md:mx-4'
+            : 'shrink-0 sticky top-0 z-40 bg-surface md:bg-transparent flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 px-4 py-2.5 md:px-0 md:py-2.5'
         }
       >
         <div
@@ -221,8 +221,9 @@ export function AppLayout() {
               <button
                 type="button"
                 aria-expanded={isUserMenuOpen}
+                aria-label={`${user?.name ?? 'User'} menu`}
                 onClick={() => setIsUserMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2.5 rounded-full border border-border bg-card px-2.5 py-1.5 pr-3 hover:bg-canvas transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-border bg-card px-1.5 py-1.5 sm:px-2.5 sm:pr-3 hover:bg-canvas transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <span
                   aria-hidden="true"
@@ -230,7 +231,7 @@ export function AppLayout() {
                 >
                   {getUserInitials(user?.name)}
                 </span>
-                <span className="text-left leading-tight">
+                <span className="hidden sm:block text-left leading-tight">
                   <span className="block text-sm font-semibold text-ink max-w-[110px] sm:max-w-[140px] truncate">
                     {user?.name}
                   </span>{' '}
@@ -245,12 +246,24 @@ export function AppLayout() {
               </button>
 
               {isUserMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-card p-2 shadow-lg z-30">
-                  {user?.email && (
+                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-card p-2 shadow-lg z-50">
+                  {(user?.name || user?.email) && (
                     <div className="px-3 py-2 border-b border-border mb-1">
-                      <p className="text-xs text-muted truncate">
-                        {user.email}
-                      </p>
+                      {user?.name && (
+                        <div className="sm:hidden mb-0.5">
+                          <p className="text-sm font-semibold text-ink truncate">
+                            {user.name}
+                          </p>
+                          <p className="text-[11px] text-muted">
+                            {roleSubtitle}
+                          </p>
+                        </div>
+                      )}
+                      {user?.email && (
+                        <p className="text-xs text-muted truncate">
+                          {user.email}
+                        </p>
+                      )}
                     </div>
                   )}
                   <button
@@ -295,7 +308,7 @@ export function AppLayout() {
         )}
 
         <main
-          className={`flex-1 min-h-0 ${
+          className={`order-1 lg:order-2 flex-1 min-h-0 ${
             isAdmin
               ? 'mx-2 md:mx-4 pb-5 sm:pb-6'
               : 'mx-2 md:mx-4 lg:ml-0 md:mr-4 pb-24 lg:pb-6'
