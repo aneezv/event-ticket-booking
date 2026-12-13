@@ -80,17 +80,26 @@ describe('AdminPanelPage', () => {
 
     renderWithProviders(<App />, { initialEntries: ['/admin'] });
 
-    expect(
-      screen.getByRole('heading', { name: /admin panel/i }),
-    ).toBeInTheDocument();
+    const adminHeading = screen.getByRole('heading', { name: /admin panel/i });
+    expect(adminHeading).toBeInTheDocument();
+    expect(adminHeading.closest('div.sticky')?.className ?? '').toContain(
+      'top-0',
+    );
     expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
+
+    const eventCards = screen.getAllByRole('article');
+    expect(eventCards).toHaveLength(1);
+    expect(eventCards[0].parentElement?.className ?? '').toContain('grid');
+    expect(eventCards[0].parentElement?.className ?? '').toContain(
+      'lg:grid-cols-3',
+    );
 
     await user.click(screen.getByRole('button', { name: /new event/i }));
 
     await user.type(screen.getByLabelText(/event code/i), 'EVT-2027-001');
     await user.type(screen.getByLabelText(/event name/i), 'Design Summit');
     await user.type(screen.getByLabelText(/venue/i), 'Hall A');
-    await user.type(screen.getByLabelText(/category/i), 'conference');
+    await user.selectOptions(screen.getByLabelText(/^category$/i), 'conference');
     fireEvent.change(screen.getByLabelText(/date & time/i), {
       target: { value: '2027-09-01T15:00' },
     });
@@ -384,7 +393,7 @@ describe('AdminPanelPage', () => {
     await user.type(screen.getByLabelText(/event code/i), 'EVT-2027-010');
     await user.type(screen.getByLabelText(/event name/i), 'Summit Live');
     await user.type(screen.getByLabelText(/venue/i), 'Main Stage');
-    await user.type(screen.getByLabelText(/category/i), 'conference');
+    await user.selectOptions(screen.getByLabelText(/^category$/i), 'conference');
     fireEvent.change(screen.getByLabelText(/date & time/i), {
       target: { value: '2027-10-05T19:00' },
     });
@@ -404,8 +413,9 @@ describe('AdminPanelPage', () => {
     );
     await user.upload(screen.getByLabelText(/event image/i), pngFile);
     await waitFor(() => {
-      expect(screen.getByLabelText(/image url/i)).toHaveValue(
-        '/uploads/events/summit-cover.png',
+      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
+        'src',
+        'http://localhost:3000/uploads/events/summit-cover.png',
       );
     });
 

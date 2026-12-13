@@ -108,9 +108,23 @@ describe('MyBookingsPage', () => {
 
     renderWithProviders(<App />, { initialEntries: ['/bookings'] });
 
+    const heading = screen.getByRole('heading', { name: /my bookings/i });
+    expect(heading.closest('div.sticky')).not.toBeNull();
+    expect(heading.closest('div.sticky')?.className ?? '').toContain('top-0');
+
     expect(await screen.findByText('Golden Hour Festival')).toBeInTheDocument();
     expect(screen.getByText('Spring Design Summit')).toBeInTheDocument();
     expect(screen.getByText('Past Symphony Night')).toBeInTheDocument();
+
+    const bookingCards = screen.getAllByRole('article');
+    expect(bookingCards).toHaveLength(3);
+    expect(bookingCards[0].parentElement?.className ?? '').toContain('grid');
+    expect(bookingCards[0].parentElement?.className ?? '').toContain(
+      'lg:grid-cols-3',
+    );
+    expect(
+      screen.getByRole('img', { name: 'Golden Hour Festival' }),
+    ).toHaveAttribute('src', '/images/categories/concert.svg');
 
     const cancelButtons = screen.getAllByRole('button', { name: /^cancel$/i });
     expect(cancelButtons).toHaveLength(1);

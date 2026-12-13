@@ -51,7 +51,19 @@ describe('Admin Modals', () => {
       await user.type(screen.getByLabelText(/event code/i), 'EVT-200');
       await user.type(screen.getByLabelText(/event name/i), 'Tech Summit');
       await user.type(screen.getByLabelText(/venue/i), 'Main Hall');
-      await user.type(screen.getByLabelText(/category/i), 'conference');
+      await user.selectOptions(
+        screen.getByLabelText(/^category$/i),
+        'conference',
+      );
+      expect(
+        screen.queryByLabelText(/image url/i),
+      ).not.toBeInTheDocument();
+
+      const modalFooter = screen
+        .getByRole('button', { name: /^cancel$/i })
+        .closest('div');
+      expect(modalFooter?.className ?? '').toContain('sticky');
+      expect(modalFooter?.className ?? '').toContain('bottom-0');
       fireEvent.change(screen.getByLabelText(/date & time/i), {
         target: { value: '2027-08-10T18:30' },
       });
@@ -154,13 +166,12 @@ describe('Admin Modals', () => {
       );
 
       const descriptionInput = screen.getByLabelText(/description/i);
-      const imageUrlInput = screen.getByLabelText(/image url/i);
       const previewImg = screen.getByAltText(/event image preview/i);
 
+      expect(screen.queryByLabelText(/image url/i)).not.toBeInTheDocument();
       expect(descriptionInput).toHaveValue(
         'Sunset acoustic sets on the rooftop.',
       );
-      expect(imageUrlInput).toHaveValue('https://cdn.example.com/sunset.jpg');
       expect(previewImg).toHaveAttribute(
         'src',
         'https://cdn.example.com/sunset.jpg',
@@ -169,7 +180,6 @@ describe('Admin Modals', () => {
       await user.clear(descriptionInput);
       await user.click(screen.getByRole('button', { name: /remove image/i }));
 
-      expect(imageUrlInput).toHaveValue('');
       expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
         'src',
         '/images/categories/concert.svg',
@@ -232,17 +242,55 @@ describe('Admin Modals', () => {
       resolveUpload();
 
       await waitFor(() => {
-        expect(screen.getByLabelText(/image url/i)).toHaveValue(
-          '/uploads/events/uploaded-banner.png',
+        expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
+          'src',
+          'http://localhost:3000/uploads/events/uploaded-banner.png',
         );
       });
-      expect(screen.getByAltText(/event image preview/i)).toHaveAttribute(
-        'src',
-        'http://localhost:3000/uploads/events/uploaded-banner.png',
-      );
       expect(
         screen.getByRole('button', { name: /^create event$/i }),
       ).toBeEnabled();
+    });
+
+    it('lists existing categories in Category select and supports writing a custom category', async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+
+      render(
+        <AdminEventFormModal
+          event={null}
+          isOpen
+          isSubmitting={false}
+          errorMessage={null}
+          availableCategories={['concert', 'jazz night']}
+          onClose={vi.fn()}
+          onSubmit={onSubmit}
+        />,
+      );
+
+      const categorySelect = screen.getByLabelText(/^category$/i);
+      expect(
+        screen.getByRole('option', { name: /jazz night/i }),
+      ).toBeInTheDocument();
+
+      await user.type(screen.getByLabelText(/event code/i), 'EVT-CUST-1');
+      await user.type(screen.getByLabelText(/event name/i), 'Ceramics Studio');
+      await user.type(screen.getByLabelText(/venue/i), 'Art Loft');
+      await user.selectOptions(categorySelect, '__custom__');
+
+      const customInput = screen.getByLabelText(/custom category/i);
+      await user.type(customInput, 'workshop');
+      fireEvent.change(screen.getByLabelText(/date & time/i), {
+        target: { value: '2027-08-10T18:30' },
+      });
+
+      await user.click(screen.getByRole('button', { name: /^create event$/i }));
+
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          category: 'workshop',
+        }),
+      );
     });
 
     it('shows inline upload error if uploadEventImage rejects', async () => {
