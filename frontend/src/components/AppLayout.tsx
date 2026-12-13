@@ -152,7 +152,7 @@ export function AppLayout() {
   const homePath = isAdmin ? '/admin' : '/events';
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden bg-surface bg-prestiva-shell text-ink flex flex-col">
+    <div className="h-dvh md:h-screen overflow-hidden md:overflow-hidden bg-surface bg-prestiva-shell text-ink flex flex-col">
       <header
         className={
           isAdmin
