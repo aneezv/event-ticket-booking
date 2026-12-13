@@ -191,9 +191,9 @@ describe('AppLayout', () => {
     expect(emailNode).toBeInTheDocument();
     expect(emailNode.parentElement).toHaveTextContent(memberUser.name);
     expect(emailNode.parentElement).toHaveTextContent('Member account');
-    expect(
-      emailNode.previousElementSibling?.className ?? '',
-    ).toContain('sm:hidden');
+    expect(emailNode.previousElementSibling?.className ?? '').toContain(
+      'sm:hidden',
+    );
     expect(
       screen.getByRole('button', { name: /sign out/i }),
     ).toBeInTheDocument();
@@ -283,10 +283,12 @@ describe('AppLayout', () => {
     expect(aside?.className ?? '').toContain('fixed');
     expect(aside?.className ?? '').toContain('bottom-0');
     expect(aside?.className ?? '').toContain('lg:static');
+    expect(aside?.className ?? '').toContain('lg:order-1');
     expect(aside?.className ?? '').toContain('md:overflow-y-auto');
     expect(bodyRow?.className ?? '').toContain('min-h-0');
     expect(main.className).toContain('min-h-0');
     expect(main.className).toContain('overflow-y-auto');
+    expect(main.className).toContain('lg:order-2');
     expect(main.className).toContain('pb-24');
     expect(main.className).toContain('lg:pb-6');
   });
