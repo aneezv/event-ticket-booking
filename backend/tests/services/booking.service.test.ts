@@ -180,10 +180,10 @@ describe('BookingService', () => {
           findByUserIdWithEvent: vi
             .fn()
             .mockResolvedValue([
-              buildBookingWithEvent({
-                status: BookingStatus.CANCELLED,
-                event: buildEvent({ imageUrl: '/uploads/events/symphony.png' }),
-              }),
+              buildBookingWithEvent(
+                { status: BookingStatus.CANCELLED },
+                { imageUrl: '/uploads/events/symphony.png' },
+              ),
             ]),
         },
       );
