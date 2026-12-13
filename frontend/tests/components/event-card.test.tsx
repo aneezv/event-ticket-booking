@@ -144,7 +144,15 @@ describe('EventCard', () => {
       seatsAvailable: 0,
     });
 
-    expect(screen.getByText('Event Started')).toBeInTheDocument();
+    const startedLabel = screen.getByText('Event Started');
+    expect(startedLabel).toBeInTheDocument();
+    expect(startedLabel.className).not.toContain('right-3.5');
+    expect(startedLabel.className).not.toContain('rounded-full');
+    expect(startedLabel.parentElement?.className ?? '').toContain('inset-0');
+    expect(startedLabel.parentElement?.className ?? '').toContain('items-center');
+    expect(startedLabel.parentElement?.className ?? '').toContain(
+      'justify-center',
+    );
     expect(
       screen.queryByRole('img', { name: /sold out stamp/i }),
     ).not.toBeInTheDocument();
