@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface AuthCardLayoutProps {
@@ -9,7 +8,7 @@ interface AuthCardLayoutProps {
 }
 
 /**
- * Centered Prestiva editorial card shell shared by authentication pages.
+ * Centered EventPass editorial card shell shared by authentication pages.
  */
 export function AuthCardLayout({
   title,
@@ -21,13 +20,12 @@ export function AuthCardLayout({
     <main className="min-h-screen bg-canvas bg-prestiva-canvas flex items-center justify-center p-6">
       <div className="w-full max-w-md rounded-3xl border border-border bg-prestiva-card p-8 shadow-sm space-y-6">
         <div className="space-y-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent bg-prestiva-accent text-white shadow-xs">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-semibold tracking-tight text-ink">
-              Prestiva
-            </span>
+          <div>
+            <img
+              src="/images/eventpass-logo.png"
+              alt="EventPass"
+              className="h-11 w-auto object-contain"
+            />
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-ink">

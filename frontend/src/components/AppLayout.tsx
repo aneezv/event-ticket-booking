@@ -4,7 +4,6 @@ import {
   LogOut,
   Search,
   ShieldCheck,
-  Sparkles,
   Ticket,
 } from 'lucide-react';
 import {
@@ -164,17 +163,13 @@ export function AppLayout() {
         <div className="md:w-64 shrink-0 md:px-5 flex items-center">
           <Link
             to="/events"
-            className="flex items-center gap-2.5 px-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex items-center px-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent bg-prestiva-accent text-white shadow-xs"
-            >
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="text-lg font-semibold tracking-tight text-ink">
-              Prestiva
-            </span>
+            <img
+              src="/images/eventpass-logo.png"
+              alt="EventPass"
+              className="h-9 w-auto object-contain"
+            />
           </Link>
         </div>
 

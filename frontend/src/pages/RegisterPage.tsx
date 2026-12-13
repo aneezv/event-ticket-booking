@@ -40,7 +40,7 @@ export function RegisterPage() {
   return (
     <AuthCardLayout
       title="Create Account"
-      subtitle="Join Prestiva to browse, book, and manage your tickets."
+      subtitle="Join EventPass to browse, book, and manage your tickets."
       footer={
         <>
           Already have an account?{' '}
