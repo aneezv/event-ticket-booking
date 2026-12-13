@@ -137,7 +137,7 @@ export function EventDetailPage() {
 
   return (
     <div className="space-y-8">
-      <div className="relative h-64 sm:h-80 rounded-3xl overflow-hidden border border-border bg-surface">
+      <div className="relative h-64 sm:h-80 -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 rounded-none overflow-hidden bg-surface">
         <img
           src={resolveEventImageUrl(event.imageUrl, event.category)}
           alt={event.name}

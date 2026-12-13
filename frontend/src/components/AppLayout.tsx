@@ -178,8 +178,8 @@ export function AppLayout() {
           </Link>
         </div>
 
-        <div className="flex-1 min-w-0 md:px-8 flex items-center justify-between gap-3">
-          <div className="mx-auto w-full max-w-6xl flex flex-wrap items-center justify-between gap-3">
+        <div className="flex-1 min-w-0 md:px-6 flex items-center justify-between gap-3">
+          <div className="w-full flex flex-wrap items-center justify-between gap-3">
             <form
               role="search"
               onSubmit={handleSearchSubmit}
@@ -285,8 +285,8 @@ export function AppLayout() {
           </div>
         </aside>
 
-        <main className="flex-1 min-h-0 bg-canvas rounded-t-3xl md:rounded-t-none md:rounded-tl-3xl border-t md:border-l border-border/70 p-5 md:p-8 overflow-y-auto">
-          <div className="mx-auto max-w-6xl">
+        <main className="flex-1 min-h-0 bg-canvas rounded-t-3xl md:rounded-t-none md:rounded-tl-3xl border-t md:border-l border-border/70 p-4 sm:p-6 overflow-y-auto">
+          <div className="w-full">
             <Outlet />
           </div>
         </main>

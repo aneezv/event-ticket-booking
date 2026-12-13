@@ -51,7 +51,9 @@ export function CategoryBrowser({
   return (
     <section aria-label="Browse Categories" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-ink">Browse Categories</h2>
+        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink">
+          Browse Categories
+        </h2>
         <button
           type="button"
           aria-pressed={isAllSelected}
