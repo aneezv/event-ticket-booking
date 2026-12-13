@@ -20,7 +20,7 @@ export function AuthCardLayout({
     <main className="min-h-screen bg-canvas bg-prestiva-canvas flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md rounded-3xl border border-border bg-prestiva-card p-6 sm:p-8 shadow-sm space-y-6">
         <div className="space-y-3">
-          <div>
+          <div className="flex justify-center">
             <img
               src="/images/eventpass-logo.png"
               alt="EventPass"

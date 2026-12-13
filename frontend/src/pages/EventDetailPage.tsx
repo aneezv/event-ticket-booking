@@ -81,6 +81,7 @@ export function EventDetailPage() {
   const event = eventQuery.data;
   const past = isEventPast(event.dateTime);
   const bookable = isEventBookable(event);
+  const isSoldOut = !past && event.seatsAvailable <= 0;
   const maxTickets = Math.max(1, event.seatsAvailable);
   const selectedTickets = bookable
     ? Math.min(Math.max(1, tickets), maxTickets)
@@ -141,12 +142,23 @@ export function EventDetailPage() {
         <img
           src={resolveEventImageUrl(event.imageUrl, event.category)}
           alt={event.name}
-          className="h-full w-full object-cover"
+          className={`h-full w-full object-cover ${
+            isSoldOut ? 'opacity-75 grayscale-[25%]' : ''
+          }`}
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent"
         />
+        {isSoldOut && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center lg:pr-[380px] bg-ink/20 p-6">
+            <img
+              src="/images/sold-out-stamp.webp"
+              alt="Sold out stamp"
+              className="h-32 w-32 sm:h-40 sm:w-40 -rotate-12 object-contain drop-shadow-lg select-none"
+            />
+          </div>
+        )}
         <Link
           to="/events"
           aria-label="Back to events"

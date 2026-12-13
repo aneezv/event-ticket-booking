@@ -35,46 +35,62 @@ export function EventCard({ event }: EventCardProps) {
       : 'bg-card text-ink';
 
   return (
-    <article className="rounded-3xl border border-border bg-prestiva-card overflow-hidden shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="relative rounded-3xl border border-border bg-prestiva-card overflow-hidden shadow-xs transition-shadow duration-300 hover:shadow-md">
       <Link
         to={`/events/${event.id}`}
         aria-label={`View details for ${event.name}`}
-        className="group flex h-full flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+        className="group relative flex h-full flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
-        <div className="relative h-48 w-full overflow-hidden bg-surface">
-          <img
-            src={imageSrc}
-            alt={event.name}
-            className={`h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] ${
-              isSoldOut ? 'opacity-75 grayscale-[25%]' : ''
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/20 via-transparent to-transparent"
-          />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-prestiva-card-hover"
+        />
+        <div className="relative z-10 h-48 w-full bg-surface">
+          <div className="relative h-full w-full overflow-hidden">
+            <img
+              src={imageSrc}
+              alt={event.name}
+              className={`h-full w-full object-cover ${
+                isSoldOut ? 'opacity-75 grayscale-[25%]' : ''
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/20 via-transparent to-transparent"
+            />
+            {isSoldOut && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-ink/15"
+              />
+            )}
+            <span className="absolute left-3.5 top-3.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink capitalize shadow-xs">
+              {event.category}
+            </span>
+            <span
+              className={`absolute right-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-semibold shadow-xs ${badgeStyle}`}
+            >
+              {badgeText}
+            </span>
+          </div>
           {isSoldOut && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/20 p-4">
+            <div className="pointer-events-none absolute bottom-0 right-3 sm:right-4 z-20 translate-y-1/3">
               <img
                 src="/images/sold-out-stamp.webp"
                 alt="Sold out stamp"
-                className="h-28 w-28 sm:h-32 sm:w-32 -rotate-12 object-contain drop-shadow-md select-none"
+                className="h-24 w-24 sm:h-28 sm:w-28 -rotate-12 object-contain drop-shadow-md select-none"
               />
             </div>
           )}
-          <span className="absolute left-3.5 top-3.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-ink capitalize shadow-xs">
-            {event.category}
-          </span>
-          <span
-            className={`absolute right-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-semibold shadow-xs ${badgeStyle}`}
-          >
-            {badgeText}
-          </span>
         </div>
 
-        <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div className="relative z-10 p-5 flex-1 flex flex-col justify-between gap-4">
           <div className="space-y-2.5">
-            <h3 className="text-lg font-bold text-ink leading-snug line-clamp-2 group-hover:text-accent transition">
+            <h3
+              className={`text-lg font-bold text-ink leading-snug line-clamp-2 group-hover:text-accent transition ${
+                isSoldOut ? 'pr-24 sm:pr-28' : ''
+              }`}
+            >
               {event.name}
             </h3>
             <div className="space-y-1.5">
