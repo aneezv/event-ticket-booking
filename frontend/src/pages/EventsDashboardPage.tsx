@@ -3,79 +3,32 @@ import { useSearchParams } from 'react-router-dom';
 import { CategoryBrowser } from '../components/CategoryBrowser';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { EventCard } from '../components/EventCard';
-import { EventFiltersBar } from '../components/EventFiltersBar';
 import { useEventsQuery } from '../hooks/use-events';
 import type { EventSearchFilters } from '../types/event.types';
 
 /**
- * Interactive events discovery dashboard supporting category browsing,
- * URL-synced search queries, and multi-criteria filtering.
+ * Prestiva events discovery canvas featuring category browsing,
+ * URL-synced topbar search, and the photo-first events grid.
  */
 export function EventsDashboardPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [localFilters, setLocalFilters] = useState<
-    Omit<EventSearchFilters, 'name'>
-  >({});
+  const [searchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState('');
 
   const nameFilter = searchParams.get('name') ?? '';
 
   const filters: EventSearchFilters = {
-    ...localFilters,
+    ...(selectedCategory ? { category: selectedCategory } : {}),
     ...(nameFilter ? { name: nameFilter } : {}),
   };
 
   const eventsQuery = useEventsQuery(filters);
-
-  const handleFiltersChange = (next: EventSearchFilters) => {
-    const { name, ...rest } = next;
-    setLocalFilters(rest);
-
-    const nextName = name ?? '';
-    const currentName = searchParams.get('name') ?? '';
-    if (nextName !== currentName) {
-      const nextParams = new URLSearchParams(searchParams);
-      if (nextName.trim()) {
-        nextParams.set('name', nextName);
-      } else {
-        nextParams.delete('name');
-      }
-      setSearchParams(nextParams, { replace: true });
-    }
-  };
-
-  const handleResetFilters = () => {
-    setLocalFilters({});
-    if (searchParams.has('name')) {
-      const nextParams = new URLSearchParams(searchParams);
-      nextParams.delete('name');
-      setSearchParams(nextParams, { replace: true });
-    }
-  };
-
   const events = eventsQuery.data ?? [];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Events Dashboard
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Discover upcoming concerts, conferences, sports, and theatre shows.
-        </p>
-      </div>
-
       <CategoryBrowser
-        selectedCategory={localFilters.category ?? ''}
-        onSelectCategory={(category) =>
-          setLocalFilters((prev) => ({ ...prev, category }))
-        }
-      />
-
-      <EventFiltersBar
-        filters={filters}
-        onChange={handleFiltersChange}
-        onReset={handleResetFilters}
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
       />
 
       <ErrorAlert message={eventsQuery.error?.message} />

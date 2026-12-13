@@ -159,59 +159,27 @@ export function AppLayout() {
   const roleSubtitle = isAdmin ? 'Admin account' : 'Member account';
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col md:flex-row">
-      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-border bg-surface p-5 flex flex-col gap-6">
-        <Link
-          to="/events"
-          className="flex items-center gap-2.5 px-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white"
+    <div className="min-h-screen bg-surface text-ink flex flex-col">
+      <header className="flex flex-wrap md:flex-nowrap items-center justify-between gap-3 px-4 py-3 md:px-0 md:py-4">
+        <div className="md:w-64 shrink-0 md:px-5 flex items-center">
+          <Link
+            to="/events"
+            className="flex items-center gap-2.5 px-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <span className="text-lg font-semibold tracking-tight text-ink">
-            Prestiva
-          </span>
-        </Link>
-
-        <div className="space-y-4">
-          <div>
-            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Discover
-            </p>
-            <nav aria-label="Discover" className="space-y-1">
-              <NavLink to="/events" className={navLinkClassName}>
-                <Calendar className="h-4 w-4" aria-hidden="true" />
-                Events
-              </NavLink>
-              <NavLink to="/bookings" className={navLinkClassName}>
-                <Ticket className="h-4 w-4" aria-hidden="true" />
-                My Bookings
-              </NavLink>
-            </nav>
-          </div>
-
-          {isAdmin && (
-            <div>
-              <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                Management
-              </p>
-              <nav aria-label="Management" className="space-y-1">
-                <NavLink to="/admin" className={navLinkClassName}>
-                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  Admin Panel
-                </NavLink>
-              </nav>
-            </div>
-          )}
+            <span
+              aria-hidden="true"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white"
+            >
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <span className="text-lg font-semibold tracking-tight text-ink">
+              Prestiva
+            </span>
+          </Link>
         </div>
-      </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="border-b border-border bg-surface/90 px-4 py-3 md:px-8">
-          <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-3">
+        <div className="flex-1 min-w-0 md:px-8 flex items-center justify-between gap-3">
+          <div className="mx-auto w-full max-w-6xl flex flex-wrap items-center justify-between gap-3">
             <form
               role="search"
               onSubmit={handleSearchSubmit}
@@ -279,10 +247,46 @@ export function AppLayout() {
               )}
             </div>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-          <div className="mx-auto max-w-6xl rounded-3xl border border-border bg-card/70 p-5 md:p-8 shadow-xs">
+      <div className="flex-1 flex flex-col md:flex-row min-h-0">
+        <aside className="w-full md:w-64 shrink-0 bg-surface px-5 pb-5 pt-2 flex flex-col gap-6">
+          <div className="space-y-4">
+            <div>
+              <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Discover
+              </p>
+              <nav aria-label="Discover" className="space-y-1">
+                <NavLink to="/events" className={navLinkClassName}>
+                  <Calendar className="h-4 w-4" aria-hidden="true" />
+                  Events
+                </NavLink>
+                <NavLink to="/bookings" className={navLinkClassName}>
+                  <Ticket className="h-4 w-4" aria-hidden="true" />
+                  My Bookings
+                </NavLink>
+              </nav>
+            </div>
+
+            {isAdmin && (
+              <div>
+                <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Management
+                </p>
+                <nav aria-label="Management" className="space-y-1">
+                  <NavLink to="/admin" className={navLinkClassName}>
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    Admin Panel
+                  </NavLink>
+                </nav>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        <main className="flex-1 bg-canvas rounded-t-3xl md:rounded-t-none md:rounded-tl-3xl border-t md:border-l border-border/70 p-5 md:p-8 overflow-y-auto">
+          <div className="mx-auto max-w-6xl">
             <Outlet />
           </div>
         </main>

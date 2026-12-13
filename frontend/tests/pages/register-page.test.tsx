@@ -57,7 +57,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { name: /events dashboard/i }),
+        screen.getByRole('heading', { name: /browse categories/i }),
       ).toBeInTheDocument();
     });
 
@@ -139,7 +139,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { name: /events dashboard/i }),
+        screen.getByRole('heading', { name: /browse categories/i }),
       ).toBeInTheDocument();
     });
   });

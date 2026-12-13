@@ -41,7 +41,7 @@ describe('Route guards & App shell', () => {
       initialEntries: ['/events'],
     });
     expect(
-      screen.getByRole('heading', { name: /events dashboard/i }),
+      screen.getByRole('heading', { name: /browse categories/i }),
     ).toBeInTheDocument();
     expect(screen.getByText('Alex Harry')).toBeInTheDocument();
     expect(
@@ -59,7 +59,7 @@ describe('Route guards & App shell', () => {
         initialEntries: [redirectedPath],
       });
       expect(
-        screen.getByRole('heading', { name: /events dashboard/i }),
+        screen.getByRole('heading', { name: /browse categories/i }),
       ).toBeInTheDocument();
       view.unmount();
     }
