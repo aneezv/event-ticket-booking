@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -212,11 +212,20 @@ describe('MyBookingsPage', () => {
     expect(dialog).toHaveTextContent('Rooftop, New York');
     expect(dialog).toHaveTextContent('2 Tickets');
     expect(dialog).toHaveTextContent('₹48.00');
+    const qrCode = screen.getByRole('img', {
+      name: /ticket qr code for golden hour festival/i,
+    });
+    expect(qrCode).toBeInTheDocument();
+    expect(qrCode.parentElement?.className ?? '').toContain('items-center');
+    expect(qrCode.parentElement?.className ?? '').toContain('text-center');
+    const modalEventTitle = within(dialog).getByRole('heading', {
+      level: 3,
+      name: 'Golden Hour Festival',
+    });
     expect(
-      screen.getByRole('img', {
-        name: /ticket qr code for golden hour festival/i,
-      }),
-    ).toBeInTheDocument();
+      qrCode.compareDocumentPosition(modalEventTitle) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: /^cancel$/i })).toBeEnabled();
 
     await user.click(
