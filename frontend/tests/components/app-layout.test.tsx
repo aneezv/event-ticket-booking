@@ -204,4 +204,22 @@ describe('AppLayout', () => {
     await user.click(screen.getByRole('button', { name: /sign out/i }));
     expect(logout).toHaveBeenCalledTimes(1);
   });
+
+  it('renders unified sidebar + topbar shell with curved top-left content intersection and no outer page card', () => {
+    renderAppLayout({ user: memberUser });
+
+    const header = screen.getByRole('banner');
+    const aside = document.querySelector('aside');
+    const main = screen.getByRole('main');
+    const outletProbe = screen.getByTestId('location-display');
+
+    expect(aside).not.toBeNull();
+    expect(aside?.className).not.toContain('border-r');
+    expect(aside?.className).not.toContain('border-b');
+    expect(header.className).not.toContain('border-b');
+    expect(main.className).toContain('md:rounded-tl-3xl');
+    expect(main.className).toContain('bg-canvas');
+    expect(outletProbe.parentElement?.className ?? '').not.toContain('rounded-3xl');
+    expect(outletProbe.parentElement?.className ?? '').not.toContain('border-border');
+  });
 });
